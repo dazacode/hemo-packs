@@ -48,3 +48,7 @@ The letters on the signs are drawn with fonts under the SIL Open Font License 1.
 ## Vehicles (city/cars)
 
 Made for hemo by tools/world/cars.py and cars-paint.mjs, of our own design. CC0.
+
+## Pictures on the boards of the open city (city/sketch)
+
+Our own: pictures of hemo taken while the city was built, and maps drawn from its plan. CC0 like the rest. What is seen in them is credited above.
