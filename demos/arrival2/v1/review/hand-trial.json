@@ -1,0 +1,47 @@
+{
+  "frames": 29,
+  "keys": [
+    58,
+    60,
+    62,
+    67,
+    75,
+    77,
+    79,
+    86
+  ],
+  "control": 61,
+  "threshold_px": 6,
+  "labelled": 102,
+  "held_out": 73,
+  "linear": {
+    "mean_px": 16.5,
+    "median_px": 15.32,
+    "worst_px": 31.39,
+    "over_threshold": 70,
+    "failed_frames": 20,
+    "unseen_ink": {
+      "count": 31,
+      "over_threshold": 31
+    },
+    "manual_group_edits": 20,
+    "manual_point_edits": 7,
+    "manual_total": 27,
+    "left_after_edits": 0
+  },
+  "guided": {
+    "mean_px": 5.69,
+    "median_px": 5.31,
+    "worst_px": 15.12,
+    "over_threshold": 31,
+    "failed_frames": 10,
+    "unseen_ink": {
+      "count": 31,
+      "over_threshold": 22
+    },
+    "manual_group_edits": 7,
+    "manual_point_edits": 3,
+    "manual_total": 10,
+    "left_after_edits": 0
+  }
+}

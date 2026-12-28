@@ -1,0 +1,69 @@
+{
+  "scene": "9 items to check\n\n40 layers · 3123 cels · 8368 continuity pairs",
+  "reel": "9 items to check\n\n40 layers · 3123 cels · 8368 continuity pairs",
+  "findings": [
+    {
+      "frame": 60,
+      "code": "A7",
+      "kind": "Shape",
+      "mark": 5,
+      "detail": "Continuity · Shape · mark 5. Scene F59 → F60. Contour changed. Roundness 0.45 → 0.39, stretch 0.19 → 0.74."
+    },
+    {
+      "frame": 65,
+      "code": "C",
+      "kind": "Size",
+      "mark": 4,
+      "detail": "Continuity · Size · mark 4. Scene F64 → F65. Linear size from area shrinks 37.7% (14.4 → 9 px). Back near its old size at F66."
+    },
+    {
+      "frame": 65,
+      "code": "C",
+      "kind": "Shape",
+      "mark": 4,
+      "detail": "Continuity · Shape · mark 4. Scene F64 → F65. Contour changed. Roundness 0.55 → 0.19, stretch 0.85 → 0.96."
+    },
+    {
+      "frame": 65,
+      "code": "C",
+      "kind": "Size",
+      "mark": 6,
+      "detail": "Continuity · Size · mark 6. Scene F64 → F65. Linear size from area shrinks 36.7% (14.5 → 9.2 px). Back near its old size at F66."
+    },
+    {
+      "frame": 65,
+      "code": "C",
+      "kind": "Shape",
+      "mark": 6,
+      "detail": "Continuity · Shape · mark 6. Scene F64 → F65. Contour changed. Roundness 0.56 → 0.21, stretch 0.85 → 0.95."
+    },
+    {
+      "frame": 119,
+      "code": "C",
+      "kind": "Size",
+      "mark": 4,
+      "detail": "Continuity · Size · mark 4. Scene F118 → F119. Linear size from area grows 24.6% (34.7 → 43.2 px). Back near its old size at F120."
+    },
+    {
+      "frame": 119,
+      "code": "C",
+      "kind": "Size",
+      "mark": 6,
+      "detail": "Continuity · Size · mark 6. Scene F118 → F119. Linear size from area grows 23.4% (35.3 → 43.5 px). Back near its old size at F120."
+    },
+    {
+      "frame": 119,
+      "code": "A1",
+      "kind": "Paint",
+      "mark": 39,
+      "detail": "Continuity · Paint · mark 39. Scene F118 → F119. Opacity changes from 62% to 94.1%. Check the light or fade."
+    },
+    {
+      "frame": 183,
+      "code": "A2",
+      "kind": "Shape",
+      "mark": 2,
+      "detail": "Continuity · Shape · mark 2. Scene F182 → F183. Contour changed. Roundness 0.2 → 0.71, stretch 0.9 → 0.64."
+    }
+  ]
+}

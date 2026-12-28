@@ -1,0 +1,76 @@
+{
+  "sampleRate": 48000,
+  "referenceSamples": 1988000,
+  "decodedSamples": 1989552,
+  "channelPeaks": [
+    0.88708,
+    0.91258
+  ],
+  "windows": [
+    {
+      "frame": 6,
+      "lagSamples": 0,
+      "correlation": 0.99884
+    },
+    {
+      "frame": 232,
+      "lagSamples": 0,
+      "correlation": 0.99785
+    },
+    {
+      "frame": 283,
+      "lagSamples": 0,
+      "correlation": 0.99994
+    },
+    {
+      "frame": 291,
+      "lagSamples": 0,
+      "correlation": 0.99967
+    },
+    {
+      "frame": 346,
+      "lagSamples": 0,
+      "correlation": 0.99815
+    },
+    {
+      "frame": 619,
+      "lagSamples": 0,
+      "correlation": 0.9991
+    },
+    {
+      "frame": 658,
+      "lagSamples": 0,
+      "correlation": 0.99208
+    },
+    {
+      "frame": 738,
+      "lagSamples": 0,
+      "correlation": 0.99995
+    },
+    {
+      "frame": 757,
+      "lagSamples": 0,
+      "correlation": 0.99734
+    },
+    {
+      "frame": 765,
+      "lagSamples": 0,
+      "correlation": 0.99737
+    },
+    {
+      "frame": 776,
+      "lagSamples": 0,
+      "correlation": 0.99992
+    },
+    {
+      "frame": 899,
+      "lagSamples": 0,
+      "correlation": 0.99981
+    },
+    {
+      "frame": 960,
+      "lagSamples": 0,
+      "correlation": 0.99978
+    }
+  ]
+}

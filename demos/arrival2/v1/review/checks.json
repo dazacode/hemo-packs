@@ -1,0 +1,109 @@
+{
+  "source_bytes": 14491720,
+  "boards": 12,
+  "layers": 39,
+  "cels": 3123,
+  "identical_save": true,
+  "demo_save_identical": true,
+  "compared_frames": 216,
+  "walk": {
+    "near_leg_and_boot": [
+      "E1",
+      "E5"
+    ],
+    "far_leg_and_boot": [
+      "E",
+      "E4"
+    ],
+    "crossed_x_at": [
+      10,
+      32
+    ],
+    "nearest_shadow_max_px": 5.244
+  },
+  "pendant": [
+    [
+      1,
+      "covered"
+    ],
+    [
+      12,
+      "visible"
+    ],
+    [
+      29,
+      "covered"
+    ],
+    [
+      41,
+      "visible"
+    ],
+    [
+      61,
+      "covered"
+    ],
+    [
+      62,
+      "visible"
+    ],
+    [
+      84,
+      "covered"
+    ],
+    [
+      94,
+      "visible"
+    ],
+    [
+      161,
+      "below_crop"
+    ]
+  ],
+  "little_pad": {
+    "under_thumb": 77,
+    "reappears": 78,
+    "visible_through": 86
+  },
+  "parallax_F3_F37": {
+    "tile_dx_px": -106.495,
+    "aerial_dx_px": -55.368
+  },
+  "max_locked_heel_drift_px": 0,
+  "clearance": {
+    "skirt_min_px": 5.6,
+    "insect_gap_F163_px": 127.82,
+    "departure_step_max_F161_F169_px": 73.1,
+    "max_change_of_step_px": 21.6,
+    "highest_fingertips": 168,
+    "tip_y_px": 414.78
+  },
+  "film": {
+    "frames": 216,
+    "seconds": 9,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "adjacent_repeats": 0
+  },
+  "registration": {
+    "frames": 216,
+    "seconds": 9,
+    "width": 1600,
+    "height": 900,
+    "fps": 24,
+    "adjacent_repeats": 0
+  },
+  "timing": {
+    "frames": 132,
+    "seconds": 5.5,
+    "width": 1620,
+    "height": 810,
+    "fps": 24,
+    "adjacent_repeats": 0
+  },
+  "continuity": {
+    "scene_and_reel_agree": true,
+    "recorded_decisions": 0,
+    "open_findings": 9
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "file": "Arrival-II.mp4",
+    "rate": 1,
+    "total": 216,
+    "dropped": 0,
+    "callback_frames": 216,
+    "elapsed_seconds": 9
+  },
+  {
+    "file": "registration.mp4",
+    "rate": 1,
+    "total": 216,
+    "dropped": 0,
+    "callback_frames": 216,
+    "elapsed_seconds": 8.999
+  },
+  {
+    "file": "timing.mp4",
+    "rate": 1,
+    "total": 132,
+    "dropped": 0,
+    "callback_frames": 132,
+    "elapsed_seconds": 5.498
+  }
+]

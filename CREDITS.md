@@ -59,3 +59,7 @@ All CC0 1.0.
 
 - `hero.vrm`, `villain.vrm`: two of the [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) by VRoidプロジェクト. Changed: the directions their cloth and hair face were smoothed, for clean cel shading (tools/anime/normals.py).
 - Pillars, gate, fallen pillar and rubble: made for hemo by tools/anime/ruins.py.
+
+## The projects, films and pictures of the examples (demos/)
+
+Made in hemo, CC0 like the rest, except the two voices of North (demos/north), which are AI-generated speech, made for that film with OpenAI's Sound tool: see its README. What each example is made of is written in demos/KEY/README.md. Films and pictures show the models credited above. Letters in them are set in fonts under the SIL Open Font License 1.1.
