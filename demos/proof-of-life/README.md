@@ -12,10 +12,14 @@ Choose **New players only** on Home for the separately editable backing. The two
 
 | Project | Tracks | Programmed notes | Audio assets |
 |---|---:|---:|---:|
-| [Proof of Life](v1/Proof-of-Life.hemo.json) | 30 | 5,495 | 25 |
+| [Proof of Life](v2/Proof-of-Life.hemo.json) | 30 | 5,495 | 25 |
 | [New players only](v1/New-players-only.hemo.json) | 21 | 4,786 | 14 |
 
-The difference includes nine tracks using the recording, with 709 triggers on a kit cut from the original drums. In the instrumental session the piano, bass lines, new drums, plucked instruments, strings and winds keep their original notes. Both projects have editable blocks, mixer settings and automation.
+**Try a second drum take.** The full project contains nine tracks that use the recording. Eight play by default. Unmute **OG • skin & wire** for 709 hits on eleven slices of the source kick, snare and hats. The other drums still play. The full project starts with 4,786 audible programmed notes plus the recorded clips. The track table counts every programmed note, including the optional part.
+
+The first project file used a kit whose recorded pads were silent in the original engine. A later fix made them play. Version 2 sets the sampler to one-shot mode, lowers its level and mutes it explicitly to preserve the original mix. It reuses the 25 audio files in v1.
+
+In the instrumental session the piano, bass lines, new drums, plucked instruments, strings and winds keep their original notes. Both projects have editable blocks, mixer settings and automation.
 
 ## What to listen for
 
