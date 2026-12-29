@@ -1,0 +1,189 @@
+{
+  "source": "https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "bassoon",
+    "name": "Bassoon",
+    "source": "VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/",
+    "mono": true,
+    "ways": [
+      {
+        "key": "bassoon-long",
+        "name": "Bassoon",
+        "group": "Reeds",
+        "tags": [
+          "woodwind",
+          "orchestral",
+          "solo"
+        ],
+        "stands": [
+          "bassoon"
+        ],
+        "how": "long",
+        "lo": 34,
+        "hi": 75,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "fade": 0.06,
+        "seconds": 3.2,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 50
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Woodwinds/Bassoon/vib/PSBassoon_{note}_{layer}_1.wav",
+            "layers": [
+              "v1",
+              "v2"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "bassoon-short",
+        "name": "Bassoon, short",
+        "group": "Reeds",
+        "tags": [
+          "woodwind",
+          "orchestral",
+          "solo",
+          "staccato"
+        ],
+        "how": "ring",
+        "lo": 34,
+        "hi": 75,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "seconds": 0.8,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Woodwinds/Bassoon/stac/PSBassoon_{note}_{layer}_{take}.wav",
+            "layers": [
+              "v1",
+              "v2"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+    "Woodwinds/Bassoon/stac/PSBassoon_A#0_v2_rr1.wav": "f7eb4eb7a1db0df411f6601f10ca191a4249fe0a71bc1678d82a5f71455610c8",
+    "Woodwinds/Bassoon/stac/PSBassoon_A#0_v2_rr2.wav": "a364d27ad48dc2799fb21c0eb8b0dabdc89f319b2d53a5ff2aa40cd2578e1fa4",
+    "Woodwinds/Bassoon/stac/PSBassoon_A1_v1_rr1.wav": "30abf23321e96fab1307681169266b7954a400c32c9bb17ceee32001ad85660f",
+    "Woodwinds/Bassoon/stac/PSBassoon_A1_v1_rr2.wav": "3984982e5f78d8c894ac86060d8238a3a3c69572096f9136ca3390c6e8202242",
+    "Woodwinds/Bassoon/stac/PSBassoon_A1_v2_rr1.wav": "0995cbe3f99c6719179cc07786647e1a99bb45255fe7fa771209d4614459dffc",
+    "Woodwinds/Bassoon/stac/PSBassoon_A1_v2_rr2.wav": "f54d577d5cac5ed16c9c7196ad76006b52726053e14c57ba104c154236b4cc93",
+    "Woodwinds/Bassoon/stac/PSBassoon_A2_v1_rr1.wav": "9d06ba4c8a536f5c89acc7c94d5967cfddf9a5915044908794a4bea4170fe477",
+    "Woodwinds/Bassoon/stac/PSBassoon_A2_v1_rr2.wav": "e2baf30c3d2fc3819e42c967bde1b7f7c1a6c2ed568ea42c66a65fe10edc1830",
+    "Woodwinds/Bassoon/stac/PSBassoon_A2_v2_rr1.wav": "f2cf7a848c9f0f470689584e1e545685d49c190a7cc0e1092480865643906aae",
+    "Woodwinds/Bassoon/stac/PSBassoon_A2_v2_rr2.wav": "d3de021a82cb79bc8034768ba06f3b2272d75be9021b2a8e07c9b969cedb9287",
+    "Woodwinds/Bassoon/stac/PSBassoon_C2_v1_rr1.wav": "8bf2da51dc4e2b2d29aa492972f12326507cffbc05749e7bae992d1322f04f1e",
+    "Woodwinds/Bassoon/stac/PSBassoon_C2_v1_rr2.wav": "11603a617876edbf0875988be9f6f4073daf5875e4c7b8db11d6bc79f5db9e0e",
+    "Woodwinds/Bassoon/stac/PSBassoon_C2_v2_rr1.wav": "3c1104957f8f7f38ef861582ad642f1474e903dab96274ad16c51912fceda31f",
+    "Woodwinds/Bassoon/stac/PSBassoon_C2_v2_rr2.wav": "7737678d9b3eaaaffb71f90942612fe12a6ce57a23f590f22fbccc32cd474dd0",
+    "Woodwinds/Bassoon/stac/PSBassoon_C3_v1_rr1.wav": "efe8a7222f32181cdb752a9acc8860e47ec2a9e2f9b6dc4538f44747eed5786c",
+    "Woodwinds/Bassoon/stac/PSBassoon_C3_v1_rr2.wav": "7a2d17e32dc51ea7351f5a3251611a78f38bec3225fcd187b2154d3ba48b894b",
+    "Woodwinds/Bassoon/stac/PSBassoon_C3_v2_rr1.wav": "e2c3473ab074c1c8e2330c96c379e3896d77cf30b6f4a3abced62d616ee6bb1c",
+    "Woodwinds/Bassoon/stac/PSBassoon_C3_v2_rr2.wav": "46ef7883b13a29d83fb3d8d98207895e298ed0973b50be62e5c19f23bbc5d1e7",
+    "Woodwinds/Bassoon/stac/PSBassoon_C4_v1_rr1.wav": "3659259f1ddd298c72eaf2b4ead4557ab96226859c5307ade0e918001576b353",
+    "Woodwinds/Bassoon/stac/PSBassoon_C4_v1_rr2.wav": "d7cce059c8d73a6e5e0745ec42b827e0e8aab846735514dd340fdfe568cdc6ce",
+    "Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr1.wav": "f433f2e1c06d11f0410dccc8f502ef3372150046022a0f96ef6e99d1e92efeee",
+    "Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr2.wav": "33f93e9c4df42510740af757855df02a25d9eafd129454059c760dd82c0bff11",
+    "Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr1.wav": "83881b66b1096e2346924e4b54c57e67aac85e99b2319a279bfa94eea4aa0a55",
+    "Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr2.wav": "05bae26c55eb7a4d83630d3ac7f7a3bd113baa219e2be0f1ad2d89518e9e413d",
+    "Woodwinds/Bassoon/stac/PSBassoon_D1_v2_rr1.wav": "706bb57746b0a21d6aed70f277747e62f0fa044ca6e6d7695ef89e7a205cb83d",
+    "Woodwinds/Bassoon/stac/PSBassoon_D1_v2_rr2.wav": "00a39b848c4c373d8e706689dfe6a778731497a8e2fe18be34db0690ab2c3c1c",
+    "Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr1.wav": "83716ff49d0572dd83de8ab9fce8d3ac2b313a9c3dcd14d2ac94c4f726696fc3",
+    "Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr2.wav": "52ae5924041fcd8ee9e58b9f2d091c0a8f26639c728b879d05409f8e648c9bdb",
+    "Woodwinds/Bassoon/stac/PSBassoon_E2_v2_rr1.wav": "5ddb4c3f0f61b5efe182c776fa1d27305c41855a175d5309064f9c030b7ae5a1",
+    "Woodwinds/Bassoon/stac/PSBassoon_E2_v2_rr2.wav": "53016d7afd148411b236b592e1f626d246f03f4a6843eef6bd82cbc76b7aa70a",
+    "Woodwinds/Bassoon/stac/PSBassoon_E3_v1_rr1.wav": "a6d04b47f0414d83f9fa1427ab068d814fbed208567ce838aa5357f587a53fa8",
+    "Woodwinds/Bassoon/stac/PSBassoon_E3_v1_rr2.wav": "87b483af47c13c8a738ee986b078f6e8f5c9fe0518eb46ea9ce80d8566ceb511",
+    "Woodwinds/Bassoon/stac/PSBassoon_E3_v2_rr1.wav": "e71165d38d17045428d1d4bbc5e0ef7a1ee483dd1a806cd4be48eb8dcf6aee15",
+    "Woodwinds/Bassoon/stac/PSBassoon_E3_v2_rr2.wav": "cbaabdcaf70c6aced9353f097d4575cb4351ce2a85d0363000db0d275d412ad4",
+    "Woodwinds/Bassoon/stac/PSBassoon_F1_v1_rr1.wav": "8ee13b9bb1283d7d29f61e809621093eaf47ed52a2e5ff695ff6617a22042ce7",
+    "Woodwinds/Bassoon/stac/PSBassoon_F1_v1_rr2.wav": "06ec8f77c8ac5887f2befc1ac3be2fe2576e78582202e856e910a34f9047518d",
+    "Woodwinds/Bassoon/stac/PSBassoon_F1_v2_rr1.wav": "be631f5eb2d0580cdc24d40ee401b17ba1dccf57f50293cc68a7049ba9d68a2a",
+    "Woodwinds/Bassoon/stac/PSBassoon_F1_v2_rr2.wav": "71fc83066512ff4e4ba2555bde8c06e33726da30be2776831e1bf2574b3e5056",
+    "Woodwinds/Bassoon/stac/PSBassoon_G2_v1_rr1.wav": "0d339309b43f78279c1aedb729c596b33c5a6324b45441acb76f893983b64ae2",
+    "Woodwinds/Bassoon/stac/PSBassoon_G2_v1_rr2.wav": "05b4bf16ae8228d80140c3b91096c8b75c9288984524c1fe05b75ebccd938e29",
+    "Woodwinds/Bassoon/stac/PSBassoon_G2_v2_rr1.wav": "6a3d8c9da12bcc181093047ca0c0420caa8aac014da916b69447b88ada44021a",
+    "Woodwinds/Bassoon/stac/PSBassoon_G2_v2_rr2.wav": "a366c8532ce92b7d50ca395c8318bf408d02419cbfe85579ece832e03f7da5e6",
+    "Woodwinds/Bassoon/stac/PSBassoon_G3_v1_rr1.wav": "efbc0a901db97648f1b8eaa01693f571d1d65638c06ea594a6d3966e2abd498b",
+    "Woodwinds/Bassoon/stac/PSBassoon_G3_v1_rr2.wav": "542c1c6e7e91f84c65172011012006c596cadfa30cc23fa2c4ff636eca28492d",
+    "Woodwinds/Bassoon/stac/PSBassoon_G3_v2_rr1.wav": "d2a891d880fa2d026c24dcf08c27a722622db8d5460164e395af130dceefd4c1",
+    "Woodwinds/Bassoon/stac/PSBassoon_G3_v2_rr2.wav": "a0ffa0d7be64b8f7390eba543178c4f5272e732ec241fc77ab44ae4b5e8b0210",
+    "Woodwinds/Bassoon/vib/PSBassoon_A1_v1_1.wav": "821a2ba76f01a38e18f4b84c3c5de56020829ffc8449b17a69a99d71d9b06785",
+    "Woodwinds/Bassoon/vib/PSBassoon_A1_v2_1.wav": "e1f0881fe48c7558ce9c6f4288d166dd43635ac02683ba4bd651546f65cf5bd5",
+    "Woodwinds/Bassoon/vib/PSBassoon_A2_v2_1.wav": "7f4bcf62af96e39700d707242953e7edfef8a1617b6ab091bac191228bb2d9bc",
+    "Woodwinds/Bassoon/vib/PSBassoon_A3_v1_1.wav": "1aec6d2c5d13713003dac8063f53a0fe52e352ed131dcf6306186e72bfbe62d7",
+    "Woodwinds/Bassoon/vib/PSBassoon_A3_v2_1.wav": "f1703e82c73facdb23674b7d2f577bdd2213c4f53241637d093bd7550b4e0dc5",
+    "Woodwinds/Bassoon/vib/PSBassoon_C2_v1_1.wav": "171159d48224a5c246bbd7b4d4cb6311f7e23d318703094eaa3ea2da45df465a",
+    "Woodwinds/Bassoon/vib/PSBassoon_C2_v2_1.wav": "9b4528917ec1a2d307d43c96dc04bacb62da9acc2fdc9caa130e419c828a7f08",
+    "Woodwinds/Bassoon/vib/PSBassoon_C3_v1_1.wav": "dcea776075bf72bb3ce377d28045191c477f2a66497af771c1bde7b8b9f27f14",
+    "Woodwinds/Bassoon/vib/PSBassoon_C3_v2_1.wav": "f7812aea8fbfeb83b44ed4980017adc672a02bc8a0f4c81e145f6505b322df15",
+    "Woodwinds/Bassoon/vib/PSBassoon_C4_v1_1.wav": "6d8f742680e7a96bcde4665a1a67525b6fae31973cb3abc53f93813b496b8135",
+    "Woodwinds/Bassoon/vib/PSBassoon_C4_v2_1.wav": "8fce1c3fee7af67dad2bf6c847d9320511b54e5e8f4bf576f5caf2157043681a",
+    "Woodwinds/Bassoon/vib/PSBassoon_E3_v1_1.wav": "6a34f43f1d4fb0309513f08013acaaab8d75de8d8ba78ee8644b0f142df7e50e",
+    "Woodwinds/Bassoon/vib/PSBassoon_E3_v2_1.wav": "e834b26c22ff5651edcb03992722305bf9b8c9e7bccb3f29574ee8aff724fe53",
+    "Woodwinds/Bassoon/vib/PSBassoon_G1_v1_1.wav": "eea884c39c81eff187573792ef28d252c6f6436ba77096d461b672f263df2415",
+    "Woodwinds/Bassoon/vib/PSBassoon_G1_v2_1.wav": "5bae02f67e38e4479302ef61f2928e65833121274334acc9b1e3112d5dcbdfcb",
+    "Woodwinds/Bassoon/vib/PSBassoon_G2_v1_1.wav": "acd5d034c8fdb1f8fb45253666dcc8dc8b1c2fcf1bba967f14667abb2cc0c803",
+    "Woodwinds/Bassoon/vib/PSBassoon_G2_v2_1.wav": "cb6cf26e32cdfb0b56ccf21c0ea85b813fbd869325c5f89ae6d4390ced0f927d",
+    "Woodwinds/Bassoon/vib/PSBassoon_G3_v1_1.wav": "42b36c5f20facd25b877f50b8c8bbc97d1c6f90abbe9cebf21fe9ca6b653a672",
+    "Woodwinds/Bassoon/vib/PSBassoon_G3_v2_1.wav": "5be7de577c4d0618b7383481ebc245b1615177a91dde95e993ff97508c567ce8"
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "source": "https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "trombone",
+    "name": "Trombone",
+    "source": "VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/",
+    "mono": true,
+    "ways": [
+      {
+        "key": "trombone-long",
+        "name": "Trombone",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo"
+        ],
+        "stands": [
+          "trombone"
+        ],
+        "how": "long",
+        "lo": 34,
+        "hi": 77,
+        "reach": 4,
+        "edges": [
+          0.45,
+          0.75
+        ],
+        "fade": 0.06,
+        "seconds": 3.2,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 50
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Tenor Trombone/sus/tenortbn_sus_{note}_{layer}_1.wav",
+            "layers": [
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "trombone-short",
+        "name": "Trombone, short",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo",
+          "staccato"
+        ],
+        "how": "ring",
+        "lo": 34,
+        "hi": 77,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "seconds": 0.8,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Tenor Trombone/stac/tenortbn_stac_{note}_{layer}_{take}.wav",
+            "layers": [
+              "v1",
+              "v3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v1_rr1.wav": "802fb21bc0f6e3357e2a80b49714ece45fc06558ac634f1b4c9061a115c2d23d",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v1_rr2.wav": "100efcbdb1ea466876bbe2d99c636907adba20abb0b8e9574f05b67a17d67cf7",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v3_rr1.wav": "117335e8813878d528a9446d0f51afb194ddf136bf41cfd96349bffc0f5c51bf",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v3_rr2.wav": "82fd561c5ea6d9ba281022b1e8a068e74fc4dc441178f8436d50e4cb5527f7bf",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v1_rr1.wav": "25785a148e3c7b8277b5961a63df1226c65fc3908d768b494d7ae1c838ab5796",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v1_rr2.wav": "b9e844375108f2b5ce7ffeed88abf15f40b20b1d06b06e6f4a851022d3b5e5d7",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v3_rr1.wav": "c71af28710d365bbfb7e6a02df01c8cc6fd966e85bc3e9122c8cd5e9d3314ae9",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v3_rr2.wav": "91e40a027a74a9b7b05a6c1a8215917f06fc21827a3de6634954131628c40e38",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v1_rr1.wav": "aa943a9047f7669b1cb510efdfe5def9cd01aafa1bc986263cdba377be655f51",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v1_rr2.wav": "7a28162f7366235ef932396f9d420c42780c57537d14e61243cbf25fc1d2bfd7",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v3_rr1.wav": "c8749500734290d012793a583429dd7da7c95578176d9acd98825a09549e6b55",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v3_rr2.wav": "799ec9c49c5eb18dd619ec181e09f5d43aee97f73f5a0394b5fa857dd9a93396",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_D3_v1_rr1.wav": "67dce143bef0bd19134e4be1528848573cc951a51839d223227c9880ee4bb97a",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_D3_v1_rr2.wav": "a5bc3174f4ed7e525bb06bbfb0630071af3640e9a2871843e8f2a3226a296e9a",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_D3_v3_rr1.wav": "9e6539decc3eff4ccb635161a7337da7a2230b92b96812d31058685266461547",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_D3_v3_rr2.wav": "6705e51b4873b572600a5035a79a7798094d93e838ca18cc9702fe7882709be3",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F1_v1_rr1.wav": "91777348f658929be4e864b525e752035899aff608e5690197e077264fccfd4c",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F1_v1_rr2.wav": "44b4570eb53c520163c0ddb40f78ed29d75992b444745e2614dce9bc80ccf263",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F1_v3_rr1.wav": "f13097ea48b5427ac7d34b49afcd4ab48c5b25883c0c3df0718a72bba3e1258f",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F1_v3_rr2.wav": "c951dfd9aa9548e4d63edc0e9a24240617b68a2a36ee98793f4084d51d4d4676",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F2_v1_rr1.wav": "ec2b3cd7255c33c9a5e396ef2c7817912559b712ec7d92c9f11fadf71807433d",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F2_v1_rr2.wav": "430fdec828f24448ab1613086f2d8aae0866d602f04704cddd09a360c721bbb8",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F2_v3_rr1.wav": "ecae67d794c2d0f3494e6613ce49c4c53c25eeda5fb95beb75a00237c0471908",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F2_v3_rr2.wav": "a8656a33b541010729190e0c65503cafb52506c97ec4f25768e4525cb4e5028b",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F3_v1_rr1.wav": "774c12e90c669fe93d1747e873358a89a26066b01ba96f614610ea4c1c28a7da",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F3_v1_rr2.wav": "6bb09fa9b46dc42cb84b8feb2bfa5e56e32fcd52c268bd626a9bb8b6d27c3f53",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F3_v3_rr1.wav": "98d9751f85c1a5d9107d47cb608068ec30f42992e6a5177acc0765f65811a93b",
+    "Brass/Tenor Trombone/stac/tenortbn_stac_F3_v3_rr2.wav": "8da448495c03a3ea6ac3605bb351c06f5771467971b689a50fd35b8ca75ae1e1",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v1_1.wav": "44a23123a24d683e9423d5982157ffdc8b1bfb80bd9b4e4523bdff6d47adf461",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v2_1.wav": "c8192572a34ba0c410cb77a33fe200a5850b334e1763b2ebc91ab5292978a0d4",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v1_1.wav": "0d87a1004cbfeff3786f72731731cda752ec6f99d3b2a2e50cdd9a574b23272a",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v2_1.wav": "09d6fff28ec8d8a3ac83505c61cf4e2e95fce5b232f3ae4f7adfefddb7af56e1",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v3_1.wav": "9385dcf9b1a1b32db2d29b696d051fe8fe00aac9bfbd81270ff3570c57970d39",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v1_1.wav": "924bbeffefd019a942bb38ff33100ef9bf0ae68a30ffb548e4ffd9c55a23fbf4",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v2_1.wav": "b957256f8057fef478fb8d713dd284ad9a1aa57f720ef9f18a4e0d1d59bbe65e",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v1_1.wav": "6ac439fe6933ffb0b0f1010a8767171449464bfb81b94ef53183b10d8b54aba1",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v2_1.wav": "2fbbd439a89cde570a6848c41b220d333a95995d0b935fd3973a197beb0f0674",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v3_1.wav": "7d70f3324d34c2f1d34d210b11bc2b43158f47b7dc77fa2f65c7157f0d786404",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C3_v1_1.wav": "a77fcd4bcdd66ae6a8c94045de492553b725a8b9b3489c9e817afb2ba08d1dc9",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C3_v2_1.wav": "6858987188e6e87a24ea6b37d0f3c07921e8f891adafbdbd2c72bb8f7241e8ab",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav": "ba3760e74edf6c25f96a0deb526bf87eba2bf74be94ba76bf31d0d6592efe687",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v1_1.wav": "c197b4c5e8c28a4160ff8665eb880abbe99e42ed2830a59707407b76ce225d60",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v2_1.wav": "eecd696f213cda2f402ca84eb1af244d29c6006fd3f4bb7853854ab892eaeaa7",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v3_1.wav": "dd2e358d7994ae2b3fce9ccdc902f53f22393294d6b0408821a2a916f3c42d3a",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v1_1.wav": "f8506296062218d14899d8c74cfc32149de105d65520aafe7282d3fd07c206c2",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v2_1.wav": "12df341a13615a9f1676a3b04cee91d1853649907243adbdd52675d833594394",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v3_1.wav": "289630ed8e777ff4f2542b010654e2aad372b8f4addb4635ef21ee1536eec615",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v1_1.wav": "44809d90ad88bcc42af6caa27749954886b7de5ea93c97dc490b2d52c627d853",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav": "f71a6d3914ac0daa656553cbd2b50af560897fd31920fb578ac85313d2787b36",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav": "aad670ae4e1c97487c000c7e8b47f90486d1b835e6244de4ddad18e06b70465b",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v1_1.wav": "a33428ce832fe0108e5399026bc8a7687b43c1503a4d19bb38fe24cdff071b25",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav": "44939c24af3cc64bb5324830838d23ee2489ca90e4b679592e2535f86ec6418d",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F1_v3_1.wav": "7993b96b4a0643f413332cd1321ce992c31a883343a992511d343b9b6ff979b6",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v1_1.wav": "c9d6777e444e1076000b0dbbacce691739ce7f7f9968b410f29501e38214a764",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav": "9d4d0eeef23a823416724e150deebb141f85d5ff1a90226e947bc4ba13c00597",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F2_v3_1.wav": "675abd9954c0bb01bd6049cb7f5dcf908f627c673668ac9393226a09ba0fad2a",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav": "c6b852da342f0afd5279b26b48d3d882d02bf52001f40c1b23542c61315ceeb6",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F3_v2_1.wav": "3ef29a754b2cfcaa8c27b5a8a3c807247d606c8cf95650941cee295e8011cfeb",
+    "Brass/Tenor Trombone/sus/tenortbn_sus_F3_v3_1.wav": "6f27199604f9f14254ae2fca7368b08cb17039f7401402fa95b9d9e2b7943420",
+    "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+  }
+}

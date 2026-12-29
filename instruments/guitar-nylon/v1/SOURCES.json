@@ -1,0 +1,81 @@
+{
+  "source": "https://github.com/freepats/spanish-classical-guitar/tree/6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "guitar-nylon",
+    "name": "Nylon guitar",
+    "source": "FreePats Spanish Classical Guitar, https://github.com/freepats/spanish-classical-guitar",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Roberto for the FreePats project.",
+    "mono": false,
+    "ways": [
+      {
+        "key": "guitar-nylon-recorded",
+        "name": "Nylon guitar",
+        "group": "Guitars",
+        "tags": [
+          "plucked",
+          "Spain"
+        ],
+        "stands": [
+          "guitar-nylon"
+        ],
+        "how": "ring",
+        "every": 2,
+        "lo": 31,
+        "hi": 86,
+        "reach": 2,
+        "seconds": 5,
+        "dials": [
+          {
+            "key": "r",
+            "v": 0.18
+          },
+          {
+            "key": "touch",
+            "v": 70
+          },
+          {
+            "key": "bright",
+            "v": 14
+          }
+        ],
+        "parts": [
+          {
+            "files": "samples/{note}.flac"
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "samples/A#3.flac": "41f39ff65aa2ba1ec3db52f17a88970a905cbb9d374c3b3e0e489413f7dc6db5",
+    "samples/A1.flac": "1f1e96a5f182f51bf9cedef97f5c7bcbb5aa1d459b32e320ca650b69eb8c7604",
+    "samples/A2.flac": "692be630714f59824b612502034b53e9c376374386cb255b81a0bd3c4cdcdd92",
+    "samples/A4.flac": "bac918520eb26172cd734e79df9c53fc206e5aab60884583dd7d9ab5b17d16d1",
+    "samples/A5.flac": "a0111ff90a40a7d68155803d0708c3c025cc1db44c3e222270c900d56b845a43",
+    "samples/B1.flac": "28d643b0a8003000b021dddb39b5d7fa260ae3b1690474358a074054ad6fd227",
+    "samples/B2.flac": "fa2881b3cbeec65770890b16f74bcec8c0295952292b52ab3ffe95d130c0e879",
+    "samples/B4.flac": "ca2b8e768bd7ce5b0037c3645b4c60aeaf077bb128ce3dd8eef98fcd3a36f778",
+    "samples/B5.flac": "0c417e8aa71eb880d612e298285e78dc9762277a46227f9b04345e8be7d17066",
+    "samples/C#2.flac": "de24503cc86d6619cf253443915aa6a1f9629c2ab4c06a256d6ab5d5db9177e4",
+    "samples/C#5.flac": "3004eac9668ec8d8858a54f8962ab6dec25ccc773c4d7d08b2b7d6e2dbb61e3b",
+    "samples/C4.flac": "e8fcd63c262ebef3e84d1f24242918cc578f8b0db54049ad109815b01d1226f0",
+    "samples/D#2.flac": "3e0417158950d47e4cc83980966dc4225d9886a96f59563b41b30840b4b7863e",
+    "samples/D#5.flac": "9fa313d7dd5d00c84947552e0bdcdc9f92be9fd80b68bf0d641b92ead1d99dad",
+    "samples/D3.flac": "c4c08268b1147446afcd7c872355aa71d03822c12fb1b56c7f275617ab2b01a1",
+    "samples/D4.flac": "1fe411c50d107374e59bc6a89e6513d32f4608783c8be8c36f0b81fdab5dd321",
+    "samples/E3.flac": "f8cc3192a328f10cdb774ff3bf5efb06d1015e64c5ae141c1c31143bb329c915",
+    "samples/E4.flac": "b8882fbba2b6a9d0cbae02867be4273aa8f0fddd00bc6f3d993dff6c77997246",
+    "samples/F#3.flac": "e948bee94ac13c463de192d4d03589fe249d2bf425055be0142d6864541d4b59",
+    "samples/F#4.flac": "bff470dc100007504ffa6f4e1dc0ced43962b4f37a1904f616e92d09edd636d0",
+    "samples/F2.flac": "12da0a9f876a3feaa2ec8960f13f1465a3da04d662d1bf5518bab97908411c8a",
+    "samples/F5.flac": "e4096ad0b1812adf7e3f71f231c18d3c356658cc688f058f5bc05a92e2996a0e",
+    "samples/G#3.flac": "47a68a55575dd6159525189ad1bd26e0d66e04d49b5efc0775a3719c31298756",
+    "samples/G1.flac": "c0821f508a325de97aaba935484705501b972ffeee6d730f20f32cf1705174d9",
+    "samples/G2.flac": "71e69e5eff738f668b4e3e2f53f72de7725fd3b7969339bb44aba8e7c1df78d2",
+    "samples/G5.flac": "0d887f7f14d526e5af1a1aa7060af92c49e3dc57f1e534c215ce93b8e3f31cc8"
+  }
+}

@@ -1,0 +1,9 @@
+Violin
+
+VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE
+https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2
+CC0 1.0
+Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

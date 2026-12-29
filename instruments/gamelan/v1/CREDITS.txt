@@ -1,0 +1,9 @@
+Javanese gamelan for hemo
+
+Virtual gamelan of Casa da Música, Porto, https://github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY
+https://github.com/Digitopia/CDM-GAMELAN-SAMPLE-LIBRARY/tree/2c71a7d49b36c4962b2421273e8cb06aeddf157e
+Artistic License 2.0
+Digitopia, Casa da Música, Porto. Modified Version by hemo, distributed under the Artistic License 2.0. The original library remains available separately at the source above.
+
+Isolated strikes selected, trimmed, levelled and grouped by playing technique in a single 48 kHz FLAC. Keys mapped by register, retaining the original tuning.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

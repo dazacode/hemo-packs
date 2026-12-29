@@ -1,0 +1,387 @@
+{
+  "source": "https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "drums-acoustic",
+    "name": "Acoustic drum kit",
+    "source": "Virtuosity Drums, https://github.com/sfzinstruments/virtuosity_drums",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Austin McMahon at Virtuosity Musical Instruments, Boston. Versilian Studios and Karoryfer Samples.",
+    "mono": false,
+    "ways": [
+      {
+        "key": "drums-acoustic",
+        "name": "Acoustic kit, recorded",
+        "group": "Acoustic",
+        "tags": [
+          "acoustic",
+          "jazz",
+          "pop",
+          "percussion"
+        ],
+        "stands": [
+          "studio"
+        ],
+        "how": "hit",
+        "edges": [],
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "touch",
+            "v": 80
+          },
+          {
+            "key": "r",
+            "v": 0.05
+          }
+        ],
+        "parts": [
+          {
+            "key": 36,
+            "name": "Kick",
+            "files": "Samples/mid/kick/mid_kick_snon_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3",
+              "vl4"
+            ],
+            "takes": [
+              "rr1",
+              "rr2",
+              "rr3"
+            ],
+            "level": 0,
+            "seconds": 1.5
+          },
+          {
+            "key": 35,
+            "name": "Kick, snare off",
+            "files": "Samples/mid/kick/mid_kick_snoff_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3",
+              "vl4"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": 0,
+            "seconds": 1.5
+          },
+          {
+            "key": 38,
+            "name": "Snare",
+            "files": "Samples/mid/snare/mid_snare_center_{layer}.flac",
+            "layers": [
+              "vl5",
+              "vl11",
+              "vl17",
+              "vl23",
+              "vl29",
+              "vl35"
+            ],
+            "takes": [],
+            "level": 0,
+            "seconds": 1.5
+          },
+          {
+            "key": 40,
+            "name": "Snare, off centre",
+            "files": "Samples/mid/snare/mid_snare_offcenter_{layer}.flac",
+            "layers": [
+              "vl5",
+              "vl11",
+              "vl17"
+            ],
+            "takes": [],
+            "level": 0,
+            "seconds": 1.5
+          },
+          {
+            "key": 37,
+            "name": "Cross stick",
+            "files": "Samples/mid/snare/mid_snare_crossstick_{layer}.flac",
+            "layers": [
+              "vl3",
+              "vl7",
+              "vl11",
+              "vl15"
+            ],
+            "takes": [],
+            "level": -5,
+            "seconds": 1
+          },
+          {
+            "key": 42,
+            "name": "Hat, closed",
+            "files": "Samples/mid/hh/mid_hh_closed_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3",
+              "vl4"
+            ],
+            "takes": [
+              "rr1",
+              "rr2",
+              "rr3"
+            ],
+            "level": -7,
+            "seconds": 0.6,
+            "choke": 1
+          },
+          {
+            "key": 44,
+            "name": "Hat, half open",
+            "files": "Samples/mid/hh/mid_hh_half_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3",
+              "vl4"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": -7,
+            "seconds": 1.2,
+            "choke": 1
+          },
+          {
+            "key": 46,
+            "name": "Hat, open",
+            "files": "Samples/mid/hh/mid_hh_open_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3",
+              "vl4"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": -6,
+            "seconds": 3,
+            "choke": 1
+          },
+          {
+            "key": 50,
+            "name": "High tom",
+            "files": "Samples/mid/htom/mid_htom_center_{layer}.flac",
+            "layers": [
+              "vl3",
+              "vl7",
+              "vl11",
+              "vl15"
+            ],
+            "takes": [],
+            "level": -1,
+            "seconds": 2
+          },
+          {
+            "key": 45,
+            "name": "Low tom",
+            "files": "Samples/mid/ltom/mid_ltom_center_{layer}.flac",
+            "layers": [
+              "vl3",
+              "vl7",
+              "vl11",
+              "vl15"
+            ],
+            "takes": [],
+            "level": -1,
+            "seconds": 2.5
+          },
+          {
+            "key": 51,
+            "name": "Ride",
+            "files": "Samples/mid/ride/mid_ride_ride_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2",
+              "rr3"
+            ],
+            "level": -8,
+            "seconds": 4
+          },
+          {
+            "key": 53,
+            "name": "Ride bell",
+            "files": "Samples/mid/ride/mid_ride_bell_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": -7,
+            "seconds": 4
+          },
+          {
+            "key": 49,
+            "name": "Crash",
+            "files": "Samples/mid/crash/mid_crash_crash_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": -4,
+            "seconds": 5
+          },
+          {
+            "key": 57,
+            "name": "Sizzle crash",
+            "files": "Samples/mid/crash/mid_crash_sizzle_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3"
+            ],
+            "takes": [
+              "rr1"
+            ],
+            "level": -4,
+            "seconds": 5
+          },
+          {
+            "key": 59,
+            "name": "Flat ride",
+            "files": "Samples/mid/flatride/mid_flatride_ride_{layer}_{take}.flac",
+            "layers": [
+              "vl1",
+              "vl2",
+              "vl3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "level": -8,
+            "seconds": 3
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "Samples/mid/crash/mid_crash_crash_vl1_rr1.flac": "05d4849408a3ed79aa94a071482905facb948eaf5fc15650afe8b4291f73b816",
+    "Samples/mid/crash/mid_crash_crash_vl1_rr2.flac": "61e223756a2c767f75e0ecf8ec208fe631973fdb03e6d76dd4fff153dceef1c4",
+    "Samples/mid/crash/mid_crash_crash_vl2_rr1.flac": "6e51e885a3f0fa3bfbad1349526e3781aefae4063f36691185bc176fad3ce588",
+    "Samples/mid/crash/mid_crash_crash_vl2_rr2.flac": "2f1e15ddfb237e257b07bf5ad409a6a664644df5cd95fe11c9811d8d0cc6512b",
+    "Samples/mid/crash/mid_crash_crash_vl3_rr1.flac": "0469cb31e5228e084d839e425f76efaea093bc18b23fa3fe405d26705182024d",
+    "Samples/mid/crash/mid_crash_crash_vl3_rr2.flac": "69922376a3428e169bc88299e11051e447b1ce150fdc89d9aa2e3ff759178e69",
+    "Samples/mid/crash/mid_crash_sizzle_vl1_rr1.flac": "408fd02a990baf8d0ed3c16304d5dc1c4647d05e639300f36fcebed20e30f2ce",
+    "Samples/mid/crash/mid_crash_sizzle_vl2_rr1.flac": "7d76342799904599c595b70c356bb044b1fac36fec6e3a4e4aa8158f86f9e6f7",
+    "Samples/mid/crash/mid_crash_sizzle_vl3_rr1.flac": "b36b1cb6ce21c77685ec952826ec83ad9dfcc66eafd523b362da73bf0f809c40",
+    "Samples/mid/flatride/mid_flatride_ride_vl1_rr1.flac": "201c9b368ee58d4c7ba87a967bcbc5a9d398c921ca09b46e920e82715533ced9",
+    "Samples/mid/flatride/mid_flatride_ride_vl1_rr2.flac": "65745d4e82a5e8a9a7aad8836a2540d13d6f1a35ae7980fdb39dffc1b99e4074",
+    "Samples/mid/flatride/mid_flatride_ride_vl2_rr1.flac": "b6c026cadf52b703b4870f9d7c8b0921305fe0010b016c9570de5febc2f5661e",
+    "Samples/mid/flatride/mid_flatride_ride_vl2_rr2.flac": "ac015381f95ce2adf88897900e83fc5410064bbef1d60ecf86eb2c1a3ca1c5f6",
+    "Samples/mid/flatride/mid_flatride_ride_vl3_rr1.flac": "add851e752463b9cdedef8ecbab49767c781bb3279e9814f87860e767fabf6ff",
+    "Samples/mid/flatride/mid_flatride_ride_vl3_rr2.flac": "9e56ff83fe2f859ca9068978dcf71d067ab8e54d97a11bbc0fd37e7f6658ce81",
+    "Samples/mid/hh/mid_hh_closed_vl2_rr1.flac": "ca9a6b1ce1d274c329a987e21f22d34a9001bb1869d53f5b00cc88c0128199a3",
+    "Samples/mid/hh/mid_hh_closed_vl2_rr2.flac": "8cd1197e7726cc9bcf6b074464c4a42dc00e02a9d402f392bc9d3cb4330d4b96",
+    "Samples/mid/hh/mid_hh_closed_vl2_rr3.flac": "557b8b65ce48de37741410fd841f9b906af51a516306730ed5804149abefb283",
+    "Samples/mid/hh/mid_hh_closed_vl3_rr1.flac": "5a747638b0acb5dc42f2e68c61b29085a489af524bdd5da180cb1de542e1bad1",
+    "Samples/mid/hh/mid_hh_closed_vl3_rr2.flac": "4d4239f3050af8ec5284ee94bd914c1726a41b0c5375552c2c3f67ff5767c228",
+    "Samples/mid/hh/mid_hh_closed_vl3_rr3.flac": "a8d635001a3b6af9cbac1cbbf4df18cfc9ff75ade17bc79182d88a4c8a0fca33",
+    "Samples/mid/hh/mid_hh_closed_vl4_rr1.flac": "f4b91973f55cbfc1e424e494cb4a2e15c779967cfa4b7d28c6440337984bd440",
+    "Samples/mid/hh/mid_hh_closed_vl4_rr2.flac": "ef8cca9e89507fc69738062fcba478fc037e7220c47e040be1298f877e78c402",
+    "Samples/mid/hh/mid_hh_closed_vl4_rr3.flac": "173798eddfa5853f69e78126d89659d80583683e37ca42683e671b736b79dd81",
+    "Samples/mid/hh/mid_hh_half_vl1_rr1.flac": "671a2ad3d94ceb48451f3fdf0cab9a1200c75bed456228891f2faa14272d5f9d",
+    "Samples/mid/hh/mid_hh_half_vl1_rr2.flac": "e53f5f2363cde8c8807356fac5fd59992af2e15667e925082fab918eb5c2bc2f",
+    "Samples/mid/hh/mid_hh_half_vl2_rr1.flac": "78bcfea3190d1e6f6310e7548eeb62325057fe7f55f1afad8d0f6c020438cee7",
+    "Samples/mid/hh/mid_hh_half_vl2_rr2.flac": "09700b61e761f6fc39304be2380a3525c1fcf80aab72822956b5d01372b4107a",
+    "Samples/mid/hh/mid_hh_half_vl3_rr1.flac": "0c7eb972ce0cb443773c2c13614defb66dbeef9248529b6a2bac4fd0830ec94c",
+    "Samples/mid/hh/mid_hh_half_vl3_rr2.flac": "848c10cdc7e3b3c0b1d28c7403c89279959297460e5300a77e3205ea68313a76",
+    "Samples/mid/hh/mid_hh_half_vl4_rr1.flac": "f4d342728d9f84cb0046eb428a5b5188970aa9b323ba49fabeb89d164c6bb2b8",
+    "Samples/mid/hh/mid_hh_half_vl4_rr2.flac": "321956a484a33d523314b3be6dde99b5d8e891a10b177537f52bf7120c19e19c",
+    "Samples/mid/hh/mid_hh_open_vl1_rr1.flac": "62b6d49fd321dc730ad4b95448e3f129655606e9958c1e30587aa7cca221cd9b",
+    "Samples/mid/hh/mid_hh_open_vl1_rr2.flac": "01923636b2865dc88ea796fd0c1c7fc5ee438b4bd2f69ee6ffadee14af717056",
+    "Samples/mid/hh/mid_hh_open_vl2_rr1.flac": "b2ab26c09f890523c054a262993cb4f80f9de0b7272b8eb14e4770ccdb3d053a",
+    "Samples/mid/hh/mid_hh_open_vl2_rr2.flac": "38ab2fc7e4da6d93d5cbac6e6e5a80b4c660c4d1cb6848dbb7bc4529ed64725c",
+    "Samples/mid/hh/mid_hh_open_vl3_rr1.flac": "58302f8eabd04050ddb00d0f6ba907edb7996a7d36ce437e98494eec3ae9da69",
+    "Samples/mid/hh/mid_hh_open_vl3_rr2.flac": "1e0a8a27ca3d93d07285b23eacc271ed720fc63efb980ee06e871ff7ffb4b66c",
+    "Samples/mid/hh/mid_hh_open_vl4_rr1.flac": "006556df13c01419b77fc0c734f9b5db79ad2a007610225ff56c9e12b1b5fd70",
+    "Samples/mid/hh/mid_hh_open_vl4_rr2.flac": "27cad3cbd3aa85a09f01f35c256a01a8fe782485748e682509befd6086aa68ab",
+    "Samples/mid/htom/mid_htom_center_vl11.flac": "a17949b59fb886ac260d7a89ed50e53884d4e760a243390148b556ff9eda9d99",
+    "Samples/mid/htom/mid_htom_center_vl15.flac": "1b3a76d5ec7d64bc50576ca64ee71a2008ef404a2b1a4d34e6ee7320958e7698",
+    "Samples/mid/htom/mid_htom_center_vl3.flac": "e65b70243e4a96c420cd97f0fa72ad0ea0780a347fc8434236b68b9b6add9d71",
+    "Samples/mid/htom/mid_htom_center_vl7.flac": "8038cf152db4ea147ca05d3f0c99b9bd7ea91f0eb5b3d3bdc2efc31c399f584c",
+    "Samples/mid/kick/mid_kick_snoff_vl1_rr1.flac": "179252e745fe20577dc34e46e869405a9381dd1039f8269cfa0db1f7e601f93f",
+    "Samples/mid/kick/mid_kick_snoff_vl1_rr2.flac": "e9bdeb7a2ed0fcbbcce1499c8e0d6972a3f7e94d51153c44c04bf1e33c96ad90",
+    "Samples/mid/kick/mid_kick_snoff_vl2_rr1.flac": "6a38708a84957fe83116aaed6e5bcb38cb5b7c63e198dd55e10ae74600b49467",
+    "Samples/mid/kick/mid_kick_snoff_vl2_rr2.flac": "b3037b3db6de0e70f0c23523fe25b9185326b68ed00f3aebd997819bd3ac6f4f",
+    "Samples/mid/kick/mid_kick_snoff_vl3_rr1.flac": "f25318f16ca4e74f5575c275a24f92a7579acb8d69a078ed7db325ef483dd5ca",
+    "Samples/mid/kick/mid_kick_snoff_vl3_rr2.flac": "2680b851c9025a0a7c430ce6f7c444d0eb630c8f07255e250a57fc82d3d4f49a",
+    "Samples/mid/kick/mid_kick_snoff_vl4_rr1.flac": "44cbf44b9d6757d37f37f47d98688180f6f46bafe5cc38fa617f12268d5f4de1",
+    "Samples/mid/kick/mid_kick_snoff_vl4_rr2.flac": "bc2227318eca96c89e402885c7257b7a57dcbfaa84c93e119cbd2ab5659cb56b",
+    "Samples/mid/kick/mid_kick_snon_vl1_rr1.flac": "c077a384ddf42eeba8430fa3bf7a46d4153960a497c5f57a832b4f0c18e1f6b5",
+    "Samples/mid/kick/mid_kick_snon_vl1_rr2.flac": "053a7b4d0746d76003b99c81b150ab7a72c557a8c2ecdebc64740ef63f6f694f",
+    "Samples/mid/kick/mid_kick_snon_vl1_rr3.flac": "707cf2ad5650d2bb3019d6424b1c0a3f0a0d4985363d1bc7fd8e6ad938cbaa3e",
+    "Samples/mid/kick/mid_kick_snon_vl2_rr1.flac": "fb2da719f0ae30f668ada98df7503e6def1ee26c53a5e183de50075e43fa597a",
+    "Samples/mid/kick/mid_kick_snon_vl2_rr2.flac": "30da88d84b4e37df87510b40ad115943056a3b5ed9b2dbcbe1266a267848c6f4",
+    "Samples/mid/kick/mid_kick_snon_vl2_rr3.flac": "299f699a43b8433d742c17a96dcc64e9ae2b328ab2813e7a28737d705ef701c4",
+    "Samples/mid/kick/mid_kick_snon_vl3_rr1.flac": "f3f6dac8ff6dae56a4c1f238e05d563a1be1ee38db60e5e97ac9081cf33d025c",
+    "Samples/mid/kick/mid_kick_snon_vl3_rr2.flac": "672384c968cea5ff84b8ebe4f3d86c75d152b4365f2f944d4afae9a4762c2dac",
+    "Samples/mid/kick/mid_kick_snon_vl3_rr3.flac": "fa75918ef535e0323bf27b37d4b88b18bba2f642c5a42c8fb28decc4bc25d7cf",
+    "Samples/mid/kick/mid_kick_snon_vl4_rr1.flac": "14b76405040ba7e6b9fca95c4f73cf99a27f36e3ec6f071050c26a46cdd3350c",
+    "Samples/mid/kick/mid_kick_snon_vl4_rr2.flac": "1fde8aeb9ed8af4e90c2df124376c88a28c218de76e4db6500f3cb8f791186d7",
+    "Samples/mid/kick/mid_kick_snon_vl4_rr3.flac": "5da7c40bc8a75426d50c6ee66daf47378a3c536cc716fd0a6b0875978ea298ba",
+    "Samples/mid/ltom/mid_ltom_center_vl11.flac": "afc6dcf018a19fd9c71050a1da87151fd69f15febfa7604b56652abb27115b24",
+    "Samples/mid/ltom/mid_ltom_center_vl15.flac": "21aec9fc152a3a44022852a15d95a4cf6f94bf5a6c64bd412a0c882d63c166c3",
+    "Samples/mid/ltom/mid_ltom_center_vl3.flac": "6419289391b4c8a9dba08884723ab59bad15daaf707b17054ee40ee28a793b1d",
+    "Samples/mid/ltom/mid_ltom_center_vl7.flac": "53eb966a99eef700dd5e55c00eeccf1c0fc19fbc4c75dd535ac5912ba6023b7e",
+    "Samples/mid/ride/mid_ride_bell_vl1_rr1.flac": "5399f1ae66c38c049ff3e94a5001f1bf23e940ea04086cea271312bff63de292",
+    "Samples/mid/ride/mid_ride_bell_vl1_rr2.flac": "a12c6d651f0db7cfd643b9eb21c89420125ed98e77dc559bd9207bcd768ed2a3",
+    "Samples/mid/ride/mid_ride_bell_vl2_rr1.flac": "0adb696d626516bb85a9da6e136dd22084c5e78fb0db9f29b84ca772322c1f7a",
+    "Samples/mid/ride/mid_ride_bell_vl2_rr2.flac": "35f9323ecf180d0ef68180252c8e850b5dfa341de14f7b47fb781169eb67c02b",
+    "Samples/mid/ride/mid_ride_bell_vl3_rr1.flac": "6311a95441142bca55a2e97c0670e72ebf16a25e4b17706362ea4f00de33aac1",
+    "Samples/mid/ride/mid_ride_bell_vl3_rr2.flac": "ff94034e26383d14290f7a0855c63ac720ca680bc43f01c28801ff6a921fb3e1",
+    "Samples/mid/ride/mid_ride_ride_vl1_rr1.flac": "465995b9f2ee979a0f2f26d0065c06cd11b57fd8b03a978e396abbb8ebe4284d",
+    "Samples/mid/ride/mid_ride_ride_vl1_rr2.flac": "424828e598a8e2bbb396f1b0606497d914b5f769af773f12a78f8ae9ca99135e",
+    "Samples/mid/ride/mid_ride_ride_vl1_rr3.flac": "b54349a05a81a53bccd05731c9391caa3385944cb4ea9288bc0492e0f6a518d6",
+    "Samples/mid/ride/mid_ride_ride_vl2_rr1.flac": "b1b52f2f7143917cb9f38dbcab37da645d4109d0795d8cd8563a6a957ab30727",
+    "Samples/mid/ride/mid_ride_ride_vl2_rr2.flac": "878a96721a1a50b4c0f798bb681804ce2c1e84e3675606a75aa241e132e05139",
+    "Samples/mid/ride/mid_ride_ride_vl2_rr3.flac": "339363a26ac4ae81069f7044f76a11ac3aa39db678c01d09e9f1787825e5f421",
+    "Samples/mid/ride/mid_ride_ride_vl3_rr1.flac": "3ba4ca0d97b7a4298d345af6855d4713db73ec4b748209e3857b77dc69fa641a",
+    "Samples/mid/ride/mid_ride_ride_vl3_rr2.flac": "21c96c6ff845378d60ab6ffa7b6d158004a1de49d2f55bbc048479956b20a5b9",
+    "Samples/mid/ride/mid_ride_ride_vl3_rr3.flac": "792d0eb7266d4e76ba87d2e9e7ebb0dbfc5b267a86e95dd6233ecd7c29cacd4f",
+    "Samples/mid/snare/mid_snare_center_vl11.flac": "c0cf2badfb4754b1a6ec319f25e0bd163966f8d22e1f46b6b3615d667163cd0d",
+    "Samples/mid/snare/mid_snare_center_vl17.flac": "276e357d2532f0fbb62e1ba179085450c9f70cd328b794ffeab499af66608444",
+    "Samples/mid/snare/mid_snare_center_vl23.flac": "ae24195a251b7ac3616f7fd63958ed387ef8258ead28df818b4852f604d17b14",
+    "Samples/mid/snare/mid_snare_center_vl29.flac": "e1755d79b9f06131283b09a96a7b318ad97a646e7bf8bc49dca5e7a72db1a0c6",
+    "Samples/mid/snare/mid_snare_center_vl35.flac": "5df491351cd73a73de5919e6ed65882fa41e5ead8750796e4f3d81051fbbc9ff",
+    "Samples/mid/snare/mid_snare_center_vl5.flac": "8547b8263e6e25137679ae49fb5300700926dd7596cfb3e7995655c6ddcb7cdf",
+    "Samples/mid/snare/mid_snare_crossstick_vl11.flac": "24a216aeb81dc988a128bbd4fbfb8a6b71f2f127290b1adea3fc8f633bb8256a",
+    "Samples/mid/snare/mid_snare_crossstick_vl15.flac": "78761342fccf817f03a0f8abf1cadce1c0ec557e5f66c77ee1b7069dbdcdfc9d",
+    "Samples/mid/snare/mid_snare_crossstick_vl3.flac": "3b89eb2bb8e0813fcf6d9aba5bdd472db044d8afe2d790f7508c4a477b2e7549",
+    "Samples/mid/snare/mid_snare_crossstick_vl7.flac": "8b5ea36a5f119ce0ffa257160c0ae2361d1fbdb731f3e7cc7c24de2c2dd039a2",
+    "Samples/mid/snare/mid_snare_offcenter_vl11.flac": "7342f80fe9461532db064d4d5144e5ebb02e1954d79683b6310a67520ab37be2",
+    "Samples/mid/snare/mid_snare_offcenter_vl17.flac": "0346e60235b4247f9abf962f1d28e5e6d385b623843d18c0807a057c826b1e08",
+    "Samples/mid/snare/mid_snare_offcenter_vl5.flac": "518d94469757b6b5ad8c5a09d31ecd9168a99b027dc4aefec7b938713ea34373"
+  }
+}

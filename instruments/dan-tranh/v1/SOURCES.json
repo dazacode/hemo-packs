@@ -1,0 +1,98 @@
+{
+  "source": "https://github.com/sgossner/VCSL/tree/7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "dan-tranh",
+    "name": "Dan tranh",
+    "source": "Versilian Community Sample Library, https://github.com/sgossner/VCSL",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and contributors to the Versilian Community Sample Library.",
+    "mono": false,
+    "ways": [
+      {
+        "key": "dan-tranh-recorded",
+        "name": "Dan tranh",
+        "group": "Plucked",
+        "tags": [
+          "plucked",
+          "Vietnam"
+        ],
+        "stands": [
+          "dan-tranh"
+        ],
+        "how": "ring",
+        "lo": 44,
+        "hi": 90,
+        "reach": 3,
+        "edges": [
+          0.6
+        ],
+        "seconds": 4,
+        "dials": [
+          {
+            "key": "r",
+            "v": 0.18
+          },
+          {
+            "key": "touch",
+            "v": 70
+          },
+          {
+            "key": "bright",
+            "v": 6
+          },
+          {
+            "key": "mode",
+            "v": 1
+          }
+        ],
+        "parts": [
+          {
+            "files": "Chordophones/Zithers/Dan Tranh/Normal/{note}_{layer}_1.wav",
+            "layers": [
+              "f",
+              "ff"
+            ],
+            "up": 0
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "Chordophones/Zithers/Dan Tranh/Normal/B1_f_1.wav": "b861175fa12d69358fb4ffdd3b76c94e276b480390c3f867b69c4dce077c2084",
+    "Chordophones/Zithers/Dan Tranh/Normal/B1_ff_1.wav": "2c7d2ddc553a8940146b166c792b41c54cf636e7cbd6377285535ba52b7d32a8",
+    "Chordophones/Zithers/Dan Tranh/Normal/B2_f_1.wav": "ca40d095c4410f98a4e26e9dc90c678ea975cebc3acbd61094dfbfdfb75f9925",
+    "Chordophones/Zithers/Dan Tranh/Normal/B2_ff_1.wav": "838438a0a82c14ce78ca378a0ed571824f8863aa9531df8da444d76f71cfa890",
+    "Chordophones/Zithers/Dan Tranh/Normal/B3_f_1.wav": "8c16a56d6203ea19d3293ca92fd3f06f87cbf79d43ceca7c9b428801cdc0851d",
+    "Chordophones/Zithers/Dan Tranh/Normal/B3_ff_1.wav": "91e7e4e291184a1401eb46cf7e406373f447aa2b23aa659ebfdb3e4d9186e285",
+    "Chordophones/Zithers/Dan Tranh/Normal/B4_f_1.wav": "c9cc1e39ef54bd25d428f7eee720126675f3c713ab61ea650cd2a20bf1e8e64a",
+    "Chordophones/Zithers/Dan Tranh/Normal/B4_ff_1.wav": "7d706e17d18386e124a36f35ccbfce3d09b1836fe6581cae8ed370ce49a77130",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#2_f_1.wav": "8f0a6d94d29c3880ce66d3fd9f06e047c959754a438ec172c6e5b5bf36fb1e77",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#2_ff_1.wav": "195ded45328e43167660c18a02172c3e48f77ea88df5a53f37121214f1e2a0a7",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#3_f_1.wav": "33b26fcb4f3b7ea58e0a4cc530c79c67ba480237d0dab965acf177defbdbab73",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#3_ff_1.wav": "a4ccab541e3efac297423f96d14a87b9edec817c5e213d2698bf97661995d492",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#4_f_1.wav": "9fd9f392e2cca8a0ec812b9297161207c98dc8bdc95875a2af43be7bbccd631b",
+    "Chordophones/Zithers/Dan Tranh/Normal/C#4_ff_1.wav": "8512b49e44949cacc07a3db5d421631df678aa4157f80c8ac7f0306d5c36e22a",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#2_f_1.wav": "439cce06c37f949486d488087b861d21a2c3e9831d10a8d6634300cc37cafcf4",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#2_ff_1.wav": "33f9f4f0518c3ce45b090de901496257da9a4fe106b7462a27382d61f3400776",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#3_f_1.wav": "2432788259f73fbfc5b1cb2d91938b6e52d88585fc29a1d9200ee65157c70a91",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#3_ff_1.wav": "d035cec2abc7b22cccb635561f25b58a5d5ccc18641542dc874351028100f9ed",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#4_f_1.wav": "f851b91afc5b20e85ee22d6a645a6716bd319b3aaf071d3f4d096a13465886c0",
+    "Chordophones/Zithers/Dan Tranh/Normal/D#4_ff_1.wav": "89695e1ea3e809dafc5cec5ef8d35be96d71d715b5b6ae37c7912c2ab0ef6a30",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#2_f_1.wav": "45685d2f39a01531bdc16182fe7658ff8737a602ed3f1f8b53f7ff02dc00800a",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#2_ff_1.wav": "7a431935b184d8806f7a11f4a0e27db1dbeae9db6c1270197df81ad6257270fd",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#3_f_1.wav": "c7007738a2202fce50d71b000ab56863ec7edc510429037d98c89772a694bf71",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#3_ff_1.wav": "8fea527698bd65b331cefe8d4c7bb1fd92d392d4b066d459c4be9fa72de06e02",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#4_f_1.wav": "1ab085779be1d32283a9bb15802011a7f629e91780e98538fa47cb94359908ae",
+    "Chordophones/Zithers/Dan Tranh/Normal/F#4_ff_1.wav": "a7dad2622d1c3cf12dcfde69fced29da97210839e8625521e4b6dcfd026cf60b",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#2_f_1.wav": "a280d0766287b3cbe6fe700b60d9a629c3d864959d870504f819ffff8b69b0d4",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#2_ff_1.wav": "cd7b1401f77cccd49b8fea3f6bf0e4866636c263a0bcf1d2b5291d6d1d6d96c9",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#3_f_1.wav": "ab589be15e000a0fab45e37c979c4f16c330e95a5c2a5e450a392037d1747985",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#3_ff_1.wav": "154758e6fbb058e8d25d18d7b5b53db2717e517686322a0a28bac92a56045d8e",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#4_f_1.wav": "e83cd250aaae7f1608d4c102ce49eac6bad237560449eec59da9bea5d88991d6",
+    "Chordophones/Zithers/Dan Tranh/Normal/G#4_ff_1.wav": "d1a3f17594d9ecb2e00f50d36b1d6a10cc3b65aba8dfe7d75faeeb16bb539147",
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  }
+}

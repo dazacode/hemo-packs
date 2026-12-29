@@ -1,0 +1,176 @@
+{
+  "source": "https://github.com/sgossner/VCSL/tree/7f9e4b50cf48d03092cbcb8091c77bc67cd81409",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "sax-tenor",
+    "name": "Tenor sax",
+    "source": "Versilian Community Sample Library, https://github.com/sgossner/VCSL",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and contributors to the Versilian Community Sample Library.",
+    "mono": true,
+    "ways": [
+      {
+        "key": "sax-tenor-long",
+        "name": "Tenor sax",
+        "group": "Reeds",
+        "tags": [
+          "woodwind",
+          "jazz",
+          "lead",
+          "solo"
+        ],
+        "stands": [
+          "sax-tenor"
+        ],
+        "how": "long",
+        "lo": 44,
+        "hi": 88,
+        "reach": 3,
+        "seconds": 3.4,
+        "settled": 0.5,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.09
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 45
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 16
+          }
+        ],
+        "parts": [
+          {
+            "files": "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_{note}_{take}.wav",
+            "takes": [
+              "var1",
+              "var2",
+              "var3",
+              "var4"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "sax-tenor-straight",
+        "name": "Tenor sax, no vibrato",
+        "group": "Reeds",
+        "tags": [
+          "woodwind",
+          "jazz",
+          "solo"
+        ],
+        "how": "long",
+        "every": 4,
+        "lo": 44,
+        "hi": 88,
+        "reach": 3,
+        "edges": [
+          0.6
+        ],
+        "fade": 0.06,
+        "seconds": 2.6,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.09
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 45
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_{note}_{layer}_rr1.wav",
+            "layers": [
+              "vl2",
+              "vl3"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C2_vl2_rr1.wav": "09ab83ec9ddccc53dfbcc2fe938eacf35c1f5e6a2add063a24808f294cee40ba",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C2_vl3_rr1.wav": "e4f9a951de691c5c7c4e1c54c9f3fd44e704c14a553a510b8422e7718b1cc1ab",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C3_vl2_rr1.wav": "4afeef41e7f3a5df8c47a3f31389b5948837fe8b21c9e3e9e135829e44050677",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C3_vl3_rr1.wav": "17f42eaba3aba3e2e6d66b62e4ba5e8120d1760fd1a7e835829fe84f74385106",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C4_vl2_rr1.wav": "f2eebd4fc0faecae312bd886c9830b268b134842e927f5a5c79ccc2ed24ed597",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C4_vl3_rr1.wav": "039dff9fa11e807ff5c3ceba33aae3416fa89c7ed2af64dbff4e657f67b28217",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C5_vl2_rr1.wav": "4445fec0d7a63932c015dcdae5c04430140eb79d91b5edc9cea4bf35985bc565",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C5_vl3_rr1.wav": "0e0b46853ed63a4e4da294a2a5ac5c26869d63178f02a5a139097f890b0c34c5",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E2_vl2_rr1.wav": "b2eaabe51741561e10d998e55cdc202546d33f394d9a35e5ba3e5ea397b2a12e",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E2_vl3_rr1.wav": "13fd4a394879d5425feea5bfd5c2f59bf925b61c9c15e85f36285514b9fd0b1d",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E3_vl2_rr1.wav": "3c6553a90fe366f6668488ee228a706d765de1e309e1e8f7d2fc1fa536368745",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E3_vl3_rr1.wav": "5113fc46b7cb89aa7b6d94dc1f5262b82b128e803e2959cdd922b421b27dba73",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E4_vl2_rr1.wav": "603dac939646252362e52323fa8c7899f0a73d7b4b39fce379d7b9bd7e188856",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E4_vl3_rr1.wav": "bdf15124f79e7d251c740d97f55b7fcf96005a5fe56d626a8a3b8e91f734d62d",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E5_vl2_rr1.wav": "d37747180f677dec64167c472d6e5c1f7f87074e83f28317e4f66a7c482c521f",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E5_vl3_rr1.wav": "418b60123688a88c1a8d2bb0249ed08e527c11fa38538e34b21a5aaf6989b94c",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#1_vl2_rr1.wav": "65082f5260afeea5f28b7a66ed7d7076d9ea09927e5775c9bc530752f847bd10",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#1_vl3_rr1.wav": "03f23ea18c90dba053273de913288f894396a0898028159d054173854cdafa14",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#2_vl2_rr1.wav": "c40b27a266b8547893834ef79f97ee05c4d78cd198d6d91b27aad7b556f68fda",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#2_vl3_rr1.wav": "8d1307c45fe03229b6dbc3379513440b27a5bd68de9eb1bbd04e189dd8b61222",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#3_vl2_rr1.wav": "ee93e3985c09f84e28dcababc2aadd5daba7568062aac841a9235ddbdd7f6ae7",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#3_vl3_rr1.wav": "64ca1e942b997a48d59d015b910f8f1aa5d4dec139ca45b3cdb4f7bdacacf1e2",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#4_vl2_rr1.wav": "ee3fc8d1e8e8e6592c4aa9fd296ea300eeff10e596018419e3f7d2933cdc3828",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#4_vl3_rr1.wav": "4287a90482a207ed5f4f99afcc16273207b5e86bf84bf031d96c8ebc08cfd696",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#1_var2.wav": "747909b44c5759c447f6741b842ffacffbcfa92579c2b625786f4e67c9323c21",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#2_var4.wav": "ad68f912ec92fb83e297e4ce1066a6c41189dfa3f1bd099db930330693e2accc",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#3_var3.wav": "479e0f48e92c78c002f24fefe05d21bcc6c60b27363549ff9b108c91eb8ee704",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#4_var2.wav": "7d8103f766fcc3979e0fbb62d248e2ee2d6d7890ce3daf22518e06a11a9728a2",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C2_var4.wav": "7dfc6ddb457baf07c1973348ede1bcfe2c580758b60667109d0850b3e5336891",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C3_var1.wav": "20edadeef91e2c480c8a924bbd4b6c38d41f547f3e0e95a2f0f5a982bf216185",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C4_var2.wav": "3af58ad97bfaddf59a0303f658a36dfd74e829ed3360ed24d96dc7c521b53e7f",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C5_var2.wav": "0ac3e91d353722129473be15132e996bd109709cfbd7cce81dd2f6d4fbbda430",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D2_var2.wav": "4d3c3a9c9bfb9d7630d2edcccb65a78df52c1c8542a1079717a71e6b45c97ee6",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D3_var1.wav": "4375f5c5041751d8b8b4e977476785e58e09035182bca2462160258990e46abe",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D4_var1.wav": "f34ee7f89a4b2e7a1aed3297c919431765ae82ab41196718bcdc0a6924e07cc9",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D5_var3.wav": "10b7ff213b1c22fa58a4b303aa6f06f14bc9726afb6b35d2cf770543e3d572aa",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E2_var2.wav": "f06183eda0f9ea492a508492ee19fd0460464ca1763544da8ad24d2262feb396",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E3_var3.wav": "0b8964637191e7f51b1501bed1e1d461cc986547fc2d6227ac41910be59d4998",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E4_var4.wav": "d7a308a74ed3dc30b9baf4c50fe207eb409dda43548fd5081f4f5c5c61ca0e5b",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_F#2_var3.wav": "1c7ffe33a2fd8007340464c39ba4fe586c90321e7d79d0d0714ac2d6aad7b3c1",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_F#3_var2.wav": "5c7cfda8d55eacbfa206b6d66b98c682dc2f48891c0848078544a47f407994cc",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_G#4_var3.wav": "b69e77f9d04dca6f4088b4407aba357e96e0cbf5057b67637ae9366a019c4c28",
+    "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_G4_var3.wav": "aa45c3cbb1a375fc52005c9837c958f3fd610e7f755eabf4e7f60e2491f1500e",
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  }
+}

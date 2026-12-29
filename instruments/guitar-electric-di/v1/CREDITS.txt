@@ -1,0 +1,9 @@
+Electric guitar, direct
+
+FreePats electric guitar FSBS, direct, https://github.com/freepats/electric-guitar-FSBS-direct
+https://github.com/freepats/electric-guitar-FSBS-direct/tree/4c1d54601836c3e1a262b0bb0f3dea0c0a881ad3
+CC0 1.0
+The FreePats project. Raw electric guitar, recorded direct.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

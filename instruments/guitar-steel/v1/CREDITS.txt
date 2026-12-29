@@ -1,0 +1,9 @@
+Electric guitar, Emily
+
+Karoryfer Emilyguitar, https://github.com/sfzinstruments/karoryfer.emilyguitar
+https://github.com/sfzinstruments/karoryfer.emilyguitar/tree/b4920dc662fd9cad6dcaccdeecffdd91c8725d8c
+CC0 1.0
+D. Smolken, Karoryfer Lecolds. Emilyguitar, played on an Epiphone electric guitar.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

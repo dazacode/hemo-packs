@@ -1,0 +1,9 @@
+Cello
+
+Karoryfer and bigcat cello, https://github.com/sfzinstruments/karoryfer-bigcat.cello
+https://github.com/sfzinstruments/karoryfer-bigcat.cello/tree/6fd75fbfc1dbb3109bf26220ba1adea46188a18b
+CC0 1.0
+Karoryfer Lecolds and bigcat instruments.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

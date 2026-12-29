@@ -1,0 +1,9 @@
+Acoustic drum kit
+
+Virtuosity Drums, https://github.com/sfzinstruments/virtuosity_drums
+https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc
+CC0 1.0
+Austin McMahon at Virtuosity Musical Instruments, Boston. Versilian Studios and Karoryfer Samples.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

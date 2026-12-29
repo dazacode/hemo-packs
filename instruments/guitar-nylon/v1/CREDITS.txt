@@ -1,0 +1,9 @@
+Nylon guitar
+
+FreePats Spanish Classical Guitar, https://github.com/freepats/spanish-classical-guitar
+https://github.com/freepats/spanish-classical-guitar/tree/6f4eb1b092acc88f5448cea1a0001bd07b971af8
+CC0 1.0
+Roberto for the FreePats project.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

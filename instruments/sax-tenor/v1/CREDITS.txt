@@ -1,0 +1,9 @@
+Tenor sax
+
+Versilian Community Sample Library, https://github.com/sgossner/VCSL
+https://github.com/sgossner/VCSL/tree/7f9e4b50cf48d03092cbcb8091c77bc67cd81409
+CC0 1.0
+Versilian Studios (Sam Gossner) and contributors to the Versilian Community Sample Library.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

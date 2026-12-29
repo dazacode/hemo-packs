@@ -1,0 +1,163 @@
+{
+  "source": "https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "flute",
+    "name": "Flute",
+    "source": "VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/",
+    "mono": true,
+    "ways": [
+      {
+        "key": "flute-long",
+        "name": "Flute",
+        "group": "Flutes",
+        "tags": [
+          "woodwind",
+          "orchestral",
+          "solo"
+        ],
+        "stands": [
+          "flute"
+        ],
+        "how": "long",
+        "lo": 59,
+        "hi": 98,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "fade": 0.06,
+        "seconds": 3.2,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 50
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Woodwinds/Flute/susvib/LDFlute_susvib_{note}_{layer}_1.wav",
+            "layers": [
+              "v1"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "flute-short",
+        "name": "Flute, short",
+        "group": "Flutes",
+        "tags": [
+          "woodwind",
+          "orchestral",
+          "solo",
+          "staccato"
+        ],
+        "how": "ring",
+        "lo": 59,
+        "hi": 98,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "seconds": 0.8,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Woodwinds/Flute/stac/LDFlute_stac_{note}_{layer}_{take}.wav",
+            "layers": [
+              "v1",
+              "v3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+    "Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr1.wav": "31dae3abbfa450de1a7dce156e8d966427e7ce562d62151a6a7173d29ef7df88",
+    "Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr2.wav": "89b0ade4600edeb035de21cf9101b3f7dd0ea915bd136213a0096eaf8fb9d747",
+    "Woodwinds/Flute/stac/LDFlute_stac_A3_v3_rr1.wav": "0c8e086a78635939bd8349f5fb1efe79afed00a65bdd948be003f4c29defdf72",
+    "Woodwinds/Flute/stac/LDFlute_stac_A3_v3_rr2.wav": "6c676db1c3d2a52ad685a4d89556475955b5bbdc48078d795721f879ac4573c7",
+    "Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr1.wav": "68451248237e7147d644b1fcb46d6fe93d2e915ac81f8803c751e3eca0419769",
+    "Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr2.wav": "8ac0cbc51e1efff7331061e10fc9653e608619f9f67a532696d6fbfc72218da6",
+    "Woodwinds/Flute/stac/LDFlute_stac_A4_v3_rr1.wav": "10eab910f293c0e478d26cbb67e3b9307d56a40602508d94ab82f647f04d37c3",
+    "Woodwinds/Flute/stac/LDFlute_stac_A4_v3_rr2.wav": "5f06a84cf84b2dc252a18040c4859f7e906e747e2762707b8ef7e68912422867",
+    "Woodwinds/Flute/stac/LDFlute_stac_A5_v1_rr1.wav": "575d80a3548ef25cdf4aa7d0783b3ea6639b369a7a3769e34aecfad23e50c9a8",
+    "Woodwinds/Flute/stac/LDFlute_stac_A5_v1_rr2.wav": "1e70a81bcd3b9f6684d8f74f18cbf178267c39131fe8e34f6f3ede0009f863ae",
+    "Woodwinds/Flute/stac/LDFlute_stac_A5_v3_rr1.wav": "9161e3d9ee07c15d6dbc08162f6f077e0c869719467490db598b2a4153c62b6b",
+    "Woodwinds/Flute/stac/LDFlute_stac_A5_v3_rr2.wav": "00a155c4ec99650c55b5c66c77ebf3a62dd26b154d831ce9dab6816b42cc3745",
+    "Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr1.wav": "befba17301cc5ce3a4d55e05374659464040339b5cea8e35259df54f3bad44b3",
+    "Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr2.wav": "b3a1a3a1f92ca30c7b726d89745acf20328c35c6591b53bc3bfceda5cc2bee07",
+    "Woodwinds/Flute/stac/LDFlute_stac_C4_v3_rr1.wav": "99dce3b0ef1d89d1dbc87d1e29ff6b11bcc78dc2ae4dfdeb18e2fa35241a6672",
+    "Woodwinds/Flute/stac/LDFlute_stac_C4_v3_rr2.wav": "1e28d132c3df678c735c4e6b6521a0e6d96491727165f91e05acdc86488e1f2e",
+    "Woodwinds/Flute/stac/LDFlute_stac_C5_v1_rr1.wav": "84adcdbe5387bc134467342c00a3819f9c3d6bb13efd5343a7ec552c02e8cffa",
+    "Woodwinds/Flute/stac/LDFlute_stac_C5_v1_rr2.wav": "47a434e86aecc1be9e6d6e0f0490e5048e59dde6a27d040ff55047d40729428a",
+    "Woodwinds/Flute/stac/LDFlute_stac_C5_v3_rr1.wav": "e1a08c8f8333c6b4cace01bb6a61e852808a6925c0a4dbde358878f313b5cc55",
+    "Woodwinds/Flute/stac/LDFlute_stac_C5_v3_rr2.wav": "731fdf995ff223db441b8bf259a4d5535ddfabc6d3342ae3916d8f3991de1be0",
+    "Woodwinds/Flute/stac/LDFlute_stac_C6_v1_rr1.wav": "46923b2094beffec7aee4879b5dbdcab5d46df545f74d9f2fd7c663de657ecf5",
+    "Woodwinds/Flute/stac/LDFlute_stac_C6_v1_rr2.wav": "edcee29fb13f637cfbedacaf83ac9a15173bc857b9853468a93f087d9fd95c1b",
+    "Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr1.wav": "83891b2dade3efda9a3e932915e1f95c73f5d67743fe7db389689ad3b939b6e7",
+    "Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr2.wav": "ea39bac7a9471255cd4babffa40cb528175d9a0526e8832d00aa907b2a7c8bb9",
+    "Woodwinds/Flute/stac/LDFlute_stac_E4_v3_rr1.wav": "15ec8bc4d519e678289da72cfbbf14e93f38a4b2fa6d4e4be7008a7926f7d427",
+    "Woodwinds/Flute/stac/LDFlute_stac_E4_v3_rr2.wav": "1a99d9a94ecc808d028be34d4daac05f062d7e4cc13b077b729c635ec39d5ef0",
+    "Woodwinds/Flute/stac/LDFlute_stac_E5_v1_rr1.wav": "44e211b377b4920f77e60f24ed37ef5236b21a34de7c44f03ac42b7007d668da",
+    "Woodwinds/Flute/stac/LDFlute_stac_E5_v1_rr2.wav": "76f07a3f7770418eb18a974aa3e8befaa314f20462fdb19fca9d2e9ce83d7cbc",
+    "Woodwinds/Flute/stac/LDFlute_stac_E5_v3_rr1.wav": "705fd3584fbdbc187c5bf1411683dc6193d62e79a33fad713aed7a28f3af6c65",
+    "Woodwinds/Flute/stac/LDFlute_stac_E5_v3_rr2.wav": "3186669ebfdc3085d123f199061141ae7cee861c380e60cdf52fab888dfe4d8d",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav": "4ea04a7a2ba152752e1b475798619a62f2546f54972caa6ddcd88f29a2046c81",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav": "cf3c1c30943b8b8ef8b5b9ced89430c014987a037204098d002f86e424391ba9",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_A5_v1_1.wav": "067a42df19ec1864389c28235a6794033471c0ffa3d7e16637396a505ca7d7fd",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_C3_v1_1.wav": "073631c8442b275d803e608e840c2ce6cad3b08320018e08510cf3cb57373154",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav": "e88a0ff35e6b8c29fd88bc778a4c817d955b2c3a2934def97a7d093b72e2ae97",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav": "ecb78c59069866ea7c3327594851827cd2f50c5d411aad422269a88e53614fbe",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_C6_v1_1.wav": "0ead172a529daad09ecbab66027027b92189afe79f50f71dc20ee58ca66c9135",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_E3_v1_1.wav": "831386b21a704a5fccf204b18a536d638ea191f1b56662200192241215e21abd",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav": "83d4eed0c54ebfe25fe9dfb0475fb90a88a43d11777bc2afac879b8b695e494c",
+    "Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav": "6eab0a4827c43b49415cb0c846affd40e9555c884c74683422554923faf17681"
+  }
+}

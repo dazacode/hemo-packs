@@ -1,0 +1,9 @@
+Erhu
+
+Aliexpress Erhu, https://github.com/sfzinstruments/aliexpress-erhu
+https://github.com/sfzinstruments/aliexpress-erhu/tree/6615047b2fd06126877483e97b8bb4af9d00b080
+CC0 1.0
+The Aliexpress Erhu contributors at sfzinstruments.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

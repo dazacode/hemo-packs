@@ -1,0 +1,344 @@
+{
+  "source": "https://github.com/sfzinstruments/karoryfer-bigcat.cello/tree/6fd75fbfc1dbb3109bf26220ba1adea46188a18b",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "cello",
+    "name": "Cello",
+    "source": "Karoryfer and bigcat cello, https://github.com/sfzinstruments/karoryfer-bigcat.cello",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Karoryfer Lecolds and bigcat instruments.",
+    "mono": true,
+    "ways": [
+      {
+        "key": "cello-long",
+        "name": "Cello",
+        "group": "Bowed",
+        "tags": [
+          "strings",
+          "Europe",
+          "solo"
+        ],
+        "stands": [
+          "cello"
+        ],
+        "how": "long",
+        "every": 3,
+        "lo": 36,
+        "hi": 84,
+        "reach": 3,
+        "edges": [
+          0.45,
+          0.75
+        ],
+        "fade": 0.05,
+        "seconds": 3.6,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.14
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 70
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Samples/sus/{note}_{layer}_d.wav",
+            "layers": [
+              "p",
+              "mf",
+              "f"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "cello-short",
+        "name": "Cello, short",
+        "group": "Bowed",
+        "tags": [
+          "strings",
+          "Europe",
+          "solo",
+          "staccato"
+        ],
+        "how": "ring",
+        "every": 3,
+        "lo": 36,
+        "hi": 84,
+        "reach": 3,
+        "edges": [
+          0.6
+        ],
+        "seconds": 1,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Samples/staccato/{note}_{layer}_{take}.wav",
+            "layers": [
+              "mp",
+              "f"
+            ],
+            "takes": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "cello-plucked",
+        "name": "Cello, plucked",
+        "group": "Plucked",
+        "tags": [
+          "strings",
+          "Europe",
+          "solo",
+          "pizzicato"
+        ],
+        "how": "ring",
+        "every": 3,
+        "lo": 36,
+        "hi": 79,
+        "reach": 4,
+        "seconds": 2,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.2
+          },
+          {
+            "key": "touch",
+            "v": 65
+          },
+          {
+            "key": "bright",
+            "v": 12
+          }
+        ],
+        "parts": [
+          {
+            "files": "Samples/pizzcato/{note}_{take}.wav",
+            "takes": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "Samples/pizzcato/A1_1.wav": "312968d5bc6711b98cebd9f9efe2bdcea324ca4ef666233a2b942140e675bf5f",
+    "Samples/pizzcato/A1_2.wav": "3e753bde2f4bfa643403e01e02add93b90ab7186cab0dd07ad6498787eb25d69",
+    "Samples/pizzcato/A1_3.wav": "849684e159a74a9bc7353ec78d4b50ea566dc9ba2f767a34e98168d828387dcd",
+    "Samples/pizzcato/A2_1.wav": "bfd64f683ee03863ae41c0c3e61052f6e2912380efb616a9c73e1af63f5cdf63",
+    "Samples/pizzcato/A2_2.wav": "00316329ca7e832dadf09ad8434f30bc921cd858a7c4b9b0745ae88c52bd3113",
+    "Samples/pizzcato/A2_3.wav": "b365e7f600cafa90d8c6b67688d0fd7fbb882c2e607cf4414167f79cb870b4e6",
+    "Samples/pizzcato/A3_1.wav": "2b196f6ba0bdc12ba904bd59e94e9269bb8e9c28a237da99d754b9560a52dbaf",
+    "Samples/pizzcato/A3_2.wav": "62cef8a3dc3f97331f01030d3347ca883fef84b9ddafda65f7dbe45cdaeb201f",
+    "Samples/pizzcato/A3_3.wav": "5e2066b5ef52fdcc8f653650d3bb72766f597cc197942f5528d00aee828bccb5",
+    "Samples/pizzcato/C1_1.wav": "879a42479b9ff23ce209763bec3a368dfefcc9decd8b49a2f96b3adafb74f09a",
+    "Samples/pizzcato/C1_2.wav": "7deb0dc576276eea16e8167b5b8f4d277d191d944b3b3a95e1a27c2cbed50987",
+    "Samples/pizzcato/C1_3.wav": "c7c7c0795d3e79c63b3f530fb3b202cb00423bb7ac19cdd411859687ef2fcb0d",
+    "Samples/pizzcato/C2_1.wav": "770c1be73a671350d8b8fc8ba11309e531085c452e87fb53afe6300a40dc32ce",
+    "Samples/pizzcato/C2_2.wav": "277e30140ce94cc00df51d5f0a22aba63d9761396f1784b9df601f97ee3c4f27",
+    "Samples/pizzcato/C2_3.wav": "5a99c7e25a6d458695f0a0c68b7b10ee0c1b49c5ca0a9732fc629c126733c76e",
+    "Samples/pizzcato/C3_1.wav": "38324f9b520e10940f32893d7e71cbc4328cf4756b38f6f532a9694ff03b35dd",
+    "Samples/pizzcato/C3_2.wav": "da1e0f0fe8a547aa25c1970bf40b131870dd279640f6f84ab6439d0d10e03264",
+    "Samples/pizzcato/C3_3.wav": "4531564dfd63d9cb46d31b7be4c1656f9ebfe3dc9d35084be4f3e45b05fedfb0",
+    "Samples/pizzcato/C4_1.wav": "06efdc4272502bb99ea74a6658bf0836a3e6f50c9c119f6bb36a3e6529df2f1e",
+    "Samples/pizzcato/C4_2.wav": "5d97ffe6dcb506962775e86c147f9501b400dceb56f1358ff40032cfa2747231",
+    "Samples/pizzcato/C4_3.wav": "a4e675eea943c7957da69e645b7a3772831eb598a1738e330cf59dc6f4065470",
+    "Samples/pizzcato/Eb1_1.wav": "c5123470b8051cd30466e3b09d2d763ebd88382c254e479561d3a3b6aa89a357",
+    "Samples/pizzcato/Eb1_2.wav": "1617cb191b264284d91d0003c877743d5b4d07016d741be28eab1505db59637c",
+    "Samples/pizzcato/Eb1_3.wav": "9ec240ee3fb324d0e4ad7ea4e2b6e1bc7099e2465591211340d04eab6921d317",
+    "Samples/pizzcato/Eb2_1.wav": "3c676ef137349fa354bd352be3b4b22ca51527dd24fe6386cfec6328b29b7ba3",
+    "Samples/pizzcato/Eb2_2.wav": "f0d6438acb88723cbd2a3b26169c156cb189efec7597fde1637e709d2715300f",
+    "Samples/pizzcato/Eb2_3.wav": "8a07963bc6d81f6ef4fd63cfde6c6e10fb94d2ca5782ec8fb4dc91577c99a27b",
+    "Samples/pizzcato/Eb3_1.wav": "60b77eaafe6d7e3c052f5ff82ce4c250f27587046810398cb6a6d344b03f0d22",
+    "Samples/pizzcato/Eb3_2.wav": "1f93a85a68c992b16c59415b5618ea142448e9c141b84e1f969b5acaaddbb176",
+    "Samples/pizzcato/Eb3_3.wav": "2d617bac7bf289fdd9cdb721698288c33c160414f9613d99ff6c3287d6a256c7",
+    "Samples/pizzcato/Gb1_1.wav": "bcfaaf368b7fe3199b5aa417a2ec7622283685d2cf5ccd45d8801e651e3d1aaa",
+    "Samples/pizzcato/Gb1_2.wav": "0d8b1de35eea5bd6c44aff9a47246f90fc64c21a27062ff79655cae36a6fc4d9",
+    "Samples/pizzcato/Gb1_3.wav": "06c917e52b2f3bc937db3505b98c1c7c47e414bd3b5f29f8fe80ae06d7c15252",
+    "Samples/pizzcato/Gb2_1.wav": "5574765dc965aba947d94255033d9932fe55ffbe0921bb6ce478fc6fcaa096da",
+    "Samples/pizzcato/Gb2_2.wav": "64064c13d58a58fe54d3819225891154127ea541a7137eea814049f05da0c7df",
+    "Samples/pizzcato/Gb2_3.wav": "13cb00ea999eebff248689cdb9e399aa85038614ac18bbc56f30b1ce0580d1b6",
+    "Samples/pizzcato/Gb3_1.wav": "e00ec37254de45e487b0098bac81fe0e8159a2ebdc44c7f46f9bfb02fdbf201e",
+    "Samples/pizzcato/Gb3_2.wav": "561296b840e4bddc8d71d69d40e0dc3d31d10313ddee7114e3acd8977f9a8839",
+    "Samples/pizzcato/Gb3_3.wav": "3228ed92dfe953e56dc543d10fedcda887dbf30a21a6f3eb06ef373e10ec92d4",
+    "Samples/staccato/A1_f_1.wav": "b14ec031d26429f6507a2b9f0d9eccbffd71d3806aa239d990f4d27bd05af33f",
+    "Samples/staccato/A1_f_2.wav": "86dee2c1de7561a2ecbb0030e230128e4a6483ba7a2425e5d692e79480da1bb8",
+    "Samples/staccato/A1_f_3.wav": "8b543770d3042355423d24b0004c6c4f53ba89a6c7be67c69ab654d17bf01580",
+    "Samples/staccato/A1_mp_1.wav": "8c18d83cf030016352a53490a5326b585f93dc05741e53c919606f2a8f7c79a8",
+    "Samples/staccato/A1_mp_2.wav": "376a1539ac5fe414875a1e3b1308d8e78a359205669f2d6b66c0103ebea59c85",
+    "Samples/staccato/A1_mp_3.wav": "e28ac8a0f1a956e86f09096fa28112a72b71809218951bf71e2f37ac5cdce0e0",
+    "Samples/staccato/A2_f_1.wav": "c82dc759ce38269e8325faed2d0d34f1cbb63da55dcc38977ed53d37ae07e2a5",
+    "Samples/staccato/A2_f_2.wav": "7980b5f521d30e021146a39e3017e9d7c688e0a145a1a94fbd8691325704b93b",
+    "Samples/staccato/A2_f_3.wav": "77744ca57a77f5d4db7ca2b8622f4b898a0e7af8d58f3d2808a142ab65e86cd7",
+    "Samples/staccato/A2_mp_1.wav": "cc02ec5c297882ca72d30cc9eb5e247bbd570628fdfb8b036ac51752a6657976",
+    "Samples/staccato/A2_mp_2.wav": "84d781ee262b8595f6c3d408a4ee04ff3e84a2f6ce75fea085ebe34068a7f5e1",
+    "Samples/staccato/A2_mp_3.wav": "592d003d3600d64da6f532322516565f975a4ba60c00e0b3b05bc641ebf91804",
+    "Samples/staccato/A3_f_1.wav": "c17640017d027329c6e06a56716b619f116c5fb9b6ac1175a0a15b256db38af4",
+    "Samples/staccato/A3_f_2.wav": "a88ea6b69e620d572cadc154b8c31b5d6fb3a1abb4f4ef9b15a49e9969da65bf",
+    "Samples/staccato/A3_f_3.wav": "d48109d3423399bf227cec9b49d5790c983dc3be2c47c4097dc5d2a4a8451096",
+    "Samples/staccato/A3_mp_1.wav": "7e9ed81f23617b161f7d3097f8dbbdc03783304853a9e2858e9a12775323665e",
+    "Samples/staccato/A3_mp_2.wav": "08656c10ee02444c5e76929054d133e2ba34ecee89b5404ed2bd2e308c9e10e2",
+    "Samples/staccato/A3_mp_3.wav": "5130257912ab9d5bce3518966bd8731e61c38863fda85e4c7a4561dcbb9cc101",
+    "Samples/staccato/A4_f_1.wav": "703f7aa62cd6c90f9f455e273ca096d30eba7c875413798d9dc4c277a37e914a",
+    "Samples/staccato/A4_f_2.wav": "9aae3f921bf9db2deddacd7c6583f570c83e2bee1a9e3df2a0beed6b2a0a381b",
+    "Samples/staccato/A4_f_3.wav": "3b515effcf063c953f19816acf835af9ba533a26040d5da4a5fefca6497865bb",
+    "Samples/staccato/A4_mp_1.wav": "85bdb93cf5e8e079d131c77ccdd4104058589509aa7920ab53977219915de281",
+    "Samples/staccato/A4_mp_2.wav": "c69be0fcdb350a0bce68553d6da4cddd24419c4e306e53424b565fc5b3045031",
+    "Samples/staccato/A4_mp_3.wav": "4b18e1c093053fc2ac4e144bca3279246d5697cd2ac706683343178424bfb964",
+    "Samples/staccato/C1_f_1.wav": "4332c6919953947a0466b516190320660e1001534fc2ce580696f12e0b9155cb",
+    "Samples/staccato/C1_f_2.wav": "3603e269d34666d9344d6d6b069558d6721d4f2bd5b4419b92455918c5e5f9eb",
+    "Samples/staccato/C1_f_3.wav": "f5b9c443b263df1a7327aea2684b8b519d59bd177a4b9c20ae94ee6a0f6e6ab6",
+    "Samples/staccato/C1_mp_1.wav": "dd1336fa2ca3be3b25991d0c3a0d94e57070720746e849af06d25e7704445537",
+    "Samples/staccato/C1_mp_2.wav": "e53a11392bbf331dd5edf619b1b16324a2c5179d096d678890a0339aa68cbb08",
+    "Samples/staccato/C1_mp_3.wav": "b662290acef2d04998b6346f3c18646974e774f4967e96973e8061d45577c66c",
+    "Samples/staccato/C2_f_1.wav": "f1aaaeb52a8265366947cfe4473d92bbcaf558f514a108c37228bb713c3e9fd0",
+    "Samples/staccato/C2_f_2.wav": "27135fa5079cc33705b431494f265177211c260005ddd2353831617eaae5ee43",
+    "Samples/staccato/C2_f_3.wav": "998732eb4f34c36e1e9a671781a587ffec0e3f7bc0be19fc6accdaf87e583fa4",
+    "Samples/staccato/C2_mp_1.wav": "eed3bb656b8ab1ff44016d8193f05a59c97f675fc6a981440b4eb4fba6f03462",
+    "Samples/staccato/C2_mp_2.wav": "5d05bc4fb0b3aa9b36451f0b4672f31305404b3ada6381ba8e06e6d9630f936a",
+    "Samples/staccato/C2_mp_3.wav": "3336a959482081cd566efc104d06a272be590b1eb283a1cec14ca3201b729564",
+    "Samples/staccato/C3_f_1.wav": "93476cd8e194cb9556daaa1fb8903c12c92c96e84f1269bcf585a1d22c791d32",
+    "Samples/staccato/C3_f_2.wav": "b45de02e472634f7448433a6828b67bb97937ae8537b7fa7e7c86cabd726e026",
+    "Samples/staccato/C3_f_3.wav": "111a373c779d77eeb0d1f8043ac80d47139933de3f404bff14c263608dbbe19b",
+    "Samples/staccato/C3_mp_1.wav": "2e71c28750fe2a24153d0de7fbdf4d4850b0d0827f6ae277fd1b295e17113c65",
+    "Samples/staccato/C3_mp_2.wav": "74125d49fa068df3a2c76cd4df7be7a03f4d3502fdb2b40496538625dae5537e",
+    "Samples/staccato/C3_mp_3.wav": "d56d942e10c01e839c45d634044ae32c2af2ea419ad86bd634ccb41a9880a3f7",
+    "Samples/staccato/C4_f_1.wav": "0d852c45dcb345b2484f8255e4d0b81727b606db135654da932c67d005a8c0c1",
+    "Samples/staccato/C4_f_2.wav": "37be7c0f9de54141d1e7517a663362c447932bcbbf946b27caf6d2ff9fee29a5",
+    "Samples/staccato/C4_f_3.wav": "2fa44971447e837e670ab01916c0188690178b2a6631c74d5e2dc72fe11d174c",
+    "Samples/staccato/C4_mp_1.wav": "34c023f50b09b61920b5ff67de143a795ecefed2d2f673c9e39a6c1eda13b9b0",
+    "Samples/staccato/C4_mp_2.wav": "fa88c5a31ce98f48b245e029c47b7a93110befb90cfeff3bd522e70b99b24bd3",
+    "Samples/staccato/C4_mp_3.wav": "0355e6c4decd34e6c806456b1593786eb7a27396be3ae07840f796efebd0ad9b",
+    "Samples/staccato/C5_f_1.wav": "00d5604a839ac17259947f71e84458691e743f24fd727f26e8327306f1d61d3a",
+    "Samples/staccato/C5_f_2.wav": "db165d0d76d83b190b624d939e295f7b891c9140587221d397f80421ba3ecc8c",
+    "Samples/staccato/C5_f_3.wav": "342f901243ac54b3ea82092832ec85251a5e5ac85c7cc3701e90705a1d1f878f",
+    "Samples/staccato/C5_mp_1.wav": "197fcc057ac6c73c85385aaae251ef90f43a69395316bf7095f8541a665610a1",
+    "Samples/staccato/C5_mp_2.wav": "71f8cb01dc39688cba01b8e995ce617a17cc01c632d0dbb427f68972b5ce39b1",
+    "Samples/staccato/C5_mp_3.wav": "f0e50f8cd54892ca911027f1d626df6803e3e33dfa24a3251a871e89a61b99c9",
+    "Samples/staccato/Eb1_f_1.wav": "710785688b842b61ed0da3ef7dfb4574e6b6ff1a31930270a46a401b18016a87",
+    "Samples/staccato/Eb1_f_2.wav": "401bd67661206a2103383bdbd88bc0b75f9b37a6fa90e04e517bcdbddf9d53c9",
+    "Samples/staccato/Eb1_f_3.wav": "bf644f0d20a646369f34040cb94f13cc0ffe4b763ceeb00be342f7a81db96b02",
+    "Samples/staccato/Eb1_mp_1.wav": "ceab2e1ab3eef353e70351b1e1ce51c6a9b0a747dba8eeb671299cfb216cdc91",
+    "Samples/staccato/Eb1_mp_2.wav": "748f60bb6aa27e3d73db3dae46260e72ac6ce9381e928dccd03633840e1c8f8d",
+    "Samples/staccato/Eb1_mp_3.wav": "97a5374b201d0a02479bfd947e35626ddf13dcb5aa1cf2196f51b1792c54b729",
+    "Samples/staccato/Eb2_f_1.wav": "0a46226061d9241a37700497116136eed1d82433307b05a38d401097c75567e2",
+    "Samples/staccato/Eb2_f_3.wav": "f3196c823e544624e1901bfdaea886dac2e1f9576f48b53efe59a3998bc440a5",
+    "Samples/staccato/Eb3_f_1.wav": "3660a70fea563f5f3d48aade0430aadac6f1fef5a1ae952460faa338dc170ee1",
+    "Samples/staccato/Eb3_f_2.wav": "1e300a2f536a3084c19b70f30516fff7ed70599eb39023ebc1eeccb5ec8c39a2",
+    "Samples/staccato/Eb3_f_3.wav": "b6f3f02ed7d3d3e1243ab5f2bb6089444030edd7a966a79d6e5737e2a9639bb3",
+    "Samples/staccato/Eb4_f_1.wav": "2d29309b64bc5f91166fdb88f6667130a89ad623eac0e79afd76e5a288e8392c",
+    "Samples/staccato/Eb4_f_2.wav": "ef2ef76784d61846a8825ac05ceb72ffc85e98fc41b5c194664103d985217ef8",
+    "Samples/staccato/Eb4_f_3.wav": "21f9a89c7fdc78517a277a3c98a3fcc9a5c2b83b96ebaa0fdfa736c14c63cd50",
+    "Samples/staccato/Gb1_f_1.wav": "7fe59c5093552173a5fdeaa1331c9f601d785a6ac3f7eacfed6c04e42f9ca257",
+    "Samples/staccato/Gb1_f_2.wav": "ef3436ca2c6fdc99bccb368be92dab609037806bc405fede864daec5c3d01c52",
+    "Samples/staccato/Gb1_f_3.wav": "7eecd8bcc613cbfb7f138c68fdd447f616747b5d1ffbeaf2ba57a441f246b051",
+    "Samples/staccato/Gb1_mp_1.wav": "49c57fff3eee18c5a7add5504ed2896a3e3453da1232f7037eb69e6ae49b5f96",
+    "Samples/staccato/Gb1_mp_2.wav": "e240c5df4845b8d93d0348da0164397ffb793e356a40b4d3a3589b3db33f7fef",
+    "Samples/staccato/Gb1_mp_3.wav": "0cba119ac1c763739ad944578b5d57c6043259e267058b71c36f439293d83756",
+    "Samples/staccato/Gb2_f_1.wav": "8ead06b54298018f6c2c734aa9e19510179cf0b7a8169423409ed19d49e2b163",
+    "Samples/staccato/Gb2_f_2.wav": "0e51388302dbf58c7e4b10a86ca9cc7d34703d931c92f5c7ba5a9c23745861c6",
+    "Samples/staccato/Gb2_f_3.wav": "3e64eb176804471d792347941915e7350065c51481f0a956ca6bb3e1e41accf2",
+    "Samples/staccato/Gb3_f_1.wav": "b182af9845eaefd6b46f3bc0ded8eeb91efa27331e1dec28c61dbb6dee7ac102",
+    "Samples/staccato/Gb3_f_2.wav": "508f9282d180fad69ca7edbe2efb493a8d5a3fc11d91ad3770ea29f1dfa62c58",
+    "Samples/staccato/Gb3_f_3.wav": "2cf34fca0b6219f59eefcf89218b01b0812a1489c7b0ac14ecda78673bce42ba",
+    "Samples/staccato/Gb4_f_1.wav": "f130feea709b7195f4e8c45ecad105ba6c317692c441b83416ed04038bf02c4f",
+    "Samples/staccato/Gb4_f_2.wav": "d3b1bf7ac743facc048c007deb66d05212c3162e9fe135a899e4a11b9e300890",
+    "Samples/staccato/Gb4_f_3.wav": "4460914e8312d1c136645632d2c31c8006e261edfaecf0c2d697af8343994841",
+    "Samples/sus/A1_f_d.wav": "9c150416897e1cc4e4b09d99d282edc6cab6220baac1b216de6b9f2e63c7c35d",
+    "Samples/sus/A1_mf_d.wav": "11e494dee5ce57ce40531bf392647bd2229e75eba848ac0fce31f0bf232c134c",
+    "Samples/sus/A1_p_d.wav": "3ae3ce5fd53979167b761fc8eacdbe35165556ee45ef6f5aaaefae51d350e370",
+    "Samples/sus/A2_f_d.wav": "723a64efc2005e8404ad547710258a825adb020fae3c677a0094b7b4a92cdf2c",
+    "Samples/sus/A2_mf_d.wav": "17667b851151c25b7eeb51217015bf38da146789637c70feb1f3fe5f92f3b9f8",
+    "Samples/sus/A2_p_d.wav": "64ad554ec2603424f9659738aad4e907840570c96a77cb32226d3d3c15649c6a",
+    "Samples/sus/A3_f_d.wav": "56b949a6c5b7c755ba22d01d2d985843b65653a523ccfddeabbe261b6038eb5f",
+    "Samples/sus/A3_mf_d.wav": "d8312ccbcb40dfad03d6cacedb4a29b3d1b76c8e3b7c2f89e313db5a303511a2",
+    "Samples/sus/A3_p_d.wav": "4fedd725fb92c21949351c5075ece0a901a2c194aa69376cf7a6fc58f7746dac",
+    "Samples/sus/A4_f_d.wav": "6a53e4c82739e46f3ab4170090a58b6bc2747b45e180f23e0453543867d59504",
+    "Samples/sus/A4_mf_d.wav": "20197d3934dd0fe62f42a386b2f950168efa541a12df7dcec15c094cf676a7d4",
+    "Samples/sus/A4_p_d.wav": "c0a26fe5f444691b466d3ab8a6779b5a8dfcdae7c5ddee9e6ca2f5d42f5fd761",
+    "Samples/sus/C1_f_d.wav": "c040f0afa33b3b0e306fb4fc587d3230c1d0edd5e037ecba7a771e8d4a94fa71",
+    "Samples/sus/C1_mf_d.wav": "14aa60d92bb5470d388340e761949d4317a0a24f53bad12a9ff0559ddff92943",
+    "Samples/sus/C1_p_d.wav": "6cdfbecfd64050638551e5f156e3a3ae0879b6c6b7d08ce7977c2a2c5f275ea9",
+    "Samples/sus/C2_f_d.wav": "4f66e5c4ff25db201ab54bb6798cd9f087fbe18f7f552ee44a9ac948a2e18480",
+    "Samples/sus/C2_mf_d.wav": "8bfc50e6f2c2925720db2793ab53cb8e801fbbbbcc8f5f290154c6cfd4b6871b",
+    "Samples/sus/C2_p_d.wav": "dfc641bc6358a674fba310788d2bb4433f26ae89a4bae1b56f9bf5e670a61c91",
+    "Samples/sus/C3_f_d.wav": "9a16c626ec87e63718481932d0a940ee066c4fdbac234e96f5d1959ca70b5051",
+    "Samples/sus/C3_mf_d.wav": "da865eadda2f4edd7bc0714f5697db376dc0772673a1b5d7888c7785d42eda71",
+    "Samples/sus/C3_p_d.wav": "c25b9b5716fa2f116b4171254b1f5f7cab160e77a17027f9071b851abe3f355b",
+    "Samples/sus/C4_f_d.wav": "a8c6866e98eded0e497d5192109ce0baeb189566e46c5015e845a845e4b7d5b8",
+    "Samples/sus/C4_mf_d.wav": "95dfb42c88663b0f7e103bae8113c0834fb24bfb651671874734352eedd570a7",
+    "Samples/sus/C4_p_d.wav": "23378308c3f1350ef55caec06320efb264cf9157d4d12af13c70f77102c3a771",
+    "Samples/sus/C5_f_d.wav": "346f2f0d57663ee2703baa4b1d007e56e84229570089bdf972ed26927344150b",
+    "Samples/sus/C5_mf_d.wav": "9e025145317b63fa1328654aa156853f935a80e2ddaa11d3ccecf27288758e5b",
+    "Samples/sus/C5_p_d.wav": "45737c612dcff5b6f59746d91dd3b59c7ed3b3af0cf1e8056eb2f2502fed14e3",
+    "Samples/sus/Eb1_f_d.wav": "b7271381fda448568dba7d984bcf80bbee8a059fad2f044dbe9dc84fdb3328e8",
+    "Samples/sus/Eb1_mf_d.wav": "5fcd107870979a102aebf2f816f6ed4f4aaca9c20a8d19b408b1d0ff15b032cb",
+    "Samples/sus/Eb1_p_d.wav": "2d554a40840434347d0d95a1fb29ccb2fd66bc5d4c01f8f5c0796e6a05c571f9",
+    "Samples/sus/Eb2_f_d.wav": "3399ebcc266066739f8aa0dc259a111b704d8785d2adc4ec6af63bc624ef4318",
+    "Samples/sus/Eb2_mf_d.wav": "cda0da26a49fc4c86788572955d296976057d94658750686d7bb1773ec0bc966",
+    "Samples/sus/Eb2_p_d.wav": "0ea54871161f0de8a546bac66c5af296592e98ea061b743874fc32aa258ca21a",
+    "Samples/sus/Eb3_f_d.wav": "323aec951c67c784236e00b41b5f1daaa8d08c7ea2a8714e1e13cb50f2558c1d",
+    "Samples/sus/Eb3_mf_d.wav": "4f9873d0589b74fd22335865f01a2d2144c768084db3ac1fec84130cb34e26ac",
+    "Samples/sus/Eb3_p_d.wav": "6a70b548d88714bc7074d2d65073509d89718fcb3df20bf730dffeb31fd76f55",
+    "Samples/sus/Eb4_f_d.wav": "c6e7b87304933cc7c647c95722f9fc0ff503c46c1de911082e9b0d7967e5dac4",
+    "Samples/sus/Eb4_mf_d.wav": "ef9fca1cdb1332d733aef9d66a3a6bf5e35a4fb320856e901f2d75a81204d71a",
+    "Samples/sus/Eb4_p_d.wav": "51b9a35614b6096377454efb0e347a56d540d1deec521231f5b9f9e71c2429f1",
+    "Samples/sus/Gb1_f_d.wav": "a35df8cddbc4e7184fa4489e961d810e65df22e8d083bf4377be026857b0864c",
+    "Samples/sus/Gb1_mf_d.wav": "cc84511ce22468b961e25d86ae3c4744e95f64e36a2d2e0fd8cd7a4f2816a379",
+    "Samples/sus/Gb1_p_d.wav": "484a3c11e2c77348d988bf3f4e2ce7fefddc27eb8c08112f3696c6e7c65b1d27",
+    "Samples/sus/Gb2_f_d.wav": "8169b0718ada9f746c0b965dbdfec948b78b2b336d78b66a9768baa5acbb50db",
+    "Samples/sus/Gb2_mf_d.wav": "34cc4d29d4c1b69624b35390caeaea2a216131578ad280cf42c6cebf31216852",
+    "Samples/sus/Gb2_p_d.wav": "1c9dce6ebf651e856efcb80b831a7f20dae6f8644d024025bb6879c6393c1b47",
+    "Samples/sus/Gb3_f_d.wav": "ea9cb894bcb32f7be2fadadeae57d41a1272bf9e28694839839fe6667aae2d79",
+    "Samples/sus/Gb3_mf_d.wav": "d23ef2095092f911c0238147ecf66ef11401f9c9149d87b6a2e0f2995a4c1bd4",
+    "Samples/sus/Gb3_p_d.wav": "87739994c6bf7aad7ec380e77f3c62ca6ff75e3bf2f512b0b08b5164cdf0dab9",
+    "Samples/sus/Gb4_f_d.wav": "eb65449ea92128d0d1aa8adebe4468c6a900b663327676edaf9446336824f580",
+    "Samples/sus/Gb4_mf_d.wav": "930d14f23818a57c1f8a37f9ecb8ab1938e7834bbfe085e6331499198cfa6679",
+    "Samples/sus/Gb4_p_d.wav": "e3d7cf09f1b8892cc21c10c6fcbf68ca67dd9cd48d43ca5eb94dcd865a2b32c7"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "source": "https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "trumpet",
+    "name": "Trumpet",
+    "source": "VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/",
+    "mono": true,
+    "ways": [
+      {
+        "key": "trumpet-long",
+        "name": "Trumpet",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo"
+        ],
+        "stands": [
+          "trumpet"
+        ],
+        "how": "long",
+        "lo": 52,
+        "hi": 87,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "fade": 0.06,
+        "seconds": 3.2,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 50
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_{note}_{layer}_rr1.wav",
+            "layers": [
+              "v1",
+              "v2"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "trumpet-short",
+        "name": "Trumpet, short",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo",
+          "staccato"
+        ],
+        "how": "ring",
+        "lo": 52,
+        "hi": 87,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "seconds": 0.8,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Trumpet/stac/Sum_SHTrumpet_stac_{note}_{layer}_{take}.wav",
+            "layers": [
+              "v1",
+              "v3"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v1_rr1.wav": "6f1d1f9c9c8a65d9c31af6bfc80b569b1d9f8a1f169f5d421054646fb6495e46",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v1_rr2.wav": "47b12cfdde378455ae4c624b8b33973c02e1002b908689d40be45bf12f25314b",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v3_rr1.wav": "24860bfae8f7825130698c1ea73e129c63d8c817edf59c57c99a9116fe11f024",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v3_rr2.wav": "59e1d452e4ad11beeb4416afc7200633efc2603c9b1a398364a2d3602f0105a2",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v1_rr1.wav": "3a7603098121be43c3080ce5d912bec119668c2c92ae2882093a1ac16d6dbd80",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v1_rr2.wav": "9c1087b6046c18310e1c552ed9cec820b48a3823d8c838b5c0c0b0767ed7b47b",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v3_rr1.wav": "cc991b1ef7e436ad472a118696dcb069127bae73733091c0bd358b5a99ddfe0f",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v3_rr2.wav": "3264779a0c3bc85a18a4acacc8496fd5ead43f902a2f44ec1c9ed9fff24736d1",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v1_rr1.wav": "f00daf7fdf1dde82dff7c81640f8f2a68b77fca1505e230f9b9753cf14165419",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v1_rr2.wav": "61b2d381bd932da5084b8e73880fa0851b3960245a79a23ca0ad16ecd6aa9824",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v3_rr1.wav": "e73b02d4a76541915c2b4806659e6a5946bdba4a3ce2b43572cf4437aeb0d62e",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v3_rr2.wav": "ca41e4c7824a9103bdb6c2d48d0f6a655b27b58f1764d4083c023d7760eafdac",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v1_rr1.wav": "37d5af0c1b0046a90275d4ed6f9c69d8a15e840aecdc1b8bc56c2d13947984a3",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v1_rr2.wav": "ae5c4e7c4254bacb45df322bb449b4a5c41cb74c1566d9a02a4019b4abf3620e",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v3_rr1.wav": "6ee12d20bfc94165d3d900e40274c8d4343e683fed2fee64f1bfcb5e94d99aa4",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v3_rr2.wav": "1796a2247243d7ec76dca6a30543e4a7c8e3f98ebfb6bebb9217abfbb9d91a2f",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v1_rr1.wav": "591c8153a0db640ddb647871fed7ef3a4f62a5b09c6e78e6e4c810927c60ae8d",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v1_rr2.wav": "8a608773df286405ab8323b35f88aca3dfde4df34275f4667942918f8540ad76",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v3_rr1.wav": "9a66e31c9417825230870e5de2668363a374d0780a06d23b388f096273ee237b",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v3_rr2.wav": "7878d6ff852cea721355e7d168b400a22c191820bea90ee6dec861b368766a93",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v1_rr1.wav": "8e32a727c0e1528ec8f25852a6ee32e673c3f5f0c11f293ee3b5ccf7fa703d59",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v1_rr2.wav": "98c099dfa2e9c2d76dafa6810e69f46a4cacaeb15a6003513a116f91f57c55b6",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v3_rr1.wav": "04d9ce75dcb30cd9ff32cf6b6cd1b4dcf756e6c99acfe9e4dbe3cdead7a1ac0c",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v3_rr2.wav": "e138e254fb93df7dbe08835d40e41d92524b66e4478ba14b6e7d4310e0b2da29",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v1_rr1.wav": "79f5a5c2a16e7b1be93d896b3eac0fdfc62fc520966172fb33677923deb1d16c",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v1_rr2.wav": "2019fb74d6fe083fab5ebfa5540debdf0a07ec080c5908bff016877f3d8af1a3",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v3_rr1.wav": "7dcf2aec74e544c9cd139e2713c8a8bf358c26633b2fb3be254e998a0b010df9",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v3_rr2.wav": "ed782dc33b9774aeb46feae6053c89ae22d9bb2ae648ff9f7b633043c4dfefa1",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F2_v1_rr1.wav": "5779d53d96b9755b516b64315ac314aaa3f036a4d80b7ae6991e59a59c347f69",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F2_v1_rr2.wav": "7aeeda343b9d232995b5b53b65439716b742c9ef594abb3ca050e62aa325b92d",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F2_v3_rr1.wav": "9a411dab4e2da66f2226bd848b7a037350d7275919f935580bd0ea60e0a100ad",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F2_v3_rr2.wav": "fb5e11ca725100eebc3ca020984c33a147fb28a2f19a9548084ca7d4902ffc3e",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v1_rr1.wav": "57be16c841d51cce95c1176721aca610077d432659f85c8dd977d2b2d8ad3329",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v1_rr2.wav": "be016e0b1c170fd7a5c91440375f37ebe06e0e1b618e4aa027c170da11962d30",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v3_rr1.wav": "f7804f6694c8b0259337a03816de36540c1329d1e418001db65986060c35554c",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v3_rr2.wav": "d32fabbd40ff9ac7cc8605f62536f5c365fd45f11829ffc5eec9330af7d3a426",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v1_rr1.wav": "ed6a86034bc429acd388c6ee2810716ebb9a06bf3f1a9cbbabb29b312c235b2c",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v1_rr2.wav": "7defc72bc7eb651fc65f4052157518283956c2637fb0eaa6f2fc856ca149e98a",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v3_rr1.wav": "437da7831e11cab33263eadefc015b8eea4cd3fad81ebcdea6597b50198d4520",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v3_rr2.wav": "9376f49083e30349c75d8a7d022607a9b847306ef725426070042432c7c2fbf3",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v1_rr1.wav": "4036f2ffa0e6b314940f96e45805ac80299a3f22fdf2b34b6444e6be2f289c18",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v1_rr2.wav": "368663cd6b07b37d92ffdc4a1ae988cfec203fc089b35544f6af205a8909a498",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v3_rr1.wav": "fc88e87885839b5fb45e2fb63cc70afef0b3c0f13c129c7d0ee4aee3458f293d",
+    "Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v3_rr2.wav": "3176c42a66cde0fe21bd50166b31906c099f78710835f2b970e144e28e1ecac1",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A#3_v1_rr1.wav": "9abc3c1ff7d47aa2cc1d1a8beb8ea90434baf0f64f0b7647d08b2e1766b21e78",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A#3_v2_rr1.wav": "5f04aaf28173c366687de84b75ff6d3de8527d2be5df61695268ff8b49258530",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A2_v1_rr1.wav": "b21075d7aa044959e66eb1c6b5dec1a8152d4bdc3835245c766ed4fb278fea44",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A2_v2_rr1.wav": "d44ea3011a075e2e528a488dab25e273159b7f02590476b10b82c1a8151fda63",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A4_v1_rr1.wav": "284e78caa27badd8b5cf9e276594c49b4f36dc85848c72ae056541e9e85793d4",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A4_v2_rr1.wav": "ee7a3b4e37c98821923fa4910cb59c2de5548a864929e5a2a5b824d31e3430cf",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C3_v1_rr1.wav": "4f26e4251a742f01c4423cf5039af412117ba60118763c4fcc2dfe2c52b73986",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C3_v2_rr1.wav": "a8bf991aaa2bbc8a0d2591c48fbf427f3c304c9f561c9fac4bec4c603a64bfbc",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C5_v1_rr1.wav": "f02e2469b5310499232a0a677ed3bf9438b39ae52213ee3b7cbe52306f37e3f0",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C5_v2_rr1.wav": "e71cdea01469ef454be62b7b6aa95b0bd52fa16682c6f8ef8a49996f4286d1d6",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D#3_v1_rr1.wav": "8c3b0580fe0a4f685e28a9fee7c421905d969c52a46bfb6a35195e31b5855e33",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D#3_v2_rr1.wav": "c856a86f32530f99ebae671352875d9ae57f2d45b1035cdbbb3d7183c1558350",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D4_v1_rr1.wav": "22b71e63e681fcb0c38d66a203bdf9a71f137757917f60bb573db83a603991c5",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D4_v2_rr1.wav": "f0de028c0455e12af2e9f1e5897fa1486eca6803861be531f176ad43ee51d601",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F2_v1_rr1.wav": "01af629ade4d4a78042da39e4326c8647b69600e9ea3c95501cd0a64c2058ee5",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F2_v2_rr1.wav": "f2e0210140e1db4081474e85791e8c6e79a990d681d7794041bcdaf671dec27f",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F3_v1_rr1.wav": "974702efc96c9e66493071a5c39e3a11be2b44771bb18d1be1840ac534e5e87d",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F3_v2_rr1.wav": "da060ac9624f0b7c0cdb8f4a0e0ba7b2c7580cc4611d1bf3be2dfabe50a0a5a6",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F4_v1_rr1.wav": "4769f9b47e68b022eae31f3095d189df89cc84ea6f46b5518a6a98b6d04b7c3f",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F4_v2_rr1.wav": "5e48dabae95f3d6af276214e892ad8bfc5d179bf505310ef2d7c75077ab69af2",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_G3_v1_rr1.wav": "726f8ecb796d82ec59277152e5dac6125991155fe75e3bab347fded2c5034ceb",
+    "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_G3_v2_rr1.wav": "98b93773016fc327e8a4318f14040c220134d9ea933af0798bbd85daa858b87b",
+    "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+  }
+}

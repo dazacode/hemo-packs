@@ -1,0 +1,9 @@
+Upright piano
+
+FreePats Upright Piano KW, https://github.com/freepats/upright-piano-KW
+https://github.com/freepats/upright-piano-KW/tree/570f6c60ed2eff67accad3b85d5b452e57a3ad28
+CC0 1.0
+FreePats. Recorded by Gonzalo and Roberto, edited by Roberto.
+
+Individual notes selected, trimmed, levelled and mapped to keys. Held notes loop where possible. Converted to one 48 kHz FLAC.
+SOURCES.json lists each original file, its SHA-256 checksum and the recipe.

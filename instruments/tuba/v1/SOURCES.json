@@ -1,0 +1,183 @@
+{
+  "source": "https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2",
+  "licence": "CC0 1.0",
+  "recipe": {
+    "key": "tuba",
+    "name": "Tuba",
+    "source": "VSCO 2: Community Edition, https://github.com/sgossner/VSCO-2-CE",
+    "licence": "CC0 1.0",
+    "licence_file": "LICENSE",
+    "credit": "Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell). VSCO 2 Community Edition, https://versilian-studios.com/vsco-community/",
+    "mono": true,
+    "ways": [
+      {
+        "key": "tuba-long",
+        "name": "Tuba",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo",
+          "low"
+        ],
+        "stands": [
+          "tuba"
+        ],
+        "how": "long",
+        "lo": 26,
+        "hi": 65,
+        "reach": 4,
+        "edges": [
+          0.45,
+          0.75
+        ],
+        "fade": 0.06,
+        "seconds": 3.2,
+        "settled": 0.4,
+        "dials": [
+          {
+            "key": "a",
+            "v": 0.005
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "cross",
+            "v": 80
+          },
+          {
+            "key": "join",
+            "v": 50
+          },
+          {
+            "key": "touch",
+            "v": 60
+          },
+          {
+            "key": "bright",
+            "v": 6
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Tuba/sus/Tuba3_sus_{note}_{layer}_rr1_Mid.wav",
+            "layers": [
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "up": 12
+          }
+        ]
+      },
+      {
+        "key": "tuba-short",
+        "name": "Tuba, short",
+        "group": "Brass",
+        "tags": [
+          "brass",
+          "orchestral",
+          "solo",
+          "low",
+          "staccato"
+        ],
+        "how": "ring",
+        "lo": 26,
+        "hi": 65,
+        "reach": 4,
+        "edges": [
+          0.6
+        ],
+        "seconds": 0.8,
+        "dials": [
+          {
+            "key": "mode",
+            "v": 1
+          },
+          {
+            "key": "r",
+            "v": 0.1
+          },
+          {
+            "key": "touch",
+            "v": 65
+          }
+        ],
+        "parts": [
+          {
+            "files": "Brass/Tuba/stac/Tuba3_stac_{note}_{layer}_{take}_Sum.wav",
+            "layers": [
+              "v1",
+              "v2"
+            ],
+            "takes": [
+              "rr1",
+              "rr2"
+            ],
+            "up": 12
+          }
+        ]
+      }
+    ]
+  },
+  "sha256": {
+    "Brass/Tuba/stac/Tuba3_stac_A#0_v1_rr1_Sum.wav": "50d7b0f4acf1fb92e056928ab724e333c3b8670ee6c73b3a044ab41484f43dad",
+    "Brass/Tuba/stac/Tuba3_stac_A#0_v1_rr2_Sum.wav": "49d696c4a448fe3c6179cfd810bd54cbded968b6190b91b47caf96692cbbdba0",
+    "Brass/Tuba/stac/Tuba3_stac_A#0_v2_rr1_Sum.wav": "8ffdd2adcb4f77136461d437feda1f093920307fc83ea290c14b3664e0a5064b",
+    "Brass/Tuba/stac/Tuba3_stac_A#0_v2_rr2_Sum.wav": "011b97d0fc8031334a36d86782084748792d895365015736130bfb417c61cc78",
+    "Brass/Tuba/stac/Tuba3_stac_A#1_v1_rr1_Sum.wav": "77947f516bc14f3c5140e843bc35cfaef76829dcc8408c05189930d38e368683",
+    "Brass/Tuba/stac/Tuba3_stac_A#1_v1_rr2_Sum.wav": "7a012b67fe0ce438cace33a1e488debed62a62d77ce3b0be87ed97e196394b9e",
+    "Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr1_Sum.wav": "15a09f4ccccd48c69ad6a3771a75e01c16b206fcfbf5bc925432d326c8480168",
+    "Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr2_Sum.wav": "9caab6e48f267888485fc4d6fd2329966be466b1db5070b7807529f9c5052e5a",
+    "Brass/Tuba/stac/Tuba3_stac_A#2_v1_rr1_Sum.wav": "76db0d67565e1b92bc16d6021f8f7d039f86c0f0970af4e23aceb6b400f2eac2",
+    "Brass/Tuba/stac/Tuba3_stac_A#2_v1_rr2_Sum.wav": "272b6a5d519def0a94b544647b07e1e36a1b61486e7d697daab2a4907582c409",
+    "Brass/Tuba/stac/Tuba3_stac_A#2_v2_rr1_Sum.wav": "ff8a307edd5af7efa2690d66ebf8dde0bb185d31ac3d0552bb90458c2118fc73",
+    "Brass/Tuba/stac/Tuba3_stac_A#2_v2_rr2_Sum.wav": "0eb1f9941717a2ba1756302b7f6cecf0f96fa82f692b8cd237ff7bb0f69cb079",
+    "Brass/Tuba/stac/Tuba3_stac_D#1_v1_rr1_Sum.wav": "1e5c84053d5f2b9e3b491a5a130b266dbc68850578e71fcb324402b659a594cf",
+    "Brass/Tuba/stac/Tuba3_stac_D#1_v1_rr2_Sum.wav": "b533a307768c562617e03c49a6d9782182b4e7744286938efc4ddfbfbfb9a5b4",
+    "Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr1_Sum.wav": "62450773c01a68affba727ae23539e09d43e760a2ecdf7192ba2dd2c3daae636",
+    "Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr2_Sum.wav": "6e4a95791ac5af718924d5b50f6d8462b072a5557a25d4038721b7baa8095c55",
+    "Brass/Tuba/stac/Tuba3_stac_D2_v1_rr1_Sum.wav": "60ab10563a779702305b80cee8cd6eeee73f834bb95f68db8a809bbc3fe26c1c",
+    "Brass/Tuba/stac/Tuba3_stac_D2_v1_rr2_Sum.wav": "156d76721bf0ec1c4e5af9855d277a6216f461fb4b76dc1f98579422217c1c75",
+    "Brass/Tuba/stac/Tuba3_stac_D2_v2_rr1_Sum.wav": "4ed9b5455e0c8b2532e9cac41e32a9218e96a4260a0104008b0a86083d3b7ce2",
+    "Brass/Tuba/stac/Tuba3_stac_D2_v2_rr2_Sum.wav": "5d38c8a95b96c3c9924388c74abd3137d78979e6f37193fbbd72a1187be9f37c",
+    "Brass/Tuba/stac/Tuba3_stac_D3_v1_rr1_Sum.wav": "6dc4df0c33bee7f6d7ec6e487ed1367a5703fd452a553f09f5bc2a27addfe582",
+    "Brass/Tuba/stac/Tuba3_stac_D3_v1_rr2_Sum.wav": "fd26e43a3da4ab2097f8dcc3cf7286a659ed7038f2f4dea47bb98b8894835151",
+    "Brass/Tuba/stac/Tuba3_stac_D3_v2_rr1_Sum.wav": "f00c8b0c259e6901e6f84f5151dfce61fce75a18dfc4748eea9b638db7d71041",
+    "Brass/Tuba/stac/Tuba3_stac_D3_v2_rr2_Sum.wav": "9498d7012cbc86acb409464110115f8576b8dacf8a85d443a612f51bbca1881d",
+    "Brass/Tuba/stac/Tuba3_stac_F1_v1_rr1_Sum.wav": "a06d229e68373777aa0fe6902f152892a0447b20d1bf876351764e29579333e2",
+    "Brass/Tuba/stac/Tuba3_stac_F1_v1_rr2_Sum.wav": "610fd9a1d8de8be1f27c6ec0e7959b821928a050816566aa7ecff04881f90c1d",
+    "Brass/Tuba/stac/Tuba3_stac_F1_v2_rr1_Sum.wav": "d70368b6c3e3ae067f285201637860fc6c9f15fdc85e553feb5cd05e1585b102",
+    "Brass/Tuba/stac/Tuba3_stac_F1_v2_rr2_Sum.wav": "e7cc81bfa1e421607005cdd927f3573e67612d8ec9b6ca398599b63152b18525",
+    "Brass/Tuba/stac/Tuba3_stac_F2_v1_rr1_Sum.wav": "31cda8c55990ddc570ce617e21f0e2283978608ab4238b3bd93899055b845076",
+    "Brass/Tuba/stac/Tuba3_stac_F2_v1_rr2_Sum.wav": "450c10b2a214c39201116d55356059f50af5e2f591a7356db1e0a110db35aa8b",
+    "Brass/Tuba/stac/Tuba3_stac_F2_v2_rr1_Sum.wav": "85b1e4d289417593141ff062262a7ce11f1829db6d018d164d9df3e0fe16d830",
+    "Brass/Tuba/stac/Tuba3_stac_F2_v2_rr2_Sum.wav": "54b7fb533e17bc3d4610d226a4e6f4ce53bf60b532dafecbd14f2a70069c4798",
+    "Brass/Tuba/sus/Tuba3_sus_A#0_v1_rr1_Mid.wav": "0a6738c9e6e1b0500b228baa6adbad9c1c77081eff020c9185bdade25928d0a2",
+    "Brass/Tuba/sus/Tuba3_sus_A#0_v2_rr1_Mid.wav": "044f31773953d600c2591b78132e7e839cf064c29fbe41b039241de83efce777",
+    "Brass/Tuba/sus/Tuba3_sus_A#0_v3_rr1_Mid.wav": "13617e024fcfc70d3b93430909d96e2a2c551505eb8c0a94b0de63b2612bc74d",
+    "Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav": "cee95c4c80bb8673c37e757e21c4435df4796eacfbe7911a3efd1c0e0c35f7db",
+    "Brass/Tuba/sus/Tuba3_sus_A#1_v2_rr1_Mid.wav": "64fba4c0bcdc36c82e48ec63d6820940b9c7074af096f4dac417147acd8d3a26",
+    "Brass/Tuba/sus/Tuba3_sus_A#1_v3_rr1_Mid.wav": "b69c9899debceb9f37ada54bc85f5fba9df5e7c8dc85356e5c01091383b77a0a",
+    "Brass/Tuba/sus/Tuba3_sus_A#2_v1_rr1_Mid.wav": "4b199229056857d3b65b5da8a58b6844537c68ed02bb9aaa36517156b59bda28",
+    "Brass/Tuba/sus/Tuba3_sus_A#2_v2_rr1_Mid.wav": "8821818170c62d1f084104311ff0832e082a66c3899c3af5da1e8fc7a1f6815f",
+    "Brass/Tuba/sus/Tuba3_sus_A#2_v3_rr1_Mid.wav": "6c527d8ded1c71114971b60c718fb3a533b4a66c75ebfe69519d36b0ec7bda05",
+    "Brass/Tuba/sus/Tuba3_sus_D#1_v1_rr1_Mid.wav": "04bc8b6878adab4df91d14ad102372377e2d6da80e9b7d011120679a7e0b056e",
+    "Brass/Tuba/sus/Tuba3_sus_D#1_v2_rr1_Mid.wav": "f97bec1f3266319482635f19c3717a5d3b8579c7c2c62e3f5f0ea3ed58365744",
+    "Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav": "c267f4e366f2521b4a00b3e99de648441928fa84998f882d31aa80be30f4a360",
+    "Brass/Tuba/sus/Tuba3_sus_D2_v1_rr1_Mid.wav": "20751d96684e69040d86f6714955ae40c5c2d42694c8b6a70fef1c4aef1d5157",
+    "Brass/Tuba/sus/Tuba3_sus_D2_v2_rr1_Mid.wav": "005cd575e2d12b54a5a8f305b859cb6ae89cdbc010027b32fa0091aad39fffab",
+    "Brass/Tuba/sus/Tuba3_sus_D2_v3_rr1_Mid.wav": "714f93eab4ac32aaa88b1265ac12261d39bd97798cea0a81e7fd20afd977af81",
+    "Brass/Tuba/sus/Tuba3_sus_D3_v1_rr1_Mid.wav": "8f2bc8f32c619d25955c397ed9bfa5b2bb78f702688d952ae48764bf6f8f68b1",
+    "Brass/Tuba/sus/Tuba3_sus_F0_v1_rr1_Mid.wav": "cfcf1705f2e5ead3e0e5a95a046b29412c7037865c823583285ff72541286d2c",
+    "Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav": "ae5f0afd08dfd4439f60b647859ef1eb4897f12804d3a729b2f3d12096a0fdb5",
+    "Brass/Tuba/sus/Tuba3_sus_F1_v2_rr1_Mid.wav": "e31fda8c91f586ec2c873406efd4c67b0d052e2d82af154667cc0a17aaf91674",
+    "Brass/Tuba/sus/Tuba3_sus_F1_v3_rr1_Mid.wav": "f1e7a7834d7e1bc906cad605507d83876b52becc707cb0d77ef3dbd629ffe4cf",
+    "Brass/Tuba/sus/Tuba3_sus_F2_v1_rr1_Mid.wav": "54dd19d0c35215f8b62cf10b5f4de52f869d506fc061bedabb1e6bfbe7c4e8e5",
+    "Brass/Tuba/sus/Tuba3_sus_F2_v2_rr1_Mid.wav": "b521e56e3a7cdef1c65694b95dd843ea01d0b3cffa0cbcdd43276d71afc01a4a",
+    "Brass/Tuba/sus/Tuba3_sus_F2_v3_rr1_Mid.wav": "0d60f5d3dd72d4a1b79d6f1366249a1b834e19f38a87b04645cad3bbf5982c0a",
+    "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+  }
+}
