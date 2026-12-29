@@ -1,3 +1,7 @@
+# Proof of Life
+
+The [remix and instrumental session](demos/proof-of-life/README.md) have separate credits and are excluded from the general CC0 dedication. The remix samples Kanye West’s *Facts (OG)* and contains explicit language.
+
 # The files in the example "Momo's show"
 
 All of them may be used, changed and passed on for anything, also commercially (CC0 1.0). Nobody has to be named; thank you to those who made them.

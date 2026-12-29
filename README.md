@@ -1,15 +1,18 @@
 # The examples of hemo, and how to add one
 
-The browser editor hemo comes with five small examples. All others are downloads: a project file, with its models, pictures and sounds, that the app fetches when somebody presses the card on Home. They are kept in the public repository [hemo-packs](https://github.com/dazacode/hemo-packs) and served from https://dazacode.github.io/hemo-packs/. This page is also its README.
+The browser editor hemo comes with six offline examples. All others are downloads: a project file, with its models, pictures and sounds, that the app fetches when somebody presses the card on Home. They are kept in the public repository [hemo-packs](https://github.com/dazacode/hemo-packs) and served from https://dazacode.github.io/hemo-packs/. This page is also its README.
 
 | Folder | What |
 |---|---|
+| [Proof of Life](demos/proof-of-life/README.md) | Music remix and separate instrumental session. Explicit audio. **Excluded from CC0.** |
 | [`instruments/KEY/v1/`](instruments/README.md) | Optional recorded instruments. Each folder has its own license, credits and source list. |
 | `v1/anime`, `v1/city`, `v1/show` | models and pictures of Mirror tide, Open city and Momo's show, from before each example had a folder |
 | `demos/KEY/README.md` | what one example is, what it is made of and who may use it |
 | `demos/KEY/v1/` | its files: the project (`.hemo.json`), what the project needs, and next to them films, pictures and measurements that the app does not fetch |
 
 **Published files never change.** The app carries a SHA-256 of each file it fetches and refuses any other, and somebody may be using an older app. A new version lies beside the old one, in `v2/`.
+
+**[Proof of Life](demos/proof-of-life/README.md) contains samples of Kanye West’s Facts (OG) and is excluded from the CC0 dedication.**
 
 The [instrument packs](instruments/README.md) carry their own licenses, including the Artistic License 2.0 for the Javanese gamelan. Unless the README of an example says otherwise, all examples here are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use it for anything. [Who made what](https://github.com/dazacode/hemo-packs/blob/main/CREDITS.md).
 
