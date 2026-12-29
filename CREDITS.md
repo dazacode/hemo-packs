@@ -64,6 +64,14 @@ All CC0 1.0.
 - `hero.vrm`, `villain.vrm`: two of the [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) by VRoidプロジェクト. Changed: the directions their cloth and hair face were smoothed, for clean cel shading (tools/anime/normals.py).
 - Pillars, gate, fallen pillar and rubble: made for hemo by tools/anime/ruins.py.
 
+## The statue and the candles of "Veil" (demos/veil/)
+
+All CC0 1.0, by [Poly Haven](https://polyhaven.com):
+
+- `statue.glb`: [gothic statue](https://polyhaven.com/a/gothic_statue). Changed: subdivided to 443,824 triangles, colour made neutral, its shading put into the colour picture.
+- `candles.glb`: [brass candleholders](https://polyhaven.com/a/brass_candleholders). Changed: clean edges round the flames.
+- `walls.glb`, `floor.glb`: a room made for hemo, with [grey plaster 02](https://polyhaven.com/a/grey_plaster_02) and [large floor tiles 02](https://polyhaven.com/a/large_floor_tiles_02). The shadow where the statue and the candles stand is painted into the floor.
+
 ## The projects, films and pictures of the examples (demos/)
 
 Made in hemo, CC0 like the rest, except the two voices of North (demos/north), which are AI-generated speech, made for that film with OpenAI's Sound tool: see its README. What each example is made of is written in demos/KEY/README.md. Films and pictures show the models credited above. Letters in them are set in fonts under the SIL Open Font License 1.1.
