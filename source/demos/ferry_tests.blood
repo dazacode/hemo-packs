@@ -1,0 +1,29 @@
+namespace demos
+
+test "Last ferry retains four editable shots and all 240 picture times on reload" {
+    let p = starter("ferry")
+    assert p == cast.project(cast.ferry())?
+    assert p.scenes.len() == 4 && p.reel.shots.len() == 4 && p.active == p.scenes[0].id
+    let disk = doc.load(doc.save(p))?
+    assert disk == p
+    let counts = [56u64, 48, 72, 64]
+    let frame = 0u64
+    for i in 0..4 {
+        let sc = disk.scenes[i]
+        let shot = disk.reel.shots[i]
+        let actor = sc.layers[0]
+        assert sc.fps == 24 && sc.pictures() == counts[i] && shot.scene == sc.id
+        assert sc.sound.cues.is_empty() && !actor.flag("foley", 0.0, true)
+        assert !actor.tracks.is_empty() && actor.has_track("turn")
+        for j in 0..counts[i] {
+            let t = frame.to_f64() / 24.0
+            let .Some((index, local)) = disk.reel.at(t) else { assert false; return }
+            assert index == i && std.f64.abs(shot.scene_time(local) - sc.seconds(j + 1)) < 1e-7
+            assert shot.shown(local) > 0.0 && local >= actor.start && local < actor.end
+            assert !disk.reel.stack(t).is_empty()
+            frame += 1
+        }
+    }
+    assert frame == 240 && disk.reel.sound.cues.is_empty()
+    assert std.f64.abs(disk.reel.length() - 10.0) < 1e-7
+}

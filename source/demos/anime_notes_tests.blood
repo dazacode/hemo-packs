@@ -1,0 +1,93 @@
+namespace demos
+
+priv fn tide_check(l: doc.Layer, sc: doc.Scene) {
+    let .Some(i) = l.track_at("sheet.role") else { assert false; return }
+    let .Some(j) = l.track_at("sheet.note") else { assert false; return }
+    assert !l.tracks[i].keys.is_empty() && l.tracks[i].keys.len() == l.tracks[j].keys.len()
+    for k in l.tracks[i].keys {
+        let at = sc.seconds(sc.picture(k.t))
+        assert std.f64.abs(k.t - at) < 0.000001 && k.ease is .Hold
+        assert parts.exposed(l, sc, at) && doc.drawing_roles().contains(parts.sheet_role(l, at))
+        assert !parts.sheet_note(l, at).trim().is_empty()
+    }
+}
+
+test "Mirror Tide notes cover all forty sources, their real edit rows and three alternatives" {
+    let p = starter("anime")
+    assert p.scenes.len() == 40 && p.reel.shots.len() == 45 && p.boards.len() == 6
+    let alternates: Vec<str> = []
+    let seen: Set<str> = Set.new()
+    for sc in p.scenes {
+        let b = sc.brief
+        assert !b.cut.is_empty() && sc.name.starts_with("${b.cut} ") && !seen.contains(b.cut)
+        seen.insert(b.cut.clone())
+        assert b.pass == "Review" && !b.layout.is_empty() && !b.intent.is_empty() && !b.light.is_empty() && !b.delivery.is_empty()
+        if b.reference.starts_with("Alternate") { alternates.push(b.cut.clone()) }
+        tide_check(sc.cam, sc)
+        for l in sc.layers {
+            if l.name == "Ren" || l.name == "Yoru" || l.has_track("sheet.note") { tide_check(l, sc) }
+            if l.name.ends_with(" below") { assert !l.has_track("sheet.role") }
+        }
+    }
+    assert alternates == ["02b", "09b", "19"].to_vec()
+    for n in 0..p.reel.shots.len() {
+        let shot = p.reel.shots[n]
+        if shot.scene == 0 { assert n == 36; continue }
+        let .Some(i) = p.scene_at(shot.scene) else { assert false; continue }
+        let sc = p.scenes[i]
+        let (first, end) = tide_span(p.reel, n)
+        assert first < end
+        let a = sc.picture(tide_sample(p.reel, n, 0.0))
+        let b = sc.picture(tide_sample(p.reel, n, 1.0))
+        assert sc.brief.reference.contains("panel ${n + 1} · F$a–$b")
+        assert sc.cam.sheet_value("note", sc.seconds(a)).contains("${end - first}f to F$b")
+    }
+    let black = false
+    for m in p.boards[2].marks {
+        if m.kind == "frame" && m.shot == p.reel.shots[36].id { black = m.text == "Black for two frames." }
+    }
+    assert black && tide_picture(p, 737).is_none() && tide_picture(p, 738).is_none()
+}
+
+test "Mirror Tide notes preserve contact timing through source slips, reversals and returns" {
+    let p = starter("anime")
+    for (n, name, role, text) in tide_beats() {
+        let .Some((i, frame)) = tide_picture(p, n) else { assert false; continue }
+        let sc = p.scenes[i]
+        let t = sc.seconds(frame)
+        if name == "Camera" {
+            assert parts.sheet_role(sc.cam, t) == role && parts.sheet_note(sc.cam, t) == text
+        } else {
+            let .Some(j) = tide_layer(sc, name) else { assert false; continue }
+            assert parts.sheet_role(sc.layers[j], t) == role && parts.sheet_note(sc.layers[j], t) == text
+        }
+    }
+    for (n, cut, row, actor) in [(233u64, "09", 14u64, "Ren"), (284, "10", 40, "Yoru"), (292, "10", 48, "Ren"), (293, "10c", 2, "Yoru"), (347, "12", 3, "Ren"), (407, "13", 25, "Yoru"), (419, "13", 37, "Yoru"), (620, "18", 7, "Clash"), (739, "22", 1, "Yoru"), (758, "22b", 4, "Yoru"), (766, "22b", 12, "Yoru"), (899, "23d", 9, "Yoru")] {
+        let .Some((i, frame)) = tide_picture(p, n) else { assert false; continue }
+        let sc = p.scenes[i]
+        assert sc.brief.cut == cut && frame == row
+        let .Some(j) = tide_layer(sc, actor) else { assert false; continue }
+        assert parts.sheet_role(sc.layers[j], sc.seconds(row)) == "Contact"
+        if cut == "12" || cut == "22b" { assert parts.sheet_note(sc.cam, sc.seconds(row)).starts_with("Stone contact") }
+    }
+}
+
+test "Mirror Tide notes leave the camera drawing commands unchanged" {
+    let s = state.State {}
+    s.project = starter("anime")
+    for n in [284u64, 413, 569, 899] {
+        let .Some((i, row)) = tide_picture(s.project, n) else { assert false; continue }
+        s.project.active = s.project.scenes[i].id
+        let t = s.project.scenes[i].seconds(row)
+        let marked = stage.Stage {}
+        marked.frame(s, t, .Camera, 960.0, 540.0)
+        s.project.scenes[i].brief = doc.Brief {}
+        s.project.scenes[i].cam.tracks.retain { tr => tr.prop != "sheet.role" && tr.prop != "sheet.note" }
+        for l in mut s.project.scenes[i].layers {
+            l.tracks.retain { tr => tr.prop != "sheet.role" && tr.prop != "sheet.note" }
+        }
+        let clean = stage.Stage {}
+        clean.frame(s, t, .Camera, 960.0, 540.0)
+        assert clean.out.len() > 0 && clean.out.view_of() == marked.out.view_of()
+    }
+}

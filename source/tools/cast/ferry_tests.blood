@@ -1,0 +1,9 @@
+namespace castcli
+
+test "the editable copy of Last ferry is the recipe it is made from" {
+    provide { std.sys.Host } {
+        let path = if std.sys.Fs.exists("tools/cast/courier.json")? { "tools/cast/courier.json" } else { "courier.json" }
+        assert std.sys.Fs.read_text(path)? == cast.ferry()
+        assert read(path)? == cast.compile(cast.ferry())?
+    }
+}

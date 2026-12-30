@@ -1,0 +1,62 @@
+/// The arm behind the silhouette counters the stride, then opens a beat
+/// after the near fist closes. Its outside edge catches station light.
+namespace arrival
+
+fn trail(mut d:desk.Desk,r:Row) {
+    let f = r.f
+    let start = r.far_shoulder
+    let bend = r.other_arm
+    let end = r.other_palm
+    let spin = cue([(1,-5.0,0.0),(10,7.0,0.0),(17,16.0,0.25),(21,11.0,0.32),
+        (30,-4.0,0.0),(45,8.0,0.15),(58,7.0,0.0),(62,3.0,0.06),(66,14.0,0.68),
+        (70,19.0,1.0),(78,11.0,0.67),(91,6.0,0.26),(108,11.0,0.16),
+        (119,7.0,0.11),(138,14.0,0.15),(151,10.0,0.28),(171,15.0,0.19),
+        (184,8.0,0.55),(197,14.0,0.12),(216,10.0,0.25)],f)
+    align(mut d,start,bend,216.0)
+    d.s(0x23223BFF,SEAM,2.1,"-40 -2 Q-39 -53 -1 -55 Q43 -62 46 -8 L42 88 L48 136 Q37 155 41 187 L48 215 Q35 254 4 254 Q-33 255 -40 217 L-47 114")
+    d.f(0x10122DFF,"-39 -6 Q-32 -41 7 -39 L20 61 L17 95 L29 83 L12 145 L28 138 L12 173 L42 190 L34 239 L-31 239")
+    d.f(0x4A4970FF,"41 -5 Q39 46 38 94 L30 79 L23 110 L25 61")
+    d.l(0xB697A1FF,2.1,"-38 66 Q20 78 42 56")
+    d.l(0x6A7DB4FF,2.1,"-37 74 Q12 85 42 64")
+    d.pen(0xB19EC2FF,2.7,0.0,0.75,"25 -38 Q51 -29 44 31 L43 87 L48 136")
+    align(mut d,bend,end,249.0)
+    let opening = spin.y
+    let hem = 64.0+opening*7.0
+    let lip = 214.0+opening*5.0
+    d.s(0x23203AFF,SEAM,2.4,"-43 -9 Q-42 -48 -7 -38 Q39 -36 44 -9 L48 31 L41 54 Q59 95 $hem 185 L${hem+1.0} $lip Q13 176 -66 220 L-39 37")
+    d.f(0x14162EFF,"-42 -6 Q-16 2 -10 18 L-3 9 L-11 54 L6 43 L-23 91 L-14 156 L-51 192 Q-33 89 -42 -6")
+    d.f(0x393955FF,"40 -8 L46 29 L38 43 L59 145 L37 89 L24 96 L33 77 L12 54 L28 44")
+    d.f(0x121029FF,"-43 135 Q13 115 44 134 L18 126 Q42 115 53 104 L39 129 L58 126 L63 175 L-56 177")
+    d.l(0x626894FF,2.25,"4 35 Q34 24 45 13")
+    d.l(0x6C6080FF,1.9,"21 79 Q15 140 56 166")
+    d.pen(0x8C98CAFF,2.6,0.05,0.72,"43 -8 L47 30 L42 54 Q60 96 $hem 185")
+    d.l(0xC09FA7FF,2.25,"-62 182 Q-1 146 $hem 185")
+    d.l(0x857A9EFF,2.35,"-61 177 Q1 141 $hem 180")
+    d.l(0xA0A0D4FF,1.65,"-18 73 C1 99 26 79 21 58 Q37 98 -3 114")
+    d.blob(0xD9B089FF,16.0,87.0,3.0,5.0,-12.0)
+    d.s(0x110D25FF,SEAM,2.4,"-66 215 Q-5 160 ${hem+1.0} $lip Q58 255 -14 254 Q-56 254 -66 215")
+    d.l(0x706383FF,2.35,"-64 221 Q4 287 ${hem+1.0} $lip")
+
+    // Rotating the hand about the wrist leaves enough skin inside the
+    // bell even in the overshoot. The little and ring fingers part last.
+    d.place(0.0,0.0,end.x,end.y,0.90*r.size,axis(bend,end)-90.0+spin.x)
+    let pinky = -41.0-opening*11.0
+    let ring = -20.0-opening*6.0
+    let tip = 24.0+opening*8.0
+    d.s(0x995A73FF,0x4C2945FF,2.6,"-21 -45 Q-38 14 -36 42 L$pinky 78 Q${pinky+4.0} 91 ${pinky+13.0} 84 L-17 46 L-3 -42")
+    d.s(0xB06B7EFF,0x522E4BFF,2.2,"-17 -44 L-27 49 L$ring 95 Q${ring+6.0} 107 ${ring+14.0} 98 L-4 48 L6 -44")
+    d.s(0xC98087FF,0x572945FF,2.2,"-7 -44 L-9 43 L1 102 Q8 114 16 103 L12 46 L14 4 L13 -42")
+    d.s(0xE09B95FF,0x5C2C49FF,2.4,"-24 -54 L29 -54 L28 -5 Q39 18 34 41 L$tip 89 Q${tip-4.0} 101 ${tip-14.0} 94 L9 51 Q-9 57 -27 33 Q-33 17 -24 -5")
+    d.f(0xBA737FFF,"-23 -53 L26 -52 L28 -10 L13 1 L8 21 L18 31 L5 48 L-22 34 L-31 19")
+    d.f(0x80516CFF,"-24 -47 L28 -39 L26 -14 Q8 -4 -2 0 L-16 18 L-23 0")
+    d.s(0xD78B89FF,0x6D3F54FF,1.9,"19 -6 Q36 6 39 18 L47 48 C49 56 42 61 36 56 L28 39 L20 28")
+    d.l(0xFFCFB4FF,2.7,"29 -4 Q42 8 41 27 L47 50")
+    d.l(0xFFCDADFF,2.1,"31 41 L$tip 87")
+    d.l(0x995E75FF,1.4,"13 53 L24 58")
+    align(mut d,bend,end,249.0)
+    d.f(0x18152FFF,"-62 172 Q-6 135 $hem 179 L${hem+1.0} $lip Q-3 182 -66 219")
+    d.l(0x7D8AB7FF,2.3,"-64 213 Q-7 171 $hem ${lip-6.0}")
+    d.l(0xD9ADA2FF,2.7,"-66 219 Q-6 181 ${hem+1.0} $lip")
+    d.l(0xA58A92FF,1.8,"-62 176 Q-5 140 $hem 183")
+    d.blob(0xFFD596FF,32.0,181.0,3.0,7.0,6.0)
+}

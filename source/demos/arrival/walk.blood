@@ -1,0 +1,80 @@
+namespace arrival
+
+// Each shoe has its own event. Before toe-off and after heel-strike its
+// registration belongs to the platform. The free foot travels on ones.
+// Evaluate the floor, tangent and lens together. Never tween between two
+// poses sampled from different camera exposures.
+fn swing_plane(mut rows:Vec<Row>, near:bool) {
+    let track:Vec<(u64,f64,f64)> = []
+    let tangent:Vec<(u64,f64,f64)> = []
+    let off = if near {3u64} else {21u64}
+    let end = off+14
+    for r in rows {
+        if r.f<off-1 || r.f>end+1 || (r.f%2==0 && r.f>off && r.f<end) {continue}
+        let o = if near {r.floor} else {r.far_floor}
+        let a = if near {r.ahead} else {r.far_ahead}
+        let s = if near {r.heel_size} else {r.far_heel_size}
+        track.push((r.f,o.x,o.y))
+        tangent.push((r.f,axis(o,a),s))
+    }
+    for r in mut rows {
+        if r.f<=off || r.f>=end { continue }
+        let o = cue(track,r.f)
+        let d = cue(tangent,r.f)
+        let a = reach(o,d.x,32.0)
+        if near {r.floor=o; r.ahead=a; r.heel_size=d.y}
+        else {r.far_floor=o; r.far_ahead=a; r.far_heel_size=d.y}
+    }
+}
+
+// Her near arm trails the first step. The shoulders oppose the hip line,
+// the elbows reverse first, then the cuffs, then the relaxed fingers. On
+// noticing the light she catches her weight and shortens the second step.
+fn walk_layout(mut rows:Vec<Row>) {
+    swing_plane(mut rows,true)
+    swing_plane(mut rows,false)
+    for r in mut rows {
+        let f = r.f
+        if f>45 { break }
+        let s = r.size
+        let w = cue([(36,1.0,0.0),(45,0.0,0.0)],f).x
+        let hips = cue([(1,368.0,332.0),(4,388.0,338.0),(9,421.0,327.0),(11,435.0,324.0),
+            (15,462.0,333.0),(17,475.0,341.0),(20,492.0,349.0),(23,505.0,340.0),(28,523.0,317.0),
+            (30,527.0,315.0),(34,535.0,319.0),(38,544.0,326.0),(44,547.0,323.0)],f)
+        let pitch = cue([(1,1.0,0.0),(5,2.0,1.0),(10,1.0,-1.0),(15,0.5,0.0),(18,0.0,0.0),
+            (22,1.8,2.0),(27,1.3,0.0),(31,0.0,0.0),(34,-0.6,0.0),(39,3.0,2.0),(44,0.0,0.0)],f)
+        let sway = cue([(1,-16.0,2.0),(6,-15.0,1.0),(12,-8.0,-3.0),(18,-3.0,-1.0),
+            (21,-4.0,3.0),(28,-10.0,1.0),(36,-15.0,-1.0),(43,-14.0,0.0)],f)
+        let neck = reach(hips,pitch.x-90.0,404.0*s-pitch.y)
+        // The back of the jaw rides over the collar. Track the head in
+        // model units here so a changing lens cannot project it forward.
+        let head = cue([(1,-3.0,-90.0),(6,0.0,-87.0),(11,-2.0,-91.0),(17,-5.0,-90.0),
+            (21,-2.0,-86.0),(25,0.0,-89.0),(29,5.0,-91.0),(35,8.0,-87.0),(41,13.0,-79.0),(45,14.0,-76.0)],f)
+        let crown = lean_on(neck,head,s)
+        r.hip = across(r.hip,hips,w)
+        r.thigh = across(r.thigh,doc.dot(hips.x+sway.x,hips.y+36.0*s+sway.y),w)
+        r.far_thigh = across(r.far_thigh,doc.dot(hips.x-sway.x,hips.y+39.0*s-sway.y),w)
+        r.neck = across(r.neck,neck,w)
+        r.head = across(r.head,crown,w)
+        let seam = cue([(1,-30.0,47.0),(6,-31.0,45.0),(13,-46.0,48.0),(18,-53.0,51.0),
+            (21,-52.0,53.0),(28,-49.0,46.0),(35,-40.0,43.0),(42,-50.0,50.0)],f)
+        let lead = cue([(1,84.0,57.0),(4,81.0,55.0),(10,96.0,69.0),(15,111.0,85.0),
+            (18,116.5,91.0),(20,115.0,94.0),(24,107.0,91.0),(29,94.0,80.0),
+            (34,87.0,68.0),(36,86.0,69.0),(41,96.0,84.0),(45,105.0,89.0)],f)
+        let wrist = cue([(1,94.0,1.0),(6,74.0,1.0),(10,80.0,1.0),(15,99.0,1.0),(21,115.0,1.0),
+            (25,106.0,1.0),(32,88.0,1.0),(37,81.0,1.0),(41,92.0,1.0),(45,99.0,1.0)],f)
+        let trail = cue([(1,105.0,91.0),(4,110.0,97.0),(9,100.0,92.0),(14,79.0,68.0),
+            (18,69.0,51.0),(20,70.0,48.0),(25,90.0,70.0),(31,107.0,90.0),
+            (36,103.0,92.0),(42,86.0,74.0)],f)
+        let a = lean_on(neck,seam,s)
+        let b = reach(a,lead.x,205.0*s)
+        let c = reach(b,lead.y,241.0*s)
+        let far = reach(lean_on(neck,doc.dot(34.0,48.0),s),trail.x,211.0*s)
+        r.upper = across(r.upper,a,w)
+        r.arm = across(r.arm,b,w)
+        r.palm = across(r.palm,c,w)
+        r.finger = across(r.finger,reach(c,wrist.x-11.85,102.0*s),w)
+        r.other_arm = across(r.other_arm,far,w)
+        r.other_palm = across(r.other_palm,reach(far,trail.y,233.0*s),w)
+    }
+}

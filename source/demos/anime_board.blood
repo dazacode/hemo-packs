@@ -1,0 +1,374 @@
+/// The boards of "Mirror tide" in the Sketch tab. The storyboard is pencilled from the finished scenes (board_figures.blood): real poses, real cameras. It was made after the film, and says so.
+namespace demos
+
+/// How far into each shot its picture is taken, and what stands under it.
+priv const NOTED: [(f64, str); 45] = [
+    (0.5f64, "Dusk on flat water. Two small figures, a moon that is too large."),
+    (0.75, "Ren offers a challenge with his right fist."),
+    (0.8, "Yoru opens her eyes and lets a smile show."),
+    (0.5, "A heel turns. The camera lies on the water."),
+    (0.8, "Ren sinks, pushes off and leaves spray behind."),
+    (0.6, "Run, from the front, a hand above the water."),
+    (0.5, "Yoru points and the sky answers."),
+    (0.4, "Between the bolts. Ren never stops."),
+    (0.5, "Out of the moon."),
+    (0.5, "Turned aside with one arm."),
+    (0.37, "Yoru catches the punch. Her knees give under the pressure."),
+    (0.83, "The jab misses. She ducks the kick. Ren finds the ribs."),
+    (0.5, "The fold opens the chin. Hold the uppercut in ink for two frames."),
+    (0.3, "Back in colour, the same fist carries her up."),
+    (0.6, "She steadies herself and smiles."),
+    (0.95, "The answer. Hold, then snap."),
+    (0.5, "Four frames on the heel against his stomach."),
+    (0.4, "Yoru folds the kicking leg as Ren flies left."),
+    (0.1, "Stone breaks on contact. Ren skids to one knee."),
+    (0.72, "Ren stays down. Yoru unfolds her arms and walks away."),
+    (0.68, "His hand closes beside the knee. He has not given up."),
+    (0.5, "Ren remembers offering the fist."),
+    (0.5, "He remembers the dismissive look."),
+    (0.8, "An eye opens."),
+    (0.7, "He crouches before the fire rises."),
+    (0.5, "The smile is gone."),
+    (0.5, "Yoru gathers violet light between her palms."),
+    (0.5, "Ren cups amber light on the opposite side."),
+    (0.5, "Tighter on the cold charge."),
+    (0.5, "Match the warm charge in the opposite crop."),
+    (0.6, "The beams meet. Yoru presses the centre toward Ren."),
+    (0.5, "The toe slips. His heel bites into the water."),
+    (0.5, "The ball moves towards Yoru."),
+    (0.6, "Yoru gives way."),
+    (0.6, "He comes through the smoke with the fist still back."),
+    (0.5, "Same shoulder, one extension straight at us."),
+    (0.5, "Black for two frames."),
+    (0.5, "Six pictures on the cheek. Jaw, shoulder and coat break away in order."),
+    (0.4, "Yoru breaks through two columns on her way out."),
+    (0.4, "Through the blast, Yoru skids right and drops to one knee."),
+    (0.4, "Ren slows to a stop before she looks up."),
+    (0.5, "Yoru looks up."),
+    (0.5, "The same right fist, offered gently this time."),
+    (0.6, "She closes the gap. Let the knuckles rest together."),
+    (0.5, "Same moon. This time they stand side by side."),
+]
+/// What to notice, what changes in the shot, and the action to carry across
+/// the next cut. Two uses of the same scene can have different meanings.
+priv const READS: [(str, str, str); 45] = [
+    ("The space between the two reflections", "The wide sea settles into a standoff.", "Ren on left")
+    ("Ren’s right hand", "He offers a challenge and waits for a reply.", "Fist offered")
+    ("Yoru’s mouth and eyelids", "She dismisses him with a glance.", "Challenge refused")
+    ("The back heel against its reflection", "A small pivot loads the first step.", "Heel loaded")
+    ("The low orange silhouette", "Ren launches right and leaves spray behind.", "Push right")
+    ("The hand skimming the surface", "His stride lengthens as he closes in.", "Closing distance")
+    ("Yoru’s raised wrist", "A downward cast summons a line of bolts.", "Bolts falling")
+    ("Ren between two lightning forks", "He ducks and springs over the last one.", "Rising from below")
+    ("The fist above the moonlit shoulder", "His climb tips into a downward blow.", "Fist descending")
+    ("The forearm under the descending fist", "Yoru brushes him aside and he lands low.", "Windup on left")
+    ("Two forearms over the ribs", "A high block yields at elbows and knees before pushing him off.", "Back in guard")
+    ("Sky under the heel, then Yoru’s ribs", "A jab costs balance. She ducks the kick, raises the guard and takes the low punch.", "Chin folded")
+    ("Right knuckles under the chin", "Ink holds the contact at the bottom of the lift.", "Chin on fist")
+    ("The distance from Yoru’s feet to the water", "Her head leaves first and the rest of her lifts after it.", "Yoru airborne")
+    ("Yoru’s smile", "She steadies her head and spots the opening.", "Guard open")
+    ("Her loaded knee on the right", "She opens the knee toward Ren’s unguarded stomach.", "Kick left")
+    ("Her heel against his middle", "His spine bows around the boot.", "Folded over heel")
+    ("The closing angle behind her knee", "She takes the foot back as he travels left.", "Ren flying left")
+    ("The first edge of the shaft", "Stone and its reflection split together. Ren lands on one knee.", "Ren down")
+    ("The line from his bowed head to her heels", "Yoru turns away before he lifts his head.", "Yoru leaving")
+    ("The loose fingers over the water", "Ren closes his hand again.", "Right hand closes")
+    ("The same raised fist from the opening", "A memory gives the gesture back to him.", "Remembered offer")
+    ("The same sideways look from the opening", "He remembers the rejection.", "Remembered refusal")
+    ("The glint under the lowered lid", "The eye opens before the body rises.", "Look up")
+    ("The shoulders above the crouch", "He lowers into the load and rises through fire.", "Fire rising")
+    ("Yoru turning toward the warm light", "Her smile falls away.", "Yoru turns back")
+    ("Violet between Yoru’s palms", "She draws the charge close.", "Cold charge")
+    ("Amber between Ren’s palms", "He gathers a reply on the opposite side.", "Warm charge")
+    ("Her wrists in the tight crop", "Yoru pulls the charge against her ribs.", "Wrists drawn in")
+    ("His elbows behind the warm core", "Ren coils into the matching pose.", "Ready to cast")
+    ("The meeting point of the beams", "Yoru pushes it left. Ren yields at his elbows.", "Ren giving ground")
+    ("The rear shoe and its reflection", "The toe slips before the heel plants.", "Heel planted")
+    ("Ren’s shoulder and the bright centre", "He straightens his arms and drives the clash back to the right.", "Reversal to right")
+    ("The strain around Yoru’s mouth", "Clenched teeth give way to a gasp.", "Arms folding")
+    ("Ren’s bent elbow in the smoke", "He closes the gap with the fist held behind the shoulder.", "Elbow cocked")
+    ("The same shoulder against the violet sky", "The elbow opens once and the knuckles rush toward us.", "Fist advancing")
+    ("Two frames without a picture", "The rush stops for one breath.", "Impact pending")
+    ("The cheek under the knuckles", "The contact holds. Jaw, shoulders and coat release in sequence.", "Yoru flying right")
+    ("Yoru against the pale sky", "She breaks two columns and turns feet down.", "Skid to right")
+    ("The small dark figure below the blast", "Yoru catches the water, slides and kneels.", "Yoru down")
+    ("Ren’s steps toward the bowed head", "The last stride shortens and stops beside her.", "Ren stops")
+    ("Yoru’s eyes lifting toward the left", "She looks up, expecting another hit.", "Watching his hand")
+    ("His right fist between their faces", "The same challenge becomes an invitation.", "Hand held still")
+    ("The narrowing gap between knuckles", "She closes it and lets the contact rest.", "Knuckles together")
+    ("The two reflections under the moon", "They stand side by side.", "")
+]
+/// Where an act begins, what it is called, and its light.
+priv const ACTS: [(u64, str, str, str); 5] = [
+    (0, "Dusk", "01", "Warm. They look at each other, and Ren moves first."), (6, "Night", "06", "Cold as long as Yoru has the fight in hand."), (19, "Down", "13", "Almost no light."),
+    (24, "Fire", "15", "Embers from the moment Ren burns."), (38, "Morning", "24", "Air again. Nobody won."),
+]
+fn anime_boards(p: doc.Project) -> Vec<doc.Board> {
+    let list: Vec<(str, str, Vec<doc.Mark>)> = [
+        ("1 The idea", "", mirror_idea()), ("2 Who they are", "cast", mirror_cast()), ("3 The storyboard", "board", mirror_shots(p)),
+        ("4 Colour and tempo", "look", mirror_light(p)), ("5 Where the camera stands", "", mirror_plan(p)), ("6 The rounds", "", mirror_rounds()),
+    ]
+    let out: Vec<doc.Board> = []
+    for (name, kind, marks) in list { out.push(doc.Board { id: studio.mark_id(78001, out.len() + 1), name: name.clone(), kind: kind.clone(), marks: marks.clone() }) }
+    out
+}
+priv fn mirror_idea() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78011 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "Mirror tide")
+    k.lettered(0.0, -72.0, 1560.0, 20.0, SOFT, "A 41-second duel over still water. Board 3 maps all 45 edits. Of the 40 source scenes, three are alternatives. Open a Scene sheet for the poses and camera notes.")
+    k.text(0.0, 0.0, 500.0, 28.0, "The story")
+    let _a = k.stack(0.0, 50.0, 420.0, [
+        ("streets", "REN GOES FIRST\nHe charges straight in. Her guard holds and his two high attacks miss."), ("cars", "A LOWER TARGET\nHe finds her ribs and lifts her chin. She recovers and kicks him through stone."),
+        ("neon", "REN GETS UP\nRen drives the clash back and punches through the smoke."), ("people", "NOBODY WON\nThe fist from the second shot comes back, held out. Yoru answers it."),
+    ])
+    k.text(480.0, 0.0, 500.0, 28.0, "How it moves")
+    let _b = k.stack(480.0, 50.0, 480.0, [
+        ("", "HOLD, THEN SNAP\nA pose stands for about twelve frames, the blow takes two or three. The wait makes it fast."), ("", "ACTING ON TWOS, BLOWS ON ONES\n24 frames a second. Twelve drawings for acting, all 24 for hits and flights."),
+        ("", "A HIT IS A FEW DRAWINGS\nThe chin freezes for two pictures. The kick takes four. Two black pictures precede the last punch."), ("", "MODELS THAT PASS FOR DRAWINGS\nTwo flat tones and a line. Each fighter has a light of their own. Fists grow as they come at the eye."),
+        ("", "MATCH THE TURN\nAcross each angle change, carry the same shoulder, the same hand and the same direction."),
+    ])
+    k.text(1020.0, 0.0, 500.0, 28.0, "From idea to film")
+    let steps: [(str, str); 6] = [("Idea", "Two people, one fist. What does it mean at the start, what at the end?"), ("Designs", "Two outlines nobody can mix up: a square hoodie, a coat like a bell."), ("Storyboard", "One small picture for every shot, with its length."), ("Key poses", "The few drawings that carry a movement. The rest goes between them."), ("Paint and light", "Flat tones, a painted sky for every act, drawn fire and dust."), ("Cut and sound", "The guard, the ribs and the chin each have a sound. The misses cut the air.")]
+    let last: u64 = 0
+    for i in 0..steps.len() {
+        let id = k.note(1020.0, 50.0 + i.to_f64() * 112.0, 440.0, 86.0, [studio.YELLOW, PEACH, studio.PINK, studio.VIOLET, studio.BLUE, studio.GREEN][i], "${steps[i].0}\n${steps[i].1}")
+        if last != 0 { k.line(last, id, "arrow", LINE_, "") }
+        last = id
+    }
+    k.list
+}
+priv fn mirror_cast() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78013 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "Who they are")
+    k.lettered(0.0, -72.0, 1800.0, 20.0, SOFT, "From all sides, and in the poses the fight is made of. The poses are hemo's own, by name: write one into a figure's Pose and it stands like that.")
+    for i in 0u64..2 {
+        let hero = i == 0
+        let y = i.to_f64() * 960.0
+        k.text(0.0, y, 300.0, 34.0, if hero { "Ren" } else { "Yoru" })
+        k.lettered(150.0, y + 10.0, 1100.0, 18.0, SOFT, if hero { "Orange hoodie, dark legs, short black hair. Leans into everything and shows every blow before it comes." } else { "Black coat to the knee, silver hair, long ears. Hands behind the back, feet above the water. Moves late and little." })
+        let tones: [u32; 4] = if hero { [0xFF7A3CFF, 0x2A2433FF, 0xFFB638FF, 0x84407AFF] } else { [0x22202CFF, 0xD8D4EAFF, 0xB796FFFF, 0x5B2CF0FF] }
+        for j in 0..4 { let _s = k.shape("swatch", 1420.0 + j.to_f64() * 66.0, y, 58.0, 40.0, tones[j], "") }
+        let _p = k.shape("swatch", 0.0, y + 64.0, 1680.0, 440.0, 0xF3F0E8FF, "")
+        for (n, turn) in [(0u64, 0.0f64), (1, 42.0), (2, 90.0), (3, 138.0), (4, 180.0)] { k.figure(hero, "Stand; head 0 0 0", turn, n.to_f64() * 336.0, y + 64.0, 336.0, 440.0) }
+        let poses: Vec<str> = if hero { ["Guard", "Wind up", "Punch", "Dash", "Uppercut", "Kneel"] } else { ["Arms folded", "Block", "Cast", "Chamber", "Side kick", "Kneel; head 0 20 0"] }
+        for n in 0..poses.len() {
+            let x = n.to_f64() * 282.0
+            let _q = k.shape("swatch", x, y + 526.0, 270.0, 320.0, 0xF3F0E8FF, "")
+            k.figure(hero, poses[n], if hero { 58.0 } else { -58.0 }, x, y + 526.0, 270.0, 320.0)
+            k.lettered(x, y + 856.0, 270.0, 15.0, 0xC9CAD0FF, poses[n].split(";")[0].clone())
+        }
+    }
+    k.list
+}
+priv fn shot_scene(p: doc.Project, n: u64) -> str { for sc in p.scenes { if sc.id == p.reel.shots[n].scene { return sc.name.clone() } }; "" }
+/// Every shot as wide as it is long, in its own colours; under it how fast the cutting is.
+priv fn mirror_light(p: doc.Project) -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78014 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "Colour and tempo")
+    k.lettered(0.0, -72.0, 2000.0, 20.0, SOFT, "The whole film from left to right. A shot is as wide as it is long, in the colours of its sky. The colour says who has the fight in hand, without a word.")
+    let wide = 52.0f64
+    let x = 0.0f64
+    let line: Vec<doc.Dot> = []
+    let n: u64 = 0
+    let act: u64 = 0
+    for sh in p.reel.shots {
+        let w = std.f64.max(sh.len * wide, 5.0)
+        // The drawn hits have a painting of their own: red when Ren strikes, violet when Yoru does.
+        let own = shot_scene(p, n).split(" ")[0].clone()
+        let m = mood_of(if own == "10c" || own == "22" { "15" } else if own == "11b" || own == "19b" || own == "20" { "16" } else { own })
+        if sh.scene != 0 {
+            for (i, h, c) in [(0u64, 120.0f64, m.high.clone()), (1, 110.0, m.mid.clone()), (2, 70.0, m.low.clone()), (3, 60.0, m.water.clone())] {
+                let top: f64 = [40.0f64, 160.0, 270.0, 340.0][i]
+                // Corners are round: a little more, so that no gap shows between two.
+                let _s = k.shape("swatch", x, top, w - 1.5, h - 1.5, kit.parse_hex(c) ?? SOFT, "")
+            }
+        } else { let _s = k.shape("swatch", x, 40.0, w - 1.5, 360.0, 0x000000FF, "") }
+        if act < ACTS.len() && ACTS[act].0 == n { k.text(x, 0.0, 240.0, 22.0, ACTS[act].1); act += 1 }
+        line.push(doc.dot(x + w * 0.5, 660.0 - std.f64.min(1.0 / std.f64.max(sh.len, 0.1), 4.0) * 45.0))
+        x += w
+        n += 1
+    }
+    let calm: Vec<doc.Dot> = []
+    for i in 0..line.len() {
+        let sum = 0.0f64
+        let many = 0.0f64
+        for j in (if i > 1 { i - 2 } else { 0 })..std.num.min(i + 3, line.len()) { sum += line[j].y; many += 1.0 }
+        calm.push(doc.dot(line[i].x, sum / many))
+    }
+    let m = doc.Mark { id: 0, kind: "ink", look: "pen", color: 0xFFB02EFF, size: 5.0 }
+    m.draw(studio.bend(calm))
+    let _l = k.add(m)
+    let base = doc.Mark { id: 0, kind: "line", look: "line", color: 0x55575FFF, size: 2.0 }
+    base.draw([doc.dot(0.0, 680.0), doc.dot(x, 680.0)])
+    let _b = k.add(base)
+    k.text(0.0, 430.0, 700.0, 22.0, "How fast it is cut")
+    k.lettered(0.0, 696.0, 900.0, 15.0, SOFT, "Higher is shorter shots, over five shots at a time.")
+    for i in 0..ACTS.len() {
+        let (_n, name, scene, said) = ACTS[i]
+        let m = mood_of(scene)
+        let left = i.to_f64() * 436.0
+        let j: u64 = 0
+        for c in [m.high, m.mid, m.low, m.cloud, m.moon, m.shade, m.edge] { let _s = k.shape("swatch", left + j.to_f64() * 57.0, 760.0, 51.0, 70.0, kit.parse_hex(c) ?? SOFT, ""); j += 1 }
+        k.text(left, 846.0, 300.0, 26.0, name)
+        k.lettered(left, 886.0, 390.0, 16.0, SOFT, said)
+    }
+    let _c = k.slip(0.0, 980.0, 620.0, PAPER, "", "TWO TONES AND AN EDGE\nEvery act has one colour for shadows and one for the edge of light. Both fighters get them, so they belong to the same sky.")
+    let _d = k.slip(660.0, 980.0, 620.0, PAPER, "", "ORANGE AND VIOLET\nRen's fire is warm, Yoru's is cold. In the clash both stand in one picture, and one sees who is winning.")
+    k.list
+}
+/// Seen from above, from the scenes themselves.
+priv fn mirror_plan(p: doc.Project) -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78015 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "Where the camera stands")
+    k.lettered(0.0, -72.0, 2000.0, 20.0, SOFT, "Six shots from above, read out of the scenes. The orange pin is the camera, the dashed line is what lies between the two fighters. Keep Ren left and Yoru right in the wide shots so the two flights read in opposite directions.")
+    let at: u64 = 0
+    for (n, said) in [(0u64, "1  Far away: both are small."), (7, "8  Runs along with Ren."), (10, "11  Close to the guard."), (11, "12  Room for the kick, then close on the ribs."), (15, "16  Low, the kick comes from the right."), (30, "31  Wide again: two beams need room.")] {
+        if n >= p.reel.shots.len() { continue }
+        let sh = p.reel.shots[n].clone()
+        let (x, y) = ((at % 3).to_f64() * 640.0, (at / 3).to_f64() * 800.0)
+        at += 1
+        let _s = k.shape("box", x, y, 600.0, 700.0, 0x5C6799FF, "")
+        for sc in p.scenes {
+            if sc.id != sh.scene { continue }
+            let t = tide_sample(p.reel, n, 0.5)
+            let c = stage.camera_pose(sc, t)
+            let two: Vec<(str, kit.V3)> = []
+            for l in sc.layers { if (l.name == "Ren" || l.name == "Yoru") && t >= l.start && t <= l.end { two.push((l.name.clone(), parts.world(sc, l, t).point(kit.v3(0.0, 0.0, 0.0)))) } }
+            let far = 6.0f64
+            for v in [c.eye] { far = std.f64.max(far, std.f64.max(std.f64.abs(v.x) * 1.3, v.z)) }
+            for (_w, v) in two { far = std.f64.max(far, std.f64.abs(v.x) * 1.5) }
+            let u = 380.0 / far
+            let (mx, my) = (x + 300.0, y + 190.0)
+            for l in sc.layers {
+                if l.name != "Stones" || t < l.start || t > l.end || l.num("opacity", t, 100.0) < 1.0 { continue }
+                let q = parts.world(sc, l, t).point(kit.v3(0.0, 0.0, 0.0))
+                let (sx, sy) = (mx + q.x * u, my + q.z * u)
+                let r = std.f64.max(l.num("size", t, 1.0) * 0.11 * u, 8.0)
+                if sx - r < x + 8.0 || sx + r > x + 592.0 || sy - r < y + 8.0 || sy + r > y + 690.0 { continue }
+                let _r = k.shape("swatch", sx - r, sy - r, r * 2.0, r * 2.0, 0x8C88A3FF, "")
+            }
+            let ids: Vec<u64> = []
+            for (who, v) in two {
+                let hue_: u32 = if who == "Ren" { 0xFF7A3CFF } else { 0xB796FFFF }
+                ids.push(k.shape("oval", mx + v.x * u - 32.0, my + v.z * u - 32.0, 64.0, 64.0, hue_, who))
+            }
+            if ids.len() == 2 { let _d = k.add(doc.Mark { id: 0, kind: "line", look: "dash", from: ids[0], to: ids[1], color: 0xF5F5F7FF, size: 3.0 }) }
+            let _c = k.add(doc.Mark { id: 0, kind: "pin", look: "camera", x: mx + c.eye.x * u - 22.0, y: my + c.eye.z * u - 22.0, w: 44.0, h: 44.0, angle: std.f64.atan2(c.target.z - c.eye.z, c.target.x - c.eye.x) * 57.29577951308232, color: 0xFFB02EFF, text: "${kit.num(c.eye.y, 1)} up" })
+        }
+        k.lettered(x, y + 714.0, 600.0, 17.0, 0xC9CAD0FF, said)
+    }
+    let _a = k.slip(1960.0, 0.0, 420.0, PAPER, "", "LOW CAMERA\nMost of the fight is seen from below the hip. People look larger, and the water fills with their reflection.")
+    let _b = k.slip(1960.0, 170.0, 420.0, PAPER, "", "WHEN TO LEAN\nFollow the force of a blow with the angle. Let the horizon rest during the walk and the final offer.")
+    let _e = k.slip(1960.0, 340.0, 420.0, PAPER, "", "EACH SCENE BUILDS ITS OWN PLACE\nPillars, moon and sky are moved for every shot until the picture is right.")
+    k.list
+}
+priv fn mirror_rounds() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78016 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "The rounds")
+    k.lettered(0.0, -72.0, 1900.0, 20.0, SOFT, "AI judges scored drafts 2 to 7 out of 10, and each next draft was built from what they said. The goal was 8 everywhere. Draft 7 reached it once, for the art.")
+    let heads: [(str, f64); 3] = [("Animation", 160.0), ("Storyboard", 440.0), ("Art", 720.0)]
+    for (name, x) in heads { k.text(x, 0.0, 240.0, 22.0, name) }
+    // Who judged, and draft, animation, storyboard and art. The dark bar behind each score ends at the goal.
+    let groups: Vec<(str, str, Vec<(u64, f64, f64, f64)>)> = [
+        ("Strict judges", "The first brief", [(2, 3.0, 4.0, 3.5), (3, 3.0, 4.0, 3.5), (4, 3.0, 4.0, 4.0), (5, 3.0, 4.0, 3.5)]),
+        ("Balanced judges", "Pictures only, with a fairer brief", [(5, 6.0, 6.5, 6.5), (6, 5.5, 6.5, 6.5), (7, 5.5, 6.5, 6.5)]),
+        ("Codex", "Pictures and sound", [(6, 6.5, 7.5, 7.5), (7, 6.5, 7.5, 8.0)]),
+    ]
+    let down = 56.0f64
+    for (who, how, drafts) in groups {
+        k.text(0.0, down, 260.0, 20.0, who)
+        k.lettered(260.0, down + 3.0, 600.0, 16.0, SOFT, how)
+        down += 42.0
+        for (draft, a, b, c) in drafts {
+            k.lettered(0.0, down + 7.0, 150.0, 17.0, 0xF5F5F7FF, "Draft $draft")
+            for (x, v, tone) in [(160.0f64, a, studio.YELLOW), (440.0, b, studio.BLUE), (720.0, c, studio.PINK)] {
+                let _g = k.shape("swatch", x, down, 8.0 * 30.0, 34.0, 0x2A2B33FF, "")
+                let _s = k.shape("swatch", x, down, v * 30.0, 34.0, tone, kit.num(v, 1))
+            }
+            down += 44.0
+        }
+        down += 26.0
+    }
+    let _n = k.slip(0.0, 700.0, 960.0, PAPER, "", "HOW TO READ THIS\nEach dark bar ends at 8, the goal. Draft 5 was scored twice: it rose from 3 to 6 because the brief was fairer, not because the film had changed.")
+    k.text(1140.0, 0.0, 500.0, 28.0, "What was said, and what changed")
+    let y = 50.0f64
+    let said: Vec<(str, str)> = [
+        ("Bodies hold one pose after a hit.", "Head first, then shoulders, then hips. Hits are drawn on ones."), ("The black coat covers the contact.", "Profile views, and room between fist and body."),
+        ("Soft, patchy shadow on the figures.", "Two flat tones and an edge, with a light for each fighter."), ("The hit is not heard where it is seen.", "Sound and first ink frame fall on the same frame."),
+        ("Nobody is in the explosion.", "A shot across the sea first, then the sea opens with Ren in front."), ("The jump and the next strike do not join.", "A new shot between them: Yoru turns the blow aside."),
+    ]
+    for (a, b) in said {
+        let from = k.note(1140.0, y, 340.0, 84.0, 0xF0B7A8FF, a)
+        let to = k.note(1560.0, y, 420.0, 84.0, 0xBFE3C0FF, b)
+        k.line(from, to, "arrow", LINE_, "")
+        y += 108.0
+    }
+    k.list
+}
+priv fn mirror_shots(p: doc.Project) -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 78012 }
+    k.text(0.0, -190.0, 1500.0, 56.0, "The storyboard")
+    k.lettered(0.0, -112.0, 2000.0, 20.0, SOFT, "One picture for every shot of the Reel, in order. hemo pencilled them from the finished scenes, with their poses and cameras, so this board was made after the film. Red is movement. Every line can be changed.")
+    let y = 0.0f64
+    let shots = p.reel.shots.len()
+    for a in 0..ACTS.len() {
+        let (first, name, scene, said) = ACTS[a]
+        let end = if a + 1 < ACTS.len() { ACTS[a + 1].0 } else { NOTED.len() }
+        let m = mood_of(scene)
+        let i: u64 = 0
+        for c in [m.high, m.mid, m.low, m.cloud, m.moon] { let _s = k.shape("swatch", i.to_f64() * 46.0, y, 40.0, 40.0, kit.parse_hex(c) ?? SOFT, ""); i += 1 }
+        k.text(250.0, y + 2.0, 300.0, 30.0, name)
+        k.lettered(430.0, y + 9.0, 1200.0, 18.0, SOFT, said)
+        y += 90.0
+        for n in first..end {
+            if n >= shots { break }
+            let at = n - first
+            let (x, top) = ((at % 5).to_f64() * 520.0, y + (at / 5).to_f64() * 370.0)
+            let sh = p.reel.shots[n].clone()
+            let (much, text) = NOTED[n]
+            let (notice, change, leave) = READS[n]
+            let enter = if n == 0 { "" } else { READS[n - 1].2.clone() }
+            let look = ""
+            let found: Option<u64> = .None
+            for q in 0..p.scenes.len() { if p.scenes[q].id == sh.scene { found = .Some(q) } }
+            if found is .Some(q) {
+                let (u, v) = (stage.camera_pose(p.scenes[q], tide_sample(p.reel, n, 0.0)), stage.camera_pose(p.scenes[q], tide_sample(p.reel, n, 1.0)))
+                let close = v.target.sub(v.eye).length() / std.f64.max(u.target.sub(u.eye).length(), 0.01)
+                look = if close < 0.95 { "push" } else if close > 1.05 { "pull" } else { "" }
+            }
+            let _f = k.add(doc.Mark { id: 0, kind: "frame", look: look, x: x, y: top, w: 480.0, h: 270.0, len: sh.len, text: text.clone(), scene: sh.scene, shot: sh.id, notice: notice.clone(), change: change.clone(), enter: enter, leave: leave.clone() })
+            if found is .Some(q) { k.pencil(p.scenes[q], tide_sample(p.reel, n, much), x, top, 480.0, 270.0) } else { let _w = k.shape("swatch", x, top, 480.0, 270.0, 0x000000FF, "") }
+        }
+        y += ((end - first + 4) / 5).to_f64() * 370.0 + 40.0
+    }
+    k.list
+}
+
+test "the boards of the duel are whole, and every shot of the reel has its picture" {
+    let s = state.State {}
+    build_anime(mut s)
+    let all = s.project.boards.clone()
+    assert all.len() == 6 && NOTED.len() == s.project.reel.shots.len()
+    let ids: Set<u64> = Set.new()
+    let shots: u64 = 0
+    let previous = ""
+    for b in all {
+        let r = b.clone()
+        r.repair()
+        assert r == b
+        for m in b.marks {
+            assert !ids.contains(m.id)
+            ids.insert(m.id)
+            if m.kind == "frame" {
+                assert m.shot == s.project.reel.shots[shots].id
+                assert !m.notice.trim().is_empty() && !m.change.trim().is_empty()
+                assert m.enter == previous
+                assert m.leave.is_empty() == (shots + 1 == NOTED.len())
+                previous = m.leave.clone()
+                shots += 1
+            }
+        }
+    }
+    assert shots == NOTED.len()
+    assert all[2].marks.len() < 9000
+}

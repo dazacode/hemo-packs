@@ -1,0 +1,6 @@
+Package {
+    name: "plan"
+    version: "0.1.0"
+    entry: "plan.main"
+    deps: [Dep { name: "demos", source: .Path { path: "../../demos" } }]
+}

@@ -1,0 +1,23 @@
+Package {
+    name: "demos"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "arrival", source: .Path { path: "arrival" } }
+        Dep { name: "desk", source: .Path { path: "desk" } }
+        Dep { name: "cast", source: .Path { path: "../visual/cast" } }
+        Dep { name: "kit", source: .Path { path: "../core/kit" } }
+        Dep { name: "studio", source: .Path { path: "../app/studio" } }
+        Dep { name: "grade", source: .Path { path: "../core/grade" } }
+        Dep { name: "doc", source: .Path { path: "../core/doc" } }
+        Dep { name: "fx", source: .Path { path: "../visual/fx" } }
+        Dep { name: "music", source: .Path { path: "../audio/music" } }
+        Dep { name: "geo", source: .Path { path: "../core/geo" } }
+        Dep { name: "toon", source: .Path { path: "../visual/toon" } }
+        Dep { name: "model", source: .Path { path: "../visual/model" } }
+        Dep { name: "sound", source: .Path { path: "../audio/sound" } }
+        Dep { name: "parts", source: .Path { path: "../visual/parts" } }
+        Dep { name: "state", source: .Path { path: "../app/state" } }
+        Dep { name: "stage", source: .Path { path: "../app/stage" } }
+        Dep { name: "panel", source: .Path { path: "../app/panel" } }
+    ]
+}

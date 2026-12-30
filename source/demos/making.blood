@@ -1,0 +1,338 @@
+/// The making of "Pencil to arcade", on boards in its Sketch tab: how the work went, drafts of the figure, the storyboard, the timing, and what went wrong.
+/// The drafts are pencil lines through the joints the finished figure moves by, so they show what is really there.
+namespace demos
+
+priv const SUN: u32 = 0xF6D365FF
+priv const ROSE: u32 = 0xF4A6B7FF
+priv const SKY: u32 = 0x9CC4F5FF
+priv const LEAF: u32 = 0xA9DBA8FF
+priv const LILAC: u32 = 0xC5B4F5FF
+priv const SHEET_: u32 = 0xF4F1EAFF
+priv const LEAD: u32 = 0x2B2F45FF
+priv const CHALK: u32 = 0xE8E9EEFF
+priv const RED_: u32 = 0xF0332FFF
+
+/// A note as tall as its words need.
+priv fn Maker.card(mut k: Maker, x: f64, y: f64, w: f64, c: u32, text: str) -> u64 {
+    let rows: f64 = 0.0
+    for l in text.split("\n") { rows += std.f64.max(std.f64.ceil(l.len().to_f64() * 8.0 / (w - 28.0)), 1.0) }
+    k.note(x, y, w, rows * 20.5 + 32.0, c, text)
+}
+priv fn Maker.label(mut k: Maker, x: f64, y: f64, w: f64, size: f64, c: u32, text: str) { let _i = k.add(doc.Mark { id: 0, kind: "text", x: x, y: y, w: w, h: size * 1.3, size: size, color: c, text: text.clone() }) }
+priv fn Maker.pen(mut k: Maker, p: Vec<doc.Dot>, c: u32, size: f64) {
+    if p.len() < 2 { return }
+    let m = doc.Mark { id: 0, kind: "ink", look: "pencil", color: c, size: size }
+    // Half a pixel off is not seen on a board, and leaves most of the points out.
+    m.draw(doc.dots_thin(studio.bend(p), 0.4, 0.0))
+    let _i = k.add(m)
+}
+/// A pencil goes over a line twice, and never quite the same way.
+priv fn Maker.twice(mut k: Maker, p: Vec<doc.Dot>, c: u32, size: f64, off: f64) {
+    k.pen(p, c, size)
+    let q = p.clone()
+    for i in 0..q.len() { q[i].x += (toon.grit(i.to_i64(), k.next.to_i64(), 5) - 0.5) * off; q[i].y += (toon.grit(i.to_i64(), k.next.to_i64(), 6) - 0.5) * off }
+    k.pen(q, c, size * 0.7)
+}
+priv fn round_(x: f64, y: f64, rx: f64, ry: f64) -> Vec<doc.Dot> {
+    let p: Vec<doc.Dot> = []
+    for i in 0..=14 { let a = i.to_f64() * kit.TAU / 14.0; p.push(doc.dot(x + std.f64.cos(a) * rx, y + std.f64.sin(a) * ry)) }
+    p
+}
+priv fn Maker.head_(mut k: Maker, x: f64, y: f64, r: f64, yaw: f64, c: u32, size: f64, smile: f64) {
+    // A drop: a ball that runs up into a tip.
+    let drop: Vec<doc.Dot> = []
+    for (u, v) in [(0.0f64, -1.95f64), (0.13, -1.3), (0.62, -0.78), (0.98, -0.15), (0.9, 0.45), (0.5, 0.88), (0.0, 1.0), (-0.5, 0.88), (-0.9, 0.45), (-0.98, -0.15), (-0.62, -0.78), (-0.13, -1.3), (0.0, -1.95)] { drop.push(doc.dot(x + u * r, y + v * r)) }
+    k.twice(drop, c, size, r * 0.09)
+    let (s, f) = std.f64.sin_cos(yaw)
+    if f < -0.2 { return }
+    let mid = x + s * r * 0.42
+    let wide = r * 0.6 * std.f64.max(std.f64.abs(f), 0.45)
+    k.pen(round_(mid, y + r * 0.2, wide, r * 0.5), c, size)
+    for side in [-1.0f64, 1.0] { let e = mid + side * wide * 0.45; k.pen([doc.dot(e, y + r * 0.02), doc.dot(e + 0.4, y + r * 0.3)], c, size * 2.2) }
+    k.pen([doc.dot(mid - wide * 0.3, y + r * 0.47), doc.dot(mid, y + r * (0.47 + smile)), doc.dot(mid + wide * 0.3, y + r * 0.47)], c, size)
+}
+priv fn seen_at(v: kit.V3, x: f64, y: f64, u: f64) -> doc.Dot { doc.dot(x + v.x * u, y - v.y * u) }
+/// Pip in pencil, standing at x, y; `u` pixels are one unit of the figure. `bones` marks the joints.
+priv fn Maker.pip(mut k: Maker, x: f64, y: f64, u: f64, p: toon.Pose, yaw: f64, c: u32, bones: bool) {
+    let j = toon.joints(p, yaw)
+    let size = kit.clamp(u * 0.034, 1.3, 3.2)
+    let (hip, neck) = (seen_at(j.hip, x, y, u), seen_at(j.neck, x, y, u))
+    for i in 0..2 {
+        k.twice([seen_at(j.leg[i * 3], x, y, u), seen_at(j.leg[i * 3 + 1], x, y, u), seen_at(j.leg[i * 3 + 2], x, y, u)], c, size * 1.2, u * 0.03)
+        let a = seen_at(j.leg[i * 3 + 2], x, y, u)
+        let toe = std.f64.sin(yaw) * 0.2 * u
+        k.pen([doc.dot(a.x - toe * 0.3, a.y + u * 0.06), doc.dot(a.x + toe + (if i == 0 { 0.05 } else { -0.05 }) * u, a.y + u * 0.07)], c, size * 2.0)
+        k.twice([seen_at(j.arm[i * 3], x, y, u), seen_at(j.arm[i * 3 + 1], x, y, u), seen_at(j.arm[i * 3 + 2], x, y, u)], c, size * 1.2, u * 0.03)
+        let h = seen_at(j.arm[i * 3 + 2], x, y, u)
+        k.pen(round_(h.x, h.y, u * 0.07, u * 0.07), c, size)
+    }
+    k.twice([doc.dot(neck.x - u * 0.15, neck.y), doc.dot(hip.x - u * 0.2, hip.y), doc.dot(hip.x, hip.y + u * 0.06), doc.dot(hip.x + u * 0.2, hip.y), doc.dot(neck.x + u * 0.15, neck.y)], c, size, u * 0.03)
+    let q = seen_at(j.head, x, y, u)
+    k.head_(q.x, q.y, u * 0.43, yaw, c, size, 0.1)
+    if bones {
+        k.pen([hip, neck, q], RED_, size)
+        for i in 0..2 { k.pen([seen_at(j.arm[i * 3], x, y, u), seen_at(j.arm[i * 3 + 1], x, y, u), seen_at(j.arm[i * 3 + 2], x, y, u)], RED_, size * 0.8); k.pen([seen_at(j.leg[i * 3], x, y, u), seen_at(j.leg[i * 3 + 1], x, y, u), seen_at(j.leg[i * 3 + 2], x, y, u)], RED_, size * 0.8) }
+        for i in 0..6 { let (a, b) = (seen_at(j.arm[i], x, y, u), seen_at(j.leg[i], x, y, u)); k.pen(round_(a.x, a.y, 3.0, 3.0), RED_, 1.6); k.pen(round_(b.x, b.y, 3.0, 3.0), RED_, 1.6) }
+    }
+}
+priv fn Maker.king(mut k: Maker, x: f64, y: f64, r: f64, c: u32) {
+    let p: Vec<doc.Dot> = []
+    for i in 0..=11 { let a = (i % 11).to_f64() * kit.TAU / 11.0; let q = r * (0.9 + 0.16 * toon.grit((i % 11).to_i64(), 3, 8)); p.push(doc.dot(x + std.f64.cos(a) * q, y + std.f64.sin(a) * q)) }
+    k.twice(p, c, 1.8, r * 0.07)
+    for s in [-1.0f64, 1.0] { k.pen(round_(x + s * r * 0.33, y - r * 0.15, r * 0.17, r * 0.2), c, 1.6); k.pen([doc.dot(x + s * r * 0.55, y - r * 0.5), doc.dot(x + s * r * 0.14, y - r * 0.32)], c, 2.2) }
+    k.zig([(-0.45, 0.3), (-0.25, 0.48), (-0.08, 0.32), (0.1, 0.5), (0.27, 0.32), (0.45, 0.48)], x, y, r, c, 1.8)
+    k.zig([(-0.5, -0.95), (-0.6, -1.5), (-0.25, -1.2), (0.0, -1.65), (0.25, -1.2), (0.6, -1.5), (0.5, -0.95), (-0.5, -0.95)], x, y, r, c, 1.8)
+}
+/// Straight strokes from corner to corner.
+priv fn Maker.zig(mut k: Maker, p: Vec<(f64, f64)>, x: f64, y: f64, r: f64, c: u32, size: f64) {
+    for i in 1..p.len() { k.pen([doc.dot(x + p[i - 1].0 * r, y + p[i - 1].1 * r), doc.dot(x + p[i].0 * r, y + p[i].1 * r)], c, size) }
+}
+priv fn Maker.stroke_(mut k: Maker, line: Vec<(f64, f64)>, x: f64, y: f64, c: u32, size: f64) { let p: Vec<doc.Dot> = []; for (u, v) in line { p.push(doc.dot(x + u, y + v)) }; k.pen(p, c, size) }
+
+fn making(mut s: state.State) {
+    let names: [str; 6] = ["1 How it was made", "2 Pip, drafts", "3 Storyboard", "4 Timing and colour", "5 What went wrong", "6 Frame by frame"]
+    for i in 0..6 {
+        let k = Maker { next: 1, seed: 7001 + i }
+        if i == 0 { way_board(mut k) } else if i == 1 { draft_board(mut k) } else if i == 2 { story_board(mut k, s) } else if i == 3 { time_board(mut k, s) } else if i == 4 { wrong_board(mut k) } else { frames_board(mut k) }
+        s.project.boards.push(doc.Board { id: studio.mark_id(7100, i + 1), name: names[i].clone(), marks: k.list.clone() })
+    }
+}
+
+priv fn way_board(mut k: Maker) {
+    k.text(0.0, -120.0, 1300.0, 44.0, "Pencil to arcade: how it was made")
+    k.label(0.0, -58.0, 1300.0, 19.0, 0xB9BBC6FF, "One figure goes from a rough pencil line to the last pixel. Everything you see and hear is made by code: no drawings, recordings or models were loaded.")
+    let steps: [(u32, str); 6] = [
+        (SKY, "1 Collect\nA list of 542 words from animation, drawing and 2D games. Each had to become a feature or get an honest reason why not.")
+        // Text of a published example, which never changes: the page has moved to docs/guides/vocabulary.md since.
+        (SKY, "2 Read up\nHow do animators, painters and game makers do each of these? The sources stand in docs/VOCABULARY.md.")
+        (SUN, "3 Toolbox\nFirst small tools without any screen: a figure, brushes, colours, timing, tiles, a small game. Each with tests.")
+        (SUN, "4 Components\nThe tools become 14 components and 4 effects that anybody can put into a scene.")
+        (LILAC, "5 The film\nOnly then the demo, made with those same components. What was missing went back to step 3.")
+        (LEAF, "6 Look and fix\nStill after still, side by side, until nothing was cut off, hidden or too small. See board 5.")
+    ]
+    let last: u64 = 0
+    for i in 0..6 {
+        let (c, says) = steps[i]
+        let id = k.note((i % 3).to_f64() * 330.0, (i / 3).to_f64() * 230.0, 270.0, 170.0, c, says)
+        if last != 0 && i != 3 { k.line(last, id, "arrow", 0x8F9099FF, "") }
+        last = id
+    }
+    k.text(0.0, 470.0, 900.0, 26.0, "Three choices that decided the rest")
+    let _a = k.note(0.0, 520.0, 270.0, 190.0, ROSE, "A picture depends only on the time\nJump to any second and it looks the same as when you play up to it. So even the games replay exactly.")
+    let _b = k.note(330.0, 520.0, 270.0, 190.0, ROSE, "One figure, many looks\nPip is posed once and drawn in many ways, so the walk stays the same. Then the walk was opened as frames: 12 drawings you can change one by one.")
+    let _c = k.note(660.0, 520.0, 270.0, 190.0, ROSE, "Nothing is a recording\nThe games are really played, from a row of keys. The tunes are formulas. Click a clip on the reel to change one.")
+    k.text(1040.0, 0.0, 420.0, 26.0, "Where to look")
+    let _d = k.card(1040.0, 45.0, 330.0, CHALK, "2 Pip, drafts\nthe skeleton, the walk, and two poses that had to change")
+    let _e = k.card(1040.0, 165.0, 330.0, CHALK, "3 Storyboard\nall 18 shots, linked to the reel")
+    let _f = k.card(1040.0, 265.0, 330.0, CHALK, "4 Timing and colour\nwhen things land, and which colour when")
+    let _g = k.card(1040.0, 385.0, 330.0, CHALK, "5 What went wrong\nmistakes, how they were found, what is still open")
+    let _i = k.card(1040.0, 485.0, 330.0, CHALK, "6 Frame by frame\ndrawings, light table, holds, and four ways to draw")
+    let _h = k.card(1040.0, 600.0, 330.0, SUN, "Take it apart\nIn the scene Walk, double-click Pip: every drawing is there. In Talk, Pip is still a puppet with Action, Mood and Look. See board 6.")
+}
+
+priv fn paper(mut k: Maker, x: f64, y: f64, w: f64, h: f64) { let _p = k.shape("swatch", x, y, w, h, SHEET_, "") }
+
+priv fn draft_board(mut k: Maker) {
+    k.text(0.0, -110.0, 1300.0, 40.0, "Pip, drafts")
+    k.label(0.0, -56.0, 1300.0, 18.0, 0xB9BBC6FF, "Drawn over the joints the finished figure really uses. The first versions were not kept as pictures; the two marked Before are redrawn from their old numbers.")
+    let side = kit.rad(75.0)
+    paper(mut k, 0.0, 0.0, 330.0, 360.0)
+    let still = toon.pose("Idle", 0.0)
+    k.stroke_([(40.0, 325.0), (290.0, 325.0)], 0.0, 0.0, 0x8A93B8FF, 1.6)
+    k.pip(165.0, 325.0, 128.0, still, kit.rad(20.0), LEAD, true)
+    let _a = k.card(0.0, 380.0, 330.0, SUN, "Shape first\nA drop is easy to know, even all black or 28 pixels tall. Big head, short legs: the face stays readable when Pip is small.\nRed: the skeleton. The scarf and hood follow it a little later.")
+    paper(mut k, 370.0, 0.0, 900.0, 360.0)
+    k.stroke_([(400.0, 290.0), (1240.0, 290.0)], 0.0, 0.0, 0x8A93B8FF, 1.6)
+    let four: [(str, f64); 4] = [("contact", 0.0), ("down", 0.125), ("passing", 0.25), ("up", 0.375)]
+    for i in 0..4 { let (n, t) = four[i]; let x = 480.0 + i.to_f64() * 225.0; k.pip(x, 290.0, 98.0, toon.pose("Walk", t), side, LEAD, true); k.label(x - 34.0, 312.0, 120.0, 19.0, LEAD, n) }
+    let _b = k.card(370.0, 380.0, 435.0, SKY, "The walk in four pictures\nContact: longest step. Down: the weight lands. Passing: one leg goes by the other. Up: pushed off, highest. Then the same with the other leg. All other pictures lie between these.")
+    let _c = k.card(835.0, 380.0, 435.0, SKY, "Why it does not slide\nThe foot on the ground stays where it is, so the speed of the step sets the speed across the screen. The knees and elbows are worked out from where feet and hands have to be.")
+    let y = 590.0
+    for i in 0..4 { paper(mut k, i.to_f64() * 325.0, y, 295.0, 300.0); k.stroke_([(30.0, 272.0), (265.0, 272.0)], i.to_f64() * 325.0, y, 0x8A93B8FF, 1.6) }
+    let cheer = toon.pose("Cheer", 0.225)
+    let old = cheer.clone()
+    old.left = kit.v3(0.04, 0.38, 0.26)
+    old.right = kit.v3(0.04, 0.38, -0.26)
+    k.pip(147.0, y + 272.0, 92.0, old, 0.0, LEAD, false)
+    k.pip(472.0, y + 272.0, 92.0, cheer, 0.0, LEAD, false)
+    let wave = toon.pose("Wave", 0.2)
+    let far_ = wave.clone()
+    far_.left = kit.v3(0.04, 0.27, 0.66)
+    far_.right = kit.v3(0.03, -0.355, -0.3)
+    k.pip(797.0, y + 272.0, 104.0, far_, kit.rad(55.0), LEAD, false)
+    k.pip(1122.0, y + 272.0, 104.0, wave, kit.rad(55.0), LEAD, false)
+    for i in 0..4 { k.label(i.to_f64() * 325.0 + 14.0, y + 12.0, 120.0, 17.0, if i % 2 == 0 { 0xC4302CFF } else { 0x2F8F57FF }, if i % 2 == 0 { "Before" } else { "After" }) }
+    let _d = k.card(0.0, y + 320.0, 620.0, LEAF, "Cheering: both hands covered the cheeks in the last shot, where Pip should look happiest. They now go out to the sides.")
+    let _e = k.card(650.0, y + 320.0, 620.0, LEAF, "Waving: Pip waved with the far arm. Once painted, the head hid it and nobody would have seen the wave. Now it is the near arm.")
+}
+
+priv fn story_board(mut k: Maker, s: state.State) {
+    k.text(0.0, -130.0, 1300.0, 40.0, "Storyboard")
+    k.label(0.0, -76.0, 1400.0, 18.0, 0xB9BBC6FF, "Eighteen shots in sixty seconds. The idea: every shot adds one step on the way from pencil to game, and King Blot gives Pip a reason to run.")
+    let says: [(str, str); 18] = [
+        ("push", "An empty sheet. A line, a rough figure, a title."), ("right", "One walk, six looks: pencil, line, flat, two kinds of cel, paint.")
+        ("push", "Why it feels alive: the ball shows slow out, slow in."), ("", "One jump, eight drawings. Rough, then line, then colour, while a light goes from drawing to drawing.")
+        ("push", "Watercolour, cut paper, ink and pixels in one picture."), ("push", "The same hero from every side.")
+        ("push", "Eight moods, only eyes, brows and mouth change."), ("push", "Colours that agree, found from Pip's blue.")
+        ("pull", "Dusk. King Blot rises behind Pip. Give it back!"), ("", "The chase as a comic page, one panel on each beat.")
+        ("push", "The hit: a held picture, a flash of ink, then dust."), ("", "Pip gets coarser on every beat: 120, 72, 48, 28 pixels.")
+        ("pull", "And is in a game. Jump, coin, stomp."), ("", "A shooter.")
+        ("", "A dungeon."), ("", "Three in a row."), ("push", "The king again, and then: stage clear."), ("push", "All seven Pips cheer. Drawn in code.")
+    ]
+    let c = CHALK
+    for i in 0..18 {
+        let (x, y) = ((i % 4).to_f64() * 370.0, (i / 4).to_f64() * 285.0)
+        let (move_, text) = says[i]
+        let f = doc.Mark { id: 0, kind: "frame", look: move_.clone(), x: x, y: y, w: 320.0, h: 180.0, text: text.clone() }
+        if i < s.project.reel.shots.len() { f.shot = s.project.reel.shots[i].id; f.scene = s.project.reel.shots[i].scene; f.len = s.project.reel.shots[i].len }
+        let _f = k.add(f)
+        let side = kit.rad(70.0)
+        if i == 0 { k.pip(240.0, y + 158.0, 60.0, toon.pose("Wave", 0.2), 0.4, c, false); k.stroke_([(30.0, 110.0), (90.0, 104.0), (150.0, 112.0), (70.0, 120.0)], x, y, RED_, 3.0); k.label(x + 34.0, y + 62.0, 150.0, 26.0, c, "Pencil") }
+        else if i == 1 { k.stroke_([(10.0, 90.0), (60.0, 50.0), (100.0, 84.0), (160.0, 40.0), (220.0, 88.0), (270.0, 52.0), (312.0, 80.0)], x, y, 0x8F9099FF, 1.5); k.stroke_([(10.0, 158.0), (310.0, 158.0)], x, y, c, 1.5); k.pip(x + 160.0, y + 157.0, 60.0, toon.pose("Walk", 0.0), side, c, false) }
+        else if i == 2 { for n in 0..=8 { let u = toon.spaced("Slow in and out", n.to_f64() / 8.0, 7); k.pen(round_(x + 45.0 + u * 230.0, y + 112.0 - std.f64.sin(u * kit.PI) * 74.0, 11.0, 11.0), c, 1.5); k.stroke_([(45.0 + u * 230.0, 142.0), (45.0 + u * 230.0, 156.0)], x, y, c, 1.5) }; k.stroke_([(45.0, 149.0), (275.0, 149.0)], x, y, c, 1.5) }
+        else if i == 3 { for n in 0..8 { let (px_, py) = (x + 22.0 + (n % 4).to_f64() * 72.0, y + 16.0 + (n / 4).to_f64() * 78.0); k.zig([(0.0, 0.0), (60.0, 0.0), (60.0, 68.0), (0.0, 68.0), (0.0, 0.0)], px_, py, 1.0, if n == 2 { SUN } else { c }, if n == 2 { 3.0 } else { 1.4 }); k.pip(px_ + 30.0, py + 62.0, 22.0, toon.pose("Jump", n.to_f64() * 0.14), kit.rad(52.0), c, false) } }
+        else if i == 4 { k.pen(round_(x + 236.0, y + 62.0, 24.0, 24.0), SUN, 3.0); k.stroke_([(10.0, 122.0), (90.0, 88.0), (170.0, 118.0), (250.0, 92.0), (310.0, 116.0)], x, y, LEAF, 2.6); k.stroke_([(10.0, 40.0), (90.0, 34.0), (180.0, 42.0), (310.0, 32.0)], x, y, SKY, 7.0); k.stroke_([(56.0, 60.0), (74.0, 48.0), (88.0, 62.0), (102.0, 48.0), (120.0, 60.0)], x, y, c, 2.4); k.pip(x + 140.0, y + 166.0, 34.0, toon.pose("Run", 0.06), side, c, false); k.stroke_([(10.0, 166.0), (310.0, 166.0)], x, y, c, 1.6) }
+        else if i == 5 { for n in 0..5 { k.pip(x + 40.0 + n.to_f64() * 60.0, y + 140.0, 38.0, toon.pose("Idle", 0.0), kit.rad(n.to_f64() * 45.0), c, false) } }
+        else if i == 6 { for n in 0..8 { k.head_(x + 52.0 + (n % 4).to_f64() * 72.0, y + 64.0 + (n / 4).to_f64() * 78.0, 22.0, 0.3, c, 1.3, 0.24 - n.to_f64() * 0.06) } }
+        else if i == 7 { for row in 0..4 { let h: [str; 4] = ["Complementary", "Analogous", "Triad", "Split-complementary"]; let set = toon.harmony(0x3D63F2FF, h[row], 5); for n in 0..set.len() { let _q = k.shape("swatch", x + 90.0 + n.to_f64() * 40.0, y + 16.0 + row.to_f64() * 38.0, 34.0, 32.0, set[n], "") } } }
+        else if i == 8 { k.pip(x + 80.0, y + 166.0, 54.0, toon.pose("Idle", 0.0), side, c, false); k.king(x + 235.0, y + 118.0, 42.0, c); k.pen(round_(x + 158.0, y + 34.0, 44.0, 17.0), c, 1.6); k.stroke_([(132.0, 48.0), (112.0, 66.0), (146.0, 51.0)], x, y, c, 1.6) }
+        else if i == 9 { k.zig([(12.0, 10.0), (170.0, 10.0), (156.0, 88.0), (12.0, 88.0), (12.0, 10.0)], x, y, 1.0, c, 1.8); k.zig([(180.0, 10.0), (308.0, 10.0), (308.0, 88.0), (166.0, 88.0), (180.0, 10.0)], x, y, 1.0, c, 1.8); k.zig([(12.0, 97.0), (110.0, 97.0), (124.0, 170.0), (12.0, 170.0), (12.0, 97.0)], x, y, 1.0, c, 1.8); k.zig([(120.0, 97.0), (308.0, 97.0), (308.0, 170.0), (134.0, 170.0), (120.0, 97.0)], x, y, 1.0, c, 1.8); k.pip(x + 88.0, y + 84.0, 30.0, toon.pose("Run", 0.06), side, c, false); k.king(x + 238.0, y + 58.0, 22.0, c); k.head_(x + 64.0, y + 145.0, 20.0, 0.8, c, 1.4, -0.12) }
+        else if i == 10 { k.pip(x + 100.0, y + 164.0, 58.0, toon.pose("Punch", 0.26), side, c, false); let star: Vec<(f64, f64)> = []; for n in 0..=16 { let a = n.to_f64() * kit.TAU / 16.0; let r = if n % 2 == 0 { 42.0 } else { 19.0 }; star.push((std.f64.cos(a) * r, std.f64.sin(a) * r)) }; k.zig(star, x + 178.0, y + 108.0, 1.0, RED_, 2.2); k.king(x + 270.0, y + 62.0, 30.0, c) }
+        else if i == 11 { k.pip(x + 160.0, y + 166.0, 64.0, toon.pose("Run", 0.06), side, c, false); for n in 0..11 { k.stroke_([(80.0 + n.to_f64() * 16.0, 14.0), (80.0 + n.to_f64() * 16.0, 170.0)], x, y, 0x6E707AFF, 0.9) }; for n in 0..10 { k.stroke_([(80.0, 18.0 + n.to_f64() * 16.0), (240.0, 18.0 + n.to_f64() * 16.0)], x, y, 0x6E707AFF, 0.9) } }
+        else if i == 12 { k.zig([(12.0, 150.0), (96.0, 150.0), (96.0, 116.0), (150.0, 116.0), (150.0, 150.0), (308.0, 150.0)], x, y, 1.0, c, 2.0); k.pip(x + 178.0, y + 104.0, 26.0, toon.pose("Jump", 0.5), side, c, false); for n in 0..3 { k.pen(round_(x + 214.0 + n.to_f64() * 24.0, y + 74.0, 6.0, 8.0), SUN, 1.8) }; k.king(x + 262.0, y + 132.0, 15.0, c) }
+        else if i == 13 { k.pip(x + 58.0, y + 108.0, 26.0, toon.pose("Idle", 0.0), side, c, false); k.zig([(28.0, 112.0), (96.0, 108.0), (48.0, 124.0), (28.0, 112.0)], x, y, 1.0, c, 1.8); for n in 0..4 { k.stroke_([(120.0 + n.to_f64() * 34.0, 88.0), (140.0 + n.to_f64() * 34.0, 88.0)], x, y, SKY, 2.6) }; for n in 0..3 { k.king(x + 276.0, y + 48.0 + n.to_f64() * 48.0, 14.0, c) } }
+        else if i == 14 { k.zig([(30.0, 30.0), (130.0, 30.0), (130.0, 70.0), (180.0, 70.0), (180.0, 24.0), (292.0, 24.0), (292.0, 150.0), (180.0, 150.0), (180.0, 96.0), (130.0, 96.0), (130.0, 152.0), (30.0, 152.0), (30.0, 30.0)], x, y, 1.0, c, 2.0); k.pip(x + 80.0, y + 124.0, 26.0, toon.pose("Walk", 0.0), side, c, false); k.zig([(222.0, 96.0), (252.0, 96.0), (252.0, 116.0), (222.0, 116.0), (222.0, 96.0)], x, y, 1.0, SUN, 1.8) }
+        else if i == 15 { let gems: [u32; 5] = [SKY, SUN, ROSE, LEAF, LILAC]; for n in 0..35 { let _g = k.shape("swatch", x + 74.0 + (n % 7).to_f64() * 25.0, y + 24.0 + (n / 7).to_f64() * 27.0, 19.0, 19.0, gems[(toon.grit((n % 7).to_i64(), (n / 7).to_i64(), 4) * 4.99).to_u64()], "") } }
+        else if i == 16 { k.pip(x + 62.0, y + 150.0, 32.0, toon.pose("Punch", 0.26), side, c, false); k.king(x + 178.0, y + 96.0, 44.0, c); k.stroke_([(14.0, 152.0), (306.0, 152.0)], x, y, c, 1.8); k.stroke_([(90.0, 167.0), (230.0, 167.0)], x, y, RED_, 3.4) }
+        else { for n in 0..7 { k.pip(x + 34.0 + n.to_f64() * 42.0, y + 154.0, 30.0, toon.pose("Cheer", 0.1), 0.0, c, false) }; k.stroke_([(80.0, 56.0), (160.0, 50.0), (240.0, 57.0), (130.0, 64.0)], x, y, RED_, 3.0) }
+    }
+}
+
+priv fn time_board(mut k: Maker, s: state.State) {
+    k.text(0.0, -110.0, 1300.0, 40.0, "Timing and colour")
+    k.text(0.0, -30.0, 900.0, 24.0, "Same path, same time. Only the spacing differs")
+    let kinds: [(str, str); 4] = [("Even", "Even: a machine"), ("Slow in and out", "Slow out, slow in: something with weight"), ("Snap", "Snap: hangs, then is there"), ("Overshoot", "Overshoot: goes too far, comes back")]
+    for i in 0..4 {
+        let y = 50.0 + i.to_f64() * 62.0
+        let (kind, says) = kinds[i]
+        k.stroke_([(0.0, y), (560.0, y)], 0.0, 0.0, 0x8F9099FF, 1.4)
+        for n in 0..=12 { let x = toon.spaced(kind, n.to_f64() / 12.0, 11) * 520.0; k.pen(round_(x, y, 9.0, 9.0), if n == 0 || n == 12 { SUN } else { CHALK }, 1.7) }
+        k.label(640.0, y - 11.0, 520.0, 18.0, CHALK, says)
+    }
+    k.text(0.0, 320.0, 900.0, 24.0, "The punch, two seconds")
+    k.stroke_([(0.0, 420.0), (1200.0, 420.0)], 0.0, 0.0, 0x8F9099FF, 2.0)
+    for n in 0..=8 { let x = n.to_f64() * 150.0; k.stroke_([(x, 412.0), (x, 428.0)], 0.0, 0.0, 0x8F9099FF, 1.6); k.label(x - 12.0, 436.0, 60.0, 14.0, 0x8F9099FF, "${kit.num(n.to_f64() * 0.25, 2)}") }
+    let hits: [(f64, u32, str); 4] = [(0.0, SKY, "0.00 Wait\nThe camera creeps closer. A rising sound."), (0.79, ROSE, "0.79 Hit\nOne picture in ink, held 0.09 s. The boom starts here."), (0.88, SUN, "0.88 Away\nOnly now the king flies. That short stop is what hurts."), (1.3, LEAF, "0.90 on: Dust\nIt clears while the camera settles back.")]
+    for i in 0..4 { let (t, c, says) = hits[i]; let x = t * 600.0; k.pen(round_(x, 420.0, 8.0, 8.0), c, 3.0); let _n = k.note(i.to_f64() * 305.0, 480.0, 280.0, 118.0, c, says) }
+    k.text(0.0, 650.0, 900.0, 24.0, "Colour from beginning to end")
+    let tones: [u32; 15] = [0xF4F1EAFF, 0x8CCBF5FF, 0x3557F5FF, 0xF4F1EAFF, 0xFBFAF6FF, 0xF4F1EAFF, 0xFFCB3DFF, 0xF4F1EAFF, 0xB0539AFF, 0xF0332FFF, 0xFFCB3DFF, 0x15172CFF, 0x3A2A78FF, 0x3A2A78FF, 0x3A2A78FF]
+    let x: f64 = 0.0
+    for i in 0..s.project.reel.shots.len() {
+        let l = s.project.reel.shots[i].len * 20.0
+        let c = if i < 15 { tones[i] } else if i == 17 { 0xF4F1EAFF } else { 0x3A2A78FF }
+        let _s = k.shape("swatch", x, 695.0, std.f64.max(l - 3.0, 4.0), 90.0, c, "")
+        x += l
+    }
+    let _a = k.card(0.0, 805.0, 380.0, SKY, "Paper, then day, then dusk, then night. The light goes down as the story gets serious, and the end is paper again.")
+    let _b = k.card(410.0, 805.0, 380.0, SUN, "Pip is always blue with a red scarf. The king is violet. So who is who stays clear, even at 28 pixels.")
+    let _c = k.card(820.0, 805.0, 380.0, LILAC, "120 beats a minute: a beat is half a second. Cuts, comic panels and the steps from 120 to 28 pixels land on it.")
+}
+
+priv fn wrong_board(mut k: Maker) {
+    k.text(0.0, -110.0, 1300.0, 40.0, "What went wrong")
+    k.label(0.0, -56.0, 1300.0, 18.0, 0xB9BBC6FF, "Most of it was found by looking at stills side by side, some by measuring, two by the person this was made for.")
+    let all: [(str, str); 10] = [
+        ("Pip always walked, whatever was chosen. The setting shared its name with something else in hemo.", "It has a name of its own now.")
+        ("The names of the six looks slid off the left edge while the camera came closer.", "Placed further in, checked at the end of the move and not only at its start.")
+        ("The eight faces were tiny: each had a whole body under it.", "Sheets of faces and mouths show heads only.")
+        ("Hands in front of the face when cheering, a wave hidden behind the head.", "Both poses changed. Board 2 shows them.")
+        ("The clouds did not look like clouds.", "They are the upper edge of five overlapping balls.")
+        ("The demo crashed when it was opened. A count went below zero, where it must not.", "Worked out with numbers that may be negative.")
+        ("The talk with the king was louder than the fight with him.", "Measured, then its music and voices were turned down.")
+        ("A brush stroke with sharp joints, where wet paint lay on itself.", "Watercolour is one sheet now, without joints.")
+        ("The demo was finished, but had no card among the examples.", "Added, and opened by clicking through as a person would.")
+        ("Pip was one sealed puppet. Nobody could see its drawings, let alone draw one.", "Every Pip can be opened as frames, and there is a drawing mode. See board 6.")
+    ]
+    for i in 0..10 {
+        let y = i.to_f64() * 108.0
+        let (bad, good) = all[i]
+        let a = k.note(0.0, y, 420.0, 90.0, ROSE, bad)
+        let b = k.note(520.0, y, 380.0, 90.0, LEAF, good)
+        k.line(a, b, "arrow", 0x8F9099FF, "")
+    }
+    k.text(980.0, 0.0, 420.0, 26.0, "Measured")
+    let _m = k.card(980.0, 45.0, 380.0, SKY, "60 pictures a second for the whole minute, with one slow one at the start.\nAt most two and a half flashes in any second; three is the limit.\nNothing in the sound clips. It was measured, not listened to.")
+    k.text(980.0, 290.0, 420.0, 26.0, "Still open")
+    let _n = k.card(980.0, 335.0, 380.0, SUN, "Bending a drawing by pins, talks with choices and play over a network work in code and have no buttons yet.\nDrawing over film and following points in it are not built.\nMouths are guessed from spelling, not heard.")
+    let _o = k.card(980.0, 610.0, 380.0, LILAC, "Your turn\nWrite on these boards, move things, or leave a remark. They are ordinary notes and ink.")
+}
+
+/// How drawing by hand works, for somebody who never did it.
+priv fn frames_board(mut k: Maker) {
+    k.text(0.0, -110.0, 1300.0, 40.0, "Frame by frame")
+    k.label(0.0, -56.0, 1300.0, 18.0, 0xB9BBC6FF, "A film is a pile of drawings, each a little different. This is the jump of the scene \"Frame by frame\", drawing by drawing.")
+    let side = kit.rad(52.0)
+    for i in 0..8 {
+        let x = i.to_f64() * 160.0
+        paper(mut k, x, 0.0, 148.0, 190.0)
+        k.stroke_([(x + 14.0, 170.0), (x + 134.0, 170.0)], 0.0, 0.0, 0x8A93B8FF, 1.4)
+        k.pip(x + 74.0, 170.0, 58.0, toon.pose("Jump", i.to_f64() * 0.14), side, LEAD, false)
+        k.label(x + 10.0, 8.0, 40.0, 16.0, LEAD, "${i + 1}")
+    }
+    let _a = k.card(0.0, 215.0, 410.0, SKY, "One drawing, one box in the strip\nWhere the playhead stands is the drawing you work on. , and . go to the one before and after: flip back and forth to feel the movement. N gives an empty drawing, D a copy.")
+    let _b = k.card(430.0, 215.0, 410.0, SKY, "Rough, line, colour\nThree layers over each other. Rough finds the movement and may be messy. The line is drawn clean on top. The colour goes underneath. Hide or change one, the others stay.")
+    let _c = k.card(860.0, 215.0, 410.0, SUN, "Open as frames\nPip and Blot begin as puppets. Double-click one, or press Open as frames: it becomes a component of drawings that looks the same. Undo brings the puppet back.")
+    // Holds.
+    k.text(0.0, 400.0, 600.0, 26.0, "How long a drawing stays")
+    let rows: [(str, u64, u32); 3] = [("on ones: 24 drawings a second, smooth", 1, ROSE), ("on twos: 12 a second, the usual", 2, SKY), ("on threes: 8 a second, a bit choppy", 3, LEAF)]
+    for i in 0..3 {
+        let (says, n, c) = rows[i]
+        let y = 450.0 + i.to_f64() * 62.0
+        for j in 0..12 / n { let _q = k.shape("swatch", (j * n).to_f64() * 28.0, y, n.to_f64() * 28.0 - 3.0, 32.0, c, "") }
+        k.label(360.0, y + 6.0, 320.0, 17.0, CHALK, says)
+    }
+    let _d = k.card(0.0, 645.0, 640.0, CHALK, "Each box is a drawing, its width is how many frames it stays: its hold. Pull its right edge, or press - and =. Hold a pose longer and it gets weight. No new drawing is needed.")
+    // The light table.
+    k.text(720.0, 400.0, 500.0, 26.0, "The light table")
+    paper(mut k, 720.0, 445.0, 250.0, 230.0)
+    k.stroke_([(735.0, 655.0), (955.0, 655.0)], 0.0, 0.0, 0x8A93B8FF, 1.4)
+    k.pip(790.0, 655.0, 62.0, toon.pose("Walk", 0.0), kit.rad(75.0), 0xE4604AFF, false)
+    k.pip(900.0, 655.0, 62.0, toon.pose("Walk", 0.25), kit.rad(75.0), 0x3F9F6FFF, false)
+    k.pip(845.0, 655.0, 62.0, toon.pose("Walk", 0.125), kit.rad(75.0), LEAD, false)
+    let _e = k.card(990.0, 445.0, 280.0, LILAC, "The drawings before and after shine through in two colours, so you see where from and where to. O turns it on and off. It is only for you: it is never in the film.")
+    // Media.
+    k.text(0.0, 770.0, 900.0, 26.0, "Four ways to draw, one way to work")
+    let kinds: [(u32, str); 4] = [
+        (SKY, "Ink\nBrush, pencil, bucket, eraser. Lines are steadied for you, as much as you like."), (ROSE, "Paint\nWatercolour, marker, dry brush and chalk."),
+        (LEAF, "Pixel\nReal squares and a small palette. Line, box, bucket, mirror, every other square."), (SUN, "Cut-out\nDraw around a shape and it is cut from paper. Each new drawing starts as a copy: push things a little, like stop motion.")
+    ]
+    for i in 0..4 {
+        let x = i.to_f64() * 325.0
+        paper(mut k, x, 820.0, 295.0, 120.0)
+        if i == 0 { k.stroke_([(24.0, 70.0), (80.0, 24.0), (130.0, 84.0), (190.0, 30.0), (268.0, 72.0)], x, 820.0, LEAD, 6.0) }
+        else if i == 1 { for n in 0..3 { k.stroke_([(30.0, 34.0 + n.to_f64() * 26.0), (110.0, 24.0 + n.to_f64() * 26.0), (190.0, 40.0 + n.to_f64() * 26.0), (265.0, 28.0 + n.to_f64() * 26.0)], x, 820.0, [0x7FB2F0FFu32, 0xF29BB2FF, 0xF6C65BFF][n], 18.0) } }
+        else if i == 2 { let rows_: [str; 7] = ["..###..", ".#...#.", "#.#.#.#", "#.....#", "#.###.#", ".#...#.", "..###.."]; for r in 0..7 { for q in 0..7 { if rows_[r][q..q + 1] == "#" { let _s = k.shape("swatch", x + 98.0 + q.to_f64() * 14.0, 831.0 + r.to_f64() * 14.0, 13.0, 13.0, LEAD, "") } } } }
+        else { k.pen(round_(x + 96.0, 880.0, 34.0, 34.0), 0xE4604AFF, 4.0); k.zig([(160.0, 95.0), (205.0, 25.0), (250.0, 95.0), (160.0, 95.0)], x, 820.0, 1.0, 0x3F9F6FFF, 4.0) }
+        let (c, says) = kinds[i]
+        let _n = k.card(x, 955.0, 295.0, c, says)
+    }
+    let _f = k.card(0.0, 1112.0, 640.0, CHALK, "Different media can lie in one scene, one layer each. The strip, the light table, holds and keys are the same for all. The scene \"Four media\" has one of each.")
+    let _g = k.card(660.0, 1112.0, 610.0, SUN, "Your turn\nOpen the example \"Draw it yourself\": empty paper and a faint bouncing ball underneath. Trace ring 1, press N, trace ring 2, and so on. Then press space.")
+}
+
+test "the making of has six boards that need no mending, and its storyboard is the reel" {
+    let p = starter("pencil")
+    assert p.boards.len() == 6
+    for b in p.boards {
+        assert b.marks.len() > 15
+        let order = b.frames()
+        for m in b.marks { assert !panel.mark_code(b, m, order).is_empty() }
+    }
+    // Compared with the picture it is found, whichever board is open.
+    let s = state.State { project: p.clone(), reel: true }
+    s.sketch.over = "over"
+    assert panel.frame_now(s) == p.boards[2].frames()[0]
+    let frames = p.boards[2].frames()
+    assert frames.len() == p.reel.shots.len()
+    for i in 0..frames.len() { if p.boards[2].find(frames[i]) is .Some(at) { assert p.boards[2].marks[at].shot == p.reel.shots[i].id && p.boards[2].marks[at].len == p.reel.shots[i].len } }
+}

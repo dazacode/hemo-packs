@@ -1,0 +1,58 @@
+namespace arrival
+
+/// A single scale for the actor, measured at a fixed depth on her chest.
+/// Perspective follows the camera on every film frame. The drawings can hold
+/// for any length. A moving wrist never changes the head's size.
+fn magnification(rows:Vec<Row>, i:u64, hand:bool) -> f64 {
+    let sum = 0.0
+    let weight = 0.0
+    for n in 0..9 {
+        let j = std.num.min(std.num.max(i+n,4)-4,rows.len()-1)
+        let w = [1.0f64,4.0,8.0,12.0,14.0,12.0,8.0,4.0,1.0][n]
+        sum += (if hand {rows[j].hand_size} else {rows[j].size})*w
+        weight += w
+    }
+    sum / weight
+}
+fn refine(mut rows:Vec<Row>) {
+    let rough = rows.clone()
+    let base = magnification(rough,118,false)
+    let close = magnification(rough,118,true)
+    for i in 0..rows.len() {
+        rows[i].size = magnification(rough,i,false)/base
+        rows[i].hand_size = magnification(rough,i,true)/close
+        // Following a held pelvis with an independently animated lens
+        // otherwise produces a new shake when the camera is locked off.
+        let hip = doc.Dot {}
+        let arm = doc.Dot {}
+        let palm = doc.Dot {}
+        for n in 0..7 {
+            let j = std.num.min(std.num.max(i+n,3)-3,rows.len()-1)
+            let w = [1.0f64,3.0,5.0,7.0,5.0,3.0,1.0][n]/25.0
+            hip = lean_on(hip,rough[j].hip,w)
+            arm = lean_on(arm,rough[j].other_arm,w)
+            palm = lean_on(palm,rough[j].other_palm,w)
+        }
+        let delta = doc.dot(hip.x-rough[i].hip.x,hip.y-rough[i].hip.y)
+        rows[i].hip = hip
+        rows[i].thigh = lean_on(rough[i].thigh,delta,1.0)
+        rows[i].far_thigh = lean_on(rough[i].far_thigh,delta,1.0)
+        rows[i].other_arm = arm
+        rows[i].other_palm = palm
+    }
+}
+
+fn key(mut l:doc.Layer,mut n:u64,prop:str,f:u64,v:f64) {
+    if l.track_at(prop).is_none() {l.tracks.push(doc.Track {prop:prop.clone()})}
+    let .Some(j) = l.track_at(prop) else {assert false;return}
+    l.tracks[j].keys.push(doc.Key {id:n,t:seconds(f),value:.Num(v),ease:.Linear})
+    n+=1
+}
+fn peg(mut l:doc.Layer,mut n:u64,f:u64,where_:doc.Dot,sx:f64,sy:f64,angle:f64) {
+    key(mut l,mut n,"x",f,(where_.x-640.0)*0.015)
+    key(mut l,mut n,"y",f,(360.0-where_.y)*0.015)
+    key(mut l,mut n,"sx",f,sx)
+    key(mut l,mut n,"sy",f,sy)
+    if angle!=0.0 || l.has_track("rz") {key(mut l,mut n,"rz",f,-angle)}
+}
+fn axis(a:doc.Dot,b:doc.Dot) -> f64 {kit.deg(std.f64.atan2(b.y-a.y,b.x-a.x))}

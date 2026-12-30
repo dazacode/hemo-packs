@@ -1,0 +1,289 @@
+/// Handoff, cuts 02–04. The compass is the registration point for the two supporting palms.
+/// The approach and the release are independent strokes on opposite sides of the case.
+namespace demos
+
+@derive(Copy)
+struct Bearing {
+    x:f64
+    y:f64
+    angle:f64 = 0.0
+    scale:f64 = 1.0
+    glass:f64 = 1.0
+}
+
+// Peg chart for the brass only. Each row gives the centre of the pin on
+// the paper and the bearing of the lettering relative to the glass.
+// The comparison deliberately keeps its three-pose timing.
+fn bearing(cut:u64,f:f64,poses:bool) -> Bearing {
+    let n=f.to_u64()
+    if cut==1 {
+        // The pin approaches the lens. The three columns following x/y give
+        // its bearing, camera scale and projected glass height relative to width.
+        let entry:[(f64,f64,f64,f64,f64);21]=[
+            (794.0,753.0,25.0,0.50,0.64),(790.0,737.0,24.5,0.50,0.62),
+            (785.0,715.0,24.0,0.505,0.61),(778.0,690.0,23.0,0.51,0.60),
+            (768.0,662.0,22.0,0.52,0.59),(754.0,636.0,21.0,0.535,0.58),
+            (735.0,614.0,20.0,0.555,0.58),(714.0,598.0,18.6,0.58,0.59),
+            (692.0,587.0,17.0,0.61,0.60),(669.0,581.0,15.8,0.645,0.62),
+            (646.0,578.0,14.0,0.68,0.64),(622.0,576.0,12.6,0.72,0.67),
+            (599.0,574.5,11.3,0.76,0.70),(578.0,573.0,10.0,0.795,0.73),
+            (559.0,571.5,9.0,0.83,0.76),(543.0,569.0,8.3,0.86,0.78),
+            (530.0,566.0,7.9,0.882,0.80),(520.0,563.0,7.6,0.896,0.81),
+            (513.0,559.5,7.4,0.91,0.82),(508.0,557.0,7.2,0.92,0.83),
+            (504.0,555.0,7.0,0.925,0.84)
+        ]
+        let p=entry[n-34]
+        return Bearing{x:p.0,y:p.1,angle:p.2,scale:p.3,glass:p.4}
+    }
+    if cut==3 {
+        let look:[(f64,f64,f64);58]=[
+            (711.0,539.0,-8.0),(706.0,533.0,-8.5),(701.0,526.0,-9.3),(696.0,519.0,-10.2),
+            (692.0,513.0,-11.0),(689.0,508.0,-11.8),(686.0,505.0,-12.4),(684.0,502.0,-13.0),
+            (683.0,500.0,-13.5),(682.0,499.0,-13.9),(681.5,498.5,-14.2),(681.2,498.8,-14.4),
+            (681.0,499.2,-14.5),(681.2,500.0,-14.5),(681.4,501.1,-14.4),(681.5,502.1,-14.2),
+            (681.3,503.2,-14.0),(680.8,504.4,-13.9),(680.0,505.7,-13.7),(679.0,507.5,-13.5),
+            (678.0,509.6,-13.2),(676.9,512.0,-12.9),(675.7,514.8,-12.6),(674.5,518.0,-12.3),
+            (673.3,521.5,-12.0),(672.1,525.0,-11.7),(670.8,528.7,-11.4),(669.6,532.4,-11.1),
+            (668.4,536.1,-10.8),(667.3,539.7,-10.5),(666.2,543.2,-10.2),(665.0,546.6,-9.9),
+            (663.8,550.0,-9.6),(662.6,553.1,-9.3),(661.5,556.2,-9.0),(660.4,559.2,-8.7),
+            (659.3,562.0,-8.4),(658.2,564.6,-8.0),(657.2,567.0,-7.7),(656.2,569.1,-7.4),
+            (655.2,571.0,-7.1),(654.2,572.8,-6.9),(653.4,574.4,-6.7),(652.7,575.8,-6.5),
+            (652.1,577.0,-6.3),(651.8,578.0,-6.1),(651.6,578.7,-5.9),(651.6,579.2,-5.8),
+            (651.7,579.4,-5.7),(651.9,579.5,-5.7),(652.1,579.4,-5.8),(652.3,579.2,-5.9),
+            (652.5,578.8,-6.0),(652.5,578.4,-6.1),(652.4,578.1,-6.2),(652.3,577.9,-6.2),
+            (652.2,577.8,-6.2),(652.0,577.8,-6.1)
+        ]
+        let p=look[n-1]
+        return Bearing{x:p.0,y:p.1,angle:p.2,scale:0.77}
+    }
+    if poses {
+        let a=n_ease(f,1.0,25.0)
+        let b=n_ease(f,29.0,55.0)
+        return Bearing{x:790.0-154.0*a-152.0*b,y:400.0-70.0*a-48.0*b,angle:7.0-8.0*a-7.0*b}
+    }
+    // The odd pictures retain the 28 centre readings from the timing GIF.
+    // The tip of the ring leads the tilt, then the case pitches at the dip.
+    let contact:[(f64,f64,f64);56]=[
+        (790.0,400.0,7.0),(779.0,388.0,6.5),(767.0,377.0,5.8),(756.0,365.0,4.9),
+        (744.0,354.0,4.0),(729.0,344.0,3.0),(712.0,335.0,2.0),(695.0,324.0,0.8),
+        (680.0,316.0,-0.4),(670.0,312.0,-1.5),(662.0,309.0,-2.4),(653.0,305.0,-3.1),
+        (645.0,303.0,-3.7),(641.0,304.5,-4.0),(639.0,308.0,-4.1),(636.0,310.0,-3.9),
+        (633.0,312.0,-3.4),(633.0,314.5,-2.8),(635.0,318.0,-2.1),(637.0,322.0,-1.5),
+        (638.0,325.0,-1.1),(638.5,327.0,-0.9),(638.0,328.0,-0.8),(637.0,329.0,-0.9),
+        (636.0,330.0,-1.0),(635.0,335.0,-0.7),(634.0,342.0,0.1),(632.5,351.0,1.3),
+        (631.0,359.0,2.5),(628.0,363.0,3.2),(625.0,365.0,3.5),(621.5,364.0,3.4),
+        (617.0,362.0,2.9),(610.0,357.5,2.0),(602.0,352.0,1.0),(595.0,347.0,-0.1),
+        (586.0,341.0,-1.3),(575.0,334.0,-2.4),(563.0,325.0,-3.3),(551.0,316.0,-4.1),
+        (540.0,308.0,-4.9),(531.0,301.0,-5.5),(523.0,295.0,-6.1),(514.0,288.0,-6.7),
+        (506.0,282.0,-7.1),(501.0,279.5,-7.5),(496.0,278.0,-7.8),(490.0,275.5,-8.0),
+        (486.0,274.0,-8.3),(484.5,274.7,-8.5),(484.0,276.0,-8.7),(483.0,277.0,-8.6),
+        (482.0,278.0,-8.4),(482.7,280.0,-8.3),(484.0,282.0,-8.1),(484.4,282.4,-8.0)
+    ]
+    let p=contact[n-1]
+    Bearing {x:p.0,y:p.1,angle:p.2}
+}
+
+fn north_hands(mut d:desk.Desk,cut:u64,level:str,f:f64,poses:bool) {
+    if cut==1 && f<34.0 { return }
+    let q = bearing(cut,f,poses)
+    if level=="Brass compass" || level=="Needle" {
+        let n=f.to_u64()
+        let row=if cut==1 { raised_brass(n) } else if cut==2 { passed_brass(n) } else { held_brass(n) }
+        if row.is_empty() { return }
+        let marks=row.split("/")
+        d.place(0.0,0.0,q.x,q.y,q.scale,0.0)
+        if level=="Needle" {
+            turning_needle(mut d,marks,cut,n)
+        } else {
+            brass_case(mut d,marks)
+            if !marks.is_empty() {
+                let angle=if poses { bearing(cut,f,false).angle } else { q.angle }
+                d.place(0.0,0.0,q.x,q.y,q.scale,angle)
+                let first=d.ink.len()
+                north_card(mut d,cut,n,poses)
+                // Place just the engraving on the glass. Its first quadrant
+                // ends at the top of the ellipse, on the vertical axis.
+                let pitch=if cut==1 { q.glass } else { kit.read_num(marks[4].split(" ")[7],-92.0) / -92.0 }
+                if pitch!=1.0 {
+                    let pin=d.dot(0.0,0.0)
+                    for i in first..d.ink.len() {
+                        for pt in mut d.ink[i].dots { pt.y=pin.y+(pt.y-pin.y)*pitch }
+                    }
+                }
+            }
+        }
+    } else {
+        let ida = level.contains("Ida")
+        let n = f.to_u64()
+        let (dx,dy) = if cut==2 { cross_channel(ida,n) } else { (0.0f64,0.0f64) }
+        // The exposure sheet registers the drawing on the pin. Only the brass turns on it.
+        d.place(0.0,0.0,q.x+dx,q.y+dy,q.scale,0.0)
+        let page = if cut==1 { reveal_brass(n) } else if cut==3 { take_bearing(n) }
+            else if ida { receiving(n) } else { offering(n) }
+        if page.edge.is_empty() { return }
+        if level.starts_with("Hand") {
+            if !page.mouth.is_empty() { forward_arm(mut d,page) }
+            else { supporting(mut d,page,ida) }
+        }
+        else if !page.high.is_empty() { opposing(mut d,page,ida) }
+    }
+}
+
+// Space the wrists independently. The heel of Ida's hand passes UNDER the case.
+// A loaded hand uses the pin hole as its paper registration. No rotation of the artwork.
+priv fn cross_channel(ida:bool, n:u64) -> (f64,f64) {
+    if ida && n<=28 {
+        let inwards:[(f64,f64);28] = [
+            (-884.0,141.0),(-854.0,148.0),(-820.0,156.0),(-782.0,165.0),(-742.0,174.0),(-702.0,183.0),
+            (-659.0,192.0),(-616.0,200.0),(-573.0,205.0),(-530.0,210.0),(-487.0,213.0),(-444.0,212.0),
+            (-402.0,209.0),(-360.0,204.0),(-319.0,197.0),(-279.0,188.0),(-240.0,178.0),(-202.0,167.0),
+            (-166.0,156.0),(-132.0,143.0),(-101.0,127.0),(-73.0,105.0),(-48.0,81.0),(-25.0,54.0),(-9.0,29.0),(-2.0,12.0),(0.0,4.0),(0.0,1.0)
+        ]
+        return inwards[n-1]
+    }
+    if !ida && n>=32 {
+        let away:[(f64,f64);25] = [
+            (3.0,0.0),(9.0,2.0),(18.0,6.0),(31.0,13.0),(51.0,21.0),(80.0,31.0),(117.0,44.0),(163.0,59.0),
+            (217.0,77.0),(278.0,99.0),(344.0,124.0),(415.0,150.0),(487.0,177.0),(558.0,203.0),(626.0,227.0),
+            (689.0,247.0),(744.0,264.0),(792.0,278.0),(833.0,292.0),(868.0,306.0),(900.0,321.0),
+            (929.0,337.0),(954.0,355.0),(975.0,375.0),(993.0,397.0)
+        ]
+        return away[n-32]
+    }
+    (0.0,0.0)
+}
+
+struct Handoff {
+    // Upper contour through the four fingers, return under the heel, inner shadow.
+    edge:str = ""
+    heel:str = ""
+    shade:str = ""
+    under:str = ""
+    cloth:str = ""
+    glint:str = ""
+    knit:str = ""
+    split:str = ""
+    score:str = ""
+    // The thumb crosses in front of the case. The pressure pad changes on contact.
+    high:str = ""
+    pad:str = ""
+    plane:str = ""
+    contact:str = ""
+    curl:str = ""
+    nail:str = ""
+    joint:str = ""
+    wrap:str = ""
+    dint:str = ""
+    // Knit and shell turn on separate edges. A slash lifts the pencil.
+    rib:str = ""
+    arm:str = ""
+    // Looking into the keeper’s cuff during the approach.
+    mouth:str = ""
+    throat:str = ""
+    lip:str = ""
+    fold:str = ""
+    seam:str = ""
+    bx:f64 = 0.0
+    by:f64 = 0.0
+}
+
+priv fn hatches(mut d:desk.Desk, ink:u32, size:f64, paths:str) {
+    for p in paths.split("/") { if !p.is_empty() { d.l(ink,size,p) } }
+}
+
+priv fn patches(mut d:desk.Desk,col:u32,paths:str) {
+    if !paths.is_empty() {
+        for p in paths.split("/") { d.f(col,p) }
+    }
+}
+
+// Close each cel's colour against its own pencil contour.
+priv fn h_tip(path:str) -> str {
+    let q=path.replace("L","").split(" ")
+    let i=q.len()-2
+    "${q[i]} ${q[i+1]}"
+}
+
+priv fn h_close(p:str) -> str {
+    let coords=p.split(" ")
+    "${p} L${coords[0]} ${coords[1]}"
+}
+
+priv fn coat_button(mut d:desk.Desk,h:Handoff,ida:bool) {
+    let tint:u32=if ida { 0x8E3836FF } else { 0x19243DFF }
+    d.blob(tint,h.bx,h.by+1.5,12.3,15.0,11.0)
+    d.blob(0xD57738FF,h.bx,h.by,9.7,12.0,11.0)
+    d.blob(0xFFD064FF,h.bx-0.9,h.by-1.5,9.0,10.2,11.0)
+    d.blob(0xFFF1AAFF,h.bx-3.6,h.by-5.9,3.8,1.8,-24.0)
+}
+
+priv fn oilskin(mut d:desk.Desk,h:Handoff,ida:bool) {
+    let line:u32=if ida { 0x432738FF } else { 0x181D38FF }
+    let seam:u32=if ida { 0x763034FF } else { 0x1B2944FF }
+    if ida { d.g(0xFFCB5CFF,0xED952FFF,92.0,296.0,h.arm) }
+    else { d.g(0x507F92FF,0x233A58FF,30.0,211.0,h.arm) }
+    let deep:u32=if ida { 0xBD602FFF } else { 0x182942FF }
+    let top:u32=if ida { 0xFFE783FF } else { 0x75A4ABFF }
+    patches(mut d,deep,h.cloth)
+    patches(mut d,top,h.glint)
+    d.pen(line,3.25,1.0,1.0,h_close(h.arm))
+    hatches(mut d,seam,2.85,h.fold)
+    hatches(mut d,seam,2.5,h.seam)
+    if h.bx!=0.0 { coat_button(mut d,h,ida) }
+}
+
+priv fn palm(mut d:desk.Desk,h:Handoff,ida:bool) {
+    let line:u32=if ida { 0x3E2034FF } else { 0x482136FF }
+    let crease:u32=if ida { 0xAF453AFF } else { 0x763045FF }
+    let path = "${h.edge} ${h.heel}"
+    let skin:u32=if ida { 0xFFC580FF } else { 0xD87646FF }
+    let shade:u32=if ida { 0xED8956FF } else { 0xA64B3FFF }
+    let dark:u32=if ida { 0xDD6248FF } else { 0x763045FF }
+    d.f(skin,path)
+    if !h.shade.is_empty() { d.f(shade,"${h_tip(h.edge)} ${h.heel} ${h.shade}") }
+    patches(mut d,dark,h.under)
+    d.pen(line,2.9,1.0,1.0,h_close(path))
+    hatches(mut d,line,2.6,h.split)
+    hatches(mut d,crease,2.0,h.score)
+}
+
+priv fn supporting(mut d:desk.Desk, h:Handoff, ida:bool) {
+    // The far rim stays behind the palm as the mouth of the cuff turns edge-on.
+    if !ida && !h.throat.is_empty() { d.s(0x4C2539FF,0x362239FF,2.6,h.throat) }
+    palm(mut d,h,ida)
+    if !h.rib.is_empty() {
+        if ida { d.g(0xED4143FF,0xA5203BFF,86.0,221.0,h.rib) }
+        else { d.g(0xFAC06FFF,0xC97849FF,40.0,224.0,h.rib) }
+        let thread:u32=if ida { 0xFF8653FF } else { 0xFFE190FF }
+        hatches(mut d,thread,3.1,h.knit)
+        d.pen(0x362239FF,2.9,1.0,1.0,h_close(h.rib))
+    }
+    if !h.arm.is_empty() { oilskin(mut d,h,ida) }
+}
+
+priv fn opposing(mut d:desk.Desk, h:Handoff, ida:bool) {
+    let skin:u32=if ida { 0xFFC580FF } else { 0xD87646FF }
+    let lit:u32=if ida { 0xFFEB9CFF } else { 0xF3A260FF }
+    let line:u32=if ida { 0x3E2034FF } else { 0x482136FF }
+    let nail:u32=if ida { 0xFFE0A4FF } else { 0xF7C186FF }
+    let crease:u32=if ida { 0xAF453AFF } else { 0x763045FF }
+    let path = "${h.high} ${h.pad}"
+    // Five operations before the nail. The contact watch follows its fill.
+    if !h.contact.is_empty() { d.pen(0x371B32FF,10.5,0.24,0.15,h.contact) }
+    else { d.l(line,1.0,h.high) }
+    d.f(skin,path)
+    if !h.plane.is_empty() { d.f(lit,"${h.high} ${h.plane}") }
+    else { d.l(line,1.2,h.high) }
+    d.pen(line,3.3,0.25,0.15,path)
+    d.l(line,1.1,path)
+    d.s(nail,crease,1.65,h.nail)
+    hatches(mut d,crease,1.85,h.joint)
+    if !h.wrap.is_empty() {
+        d.pen(0x371B32FF,6.5,0.04,0.12,h.wrap)
+        d.f(skin,h.wrap)
+        let tone:u32=if ida { 0xED8956FF } else { 0xA64B3FFF }
+        patches(mut d,tone,h.curl)
+        d.pen(line,3.1,0.16,0.83,h.wrap)
+        hatches(mut d,crease,1.8,h.dint)
+    }
+}

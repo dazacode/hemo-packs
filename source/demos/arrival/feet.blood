@@ -1,0 +1,244 @@
+namespace arrival
+
+fn align(mut d:desk.Desk, a:doc.Dot,b:doc.Dot,length:f64) {
+    d.place(0.0,0.0,a.x,a.y,a.far(b)/length,kit.deg(std.f64.atan2(a.x-b.x,b.y-a.y)))
+}
+
+/// A measured mark between two authored keys. The rhythm is set by the
+/// drawings that use it. None of these curves wrap around at the end.
+fn accent(f:u64, marks:Vec<(u64,f64)>) -> f64 {
+    if f<=marks[0].0 {return marks[0].1}
+    for j in 1..marks.len() {
+        let (b,v) = marks[j]
+        if f<=b {
+            let (a,u) = marks[j-1]
+            return kit.lerp(u,v,(f-a).to_f64()/(b-a).to_f64())
+        }
+    }
+    marks[marks.len()-1].1
+}
+fn across(a:doc.Dot,b:doc.Dot,t:f64) -> doc.Dot {doc.dot(kit.lerp(a.x,b.x,t),kit.lerp(a.y,b.y,t))}
+fn offset(a:doc.Dot,x:f64,y:f64,k:f64,degrees:f64) -> doc.Dot {
+    let (s,c) = std.f64.sin_cos(kit.rad(degrees))
+    doc.dot(a.x+k*(x*c-y*s),a.y+k*(x*s+y*c))
+}
+
+struct Shoe {
+    ankle:doc.Dot
+    floor:doc.Dot
+    slope:f64
+    k:f64
+    roll:f64
+    air:f64
+    beat:u64
+}
+
+/// The moving camera changes projected height, but the boot never shrinks in
+/// the air. Its unit comes from the projected foot, independent of its lift.
+/// Relative to the measured ground tangent the toe at +39 is the pivot on
+/// departure. The heel at -8 is the pivot on arrival.
+fn shoe(r:Row, near:bool) -> Shoe {
+    let floor = if near {r.floor} else {r.far_floor}
+    let ahead = if near {r.ahead} else {r.far_ahead}
+    let slope = axis(floor,ahead)
+    let k = (if near {r.heel_size} else {r.far_heel_size})/102.4
+    let beat = if near {r.f} else if r.f>18 {r.f-18} else {0u64}
+    let bend = if near {
+        cue([(1,0.0,0.0),(3,14.0,0.0),(5,28.0,8.5),(7,25.0,27.0),
+            (9,16.0,42.0),(10,10.0,43.0),(13,-7.0,24.0),(15,-13.0,6.0),
+            (17,-9.0,0.0),(20,0.0,0.0)],beat)
+    } else {
+        cue([(1,0.0,0.0),(3,11.0,0.0),(6,24.0,13.0),(9,19.0,32.0),
+            (11,10.0,34.0),(14,-3.0,17.0),(15,-6.0,8.0),(17,-4.0,0.0),(19,0.0,0.0)],beat)
+    }
+    let roll = bend.x
+    let air = bend.y
+    let pivot = if roll>0.0 {39.0} else {-8.0}
+    let (s,c) = std.f64.sin_cos(kit.rad(roll))
+    let x = (pivot*(1.0-c)+41.0*s)*kit.clamp(1.0-air/40.0,0.0,1.0)
+    let ankle = offset(floor,x,-air-pivot*s-41.0*c,k,slope)
+    Shoe { ankle,floor,slope,k,roll,air,beat }
+}
+fn Shoe.point(b:Shoe,x:f64,y:f64)->doc.Dot {offset(b.ankle,x,y,b.k,b.slope+b.roll)}
+fn Shoe.gap(b:Shoe,x:f64) -> f64 {
+    let q = b.point(x,41.0)
+    let (s,c) = std.f64.sin_cos(kit.rad(b.slope))
+    ((b.floor.y-q.y)*c+(q.x-b.floor.x)*s)/b.k
+}
+
+/// A planted leather boot, a soft break across the front as the heel rises,
+/// and the longer silhouette when the heel leads. The lower edge stays fixed
+/// in all three drawings, including the ends of the heel and platform.
+priv fn boot_cel(mut d:desk.Desk,b:Shoe,near:bool,second:bool) {
+    d.place(0.0,0.0,640.0,360.0,1.0,0.0)
+    let push = b.roll > 7.0
+    let land = b.roll < -1.5
+    let base = if near {0x33304EFF} else {0x25243EFF}
+    let low = if near {0x1A1A33FF} else {0x13142DFF}
+    let piping = if near {0xFFE1BFFF} else {0xCBAFAFFF}
+    let tip = if b.beat==3 {
+        "-12 -6 Q-1 -1 10 -9 L9 3 L7 6 Q12 13 23 18 Q28 22 41 22 C46 23 49 29 46 36"
+    } else if push {
+        "-12 -7 C-4 -6 3 -7 9 -11 L9 3 L6 5 Q11 14 25 19 Q32 20 41 22 C47 23 51 30 46 36"
+    } else if b.beat==11 {
+        "-12 -5 Q-1 -1 10 -8 L11 6 Q16 16 28 19 C33 21 39 19 44 22 Q50 26 46 36"
+    } else if b.beat==17 {
+        "-12 -4 Q-1 -1 10 -6 L11 7 Q19 19 31 21 C36 22 43 18 47 24 L48 32 L46 36"
+    } else if land {
+        "-11 -3 Q-1 -1 11 -5 L12 6 Q20 18 33 20 Q45 19 48 25 L49 31 L46 36"
+    } else {
+        "-12 -5 Q-1 0 10 -8 L10 4 Q15 15 27 20 Q32 22 42 22 C48 23 50 30 46 36"
+    }
+    let heel = if push {"Q-9 12 -14 8 L-12 5 L-14 -1 L-12 -7"} else {"Q-15 12 -12 -4"}
+    d.s(low,SEAM,1.75,"$tip Q44 38 39 41 L20 41 Q16 38 13 32 L2 26 L0 41 L-8 41 L-10 22 $heel")
+    d.f(base,if push {"-12 1 L8 -3 L7 6 L15 16 L29 21 L40 25 L20 28 Q15 24 6 21 L-9 17"} else {"-12 1 L10 -1 L13 12 L26 22 L44 27 L21 29 Q13 26 10 21 L-10 16"})
+    d.f(0x131529FF,"-11 19 L16 28 Q26 34 46 28 L44 35 Q22 39 17 35 L3 27 L-9 24")
+    d.f(piping,if push {"-10 13 L-4 12 L5 5 L7 7 L2 12 L13 20 L19 24 L10 23 L-8 17"} else {"-10 12 L-2 11 L7 5 L9 8 L1 14 L13 20 L18 24 L10 23 L-8 17"})
+    // Keep the closing edge of the toe reflection below its curved highlight.
+    d.f(0xA88F9AFF,if land {"12 8 Q21 19 35 20 L26 23 L20 20"}
+        else if second {"12 12 Q17 18 30 21 L23 24 L17 19"}
+        else {"12 12 Q14 18 30 21 L23 24 L17 19"})
+    d.s(if near {0xF8C88BFF} else {0xC5987EFF},SEAM,1.0,if push {"-13 -8 Q-2 -6 10 -12 L10 -6 Q-1 -1 -13 -3"} else {"-12 -6 Q-1 -2 10 -9 L11 -3 Q-2 2 -12 -1"})
+    d.l(0xFFF6E0FF,1.8,if push {"-10 -2 Q-3 0 9 -6"} else {"-9 0 Q-4 1 8 -4"})
+    d.l(0xC2CAEFFF,1.5,"-13 12 L-9 23 L-8 39")
+    d.pen(if near {0xF7EADFFF} else {0xC1B4C5FF},2.7,0.2,1.0,"-10 13 Q8 15 17 23 Q30 31 47 26")
+    d.pen(BRASS,1.65,0.45,1.0,"16 38 Q38 40 45 37")
+    d.l(0xFFE4BEFF,1.2,if land {"29 20 Q43 19 47 25"} else {"30 21 Q43 21 46 25"})
+    d.blob(GOLD,-7.0,if push {4.0} else {6.0},2.0,2.3,0.0)
+    if push {d.i(1.6,"-8 2 L4 4 L1 7")}
+    if land {d.l(0x8D84AFFF,1.55,"0 27 L8 28 L14 35")}
+    if b.beat>=19 {d.l(0x76749AFF,1.15,"-8 4 L-1 6 L5 4")}
+}
+
+/// Re-solve the bent knee at the new ankle. Keep the registered femur and
+/// shin lengths, with the knee on the forward side even at full extension.
+fn knee_for(r:Row,b:Shoe,near:bool) -> doc.Dot {
+    let hip = if near {r.thigh} else {r.far_thigh}
+    let knee = if near {r.knee} else {r.far_knee}
+    let ref = if near {r.foot} else {r.far_foot}
+    let weight = cue([(36,1.0,0.0),(45,0.0,0.0)],r.f).x
+    let thigh = if r.second {113.6*b.k} else {kit.lerp(knee.far(hip),115.5*b.k,weight)}
+    let shin = if r.second {130.5*b.k} else {kit.lerp(knee.far(ref),132.5*b.k,weight)}
+    let span = std.f64.max(hip.far(b.ankle),1.0)
+    let along = kit.clamp((thigh*thigh-shin*shin+span*span)/(2.0*span),0.0,thigh)
+    let h = std.f64.sqrt(std.f64.max(0.0,thigh*thigh-along*along))
+    if r.second {
+        // The shin swings towards us as we straighten. A small forward
+        // bow keeps the knee clear of the chord at full extension.
+        let minimum = 9.0*b.k
+        if h<2.0*minimum {h=minimum+h*h/(4.0*minimum)}
+    }
+    let dx = (b.ankle.x-hip.x)/span
+    let dy = (b.ankle.y-hip.y)/span
+    let mark = doc.dot(hip.x+dx*along+dy*h,hip.y+dy*along-dx*h)
+    if r.second {mark} else {across(knee,mark,0.48+0.52*weight)}
+}
+fn leg_cel(mut d:desk.Desk,r:Row,near:bool,shoe:Shoe,knee:doc.Dot) {
+    let hip = if near {r.thigh} else {r.far_thigh}
+    let a = doc.dot(640.0+(hip.x-shoe.ankle.x)/shoe.k,360.0+(hip.y-shoe.ankle.y)/shoe.k)
+    let b = doc.dot(640.0+(knee.x-shoe.ankle.x)/shoe.k,360.0+(knee.y-shoe.ankle.y)/shoe.k)
+    let c = doc.dot(640.0,360.0)
+    let base = if near {0x33304EFF} else {0x1C1A32FF}
+    let low = if near {0x1A1A33FF} else {0x121329FF}
+    let high = if near {0x7775A1FF} else {0x444564FF}
+    let bend = kit.clamp((axis(b,c)-axis(a,b)-6.0)/44.0,0.0,1.0)
+    let tension = 1.0-bend
+    align(mut d,a,b,120.0)
+    d.s(base,SEAM,1.75,if bend>0.45 {"-19 -7 Q-25 43 -18 76 Q-17 94 -10 113 Q-8 130 4 132 Q16 131 17 118 Q18 106 15 99 Q20 54 23 23 Q24 -14 11 -18"} else {"-19 -7 Q-24 36 -19 73 Q-18 92 -12 111 Q-10 129 -2 132 Q7 134 12 124 Q17 116 16 102 Q21 55 23 23 Q24 -14 11 -18"})
+    d.f(low,"-20 3 L-12 89 Q-11 108 5 125 L-5 128 Q-27 80 -20 3")
+    d.l(high,1.9,"20 51 Q15 87 15 104 L11 115")
+    align(mut d,b,c,132.0)
+    let calf = -18.0 - 4.0*bend
+    let cuff = 9.0+2.0*bend
+    let cap = 12.0+2.0*tension
+    d.s(base,SEAM,1.8,"-11 -2 Q-7 -14 5 -12 L$cap -2 Q10 11 13 19 C16 53 8 89 9 120 L$cuff 136 L-10 136 Q-8 114 -14 81 Q$calf 53 -15 28 L-10 12")
+    // Keep the cast shadow tucked under the boot band through the knee bend.
+    // Let its top edge turn inward without pulling the heel into the light.
+    d.f(low,if r.second && bend>0.52 {
+        "-10 -2 Q1 6 -3 24 Q-7 49 -3 71 Q2 117 6 129 L-8 131 Q-8 106 -15 69 Q-22 47 -10 15"
+    } else if bend>0.52 {"-10 -2 Q-2 6 -5 16 Q-14 45 -8 69 L-4 91 L-7 111 Q-12 86 -15 66 Q-23 49 -10 15"} else {"-10 -2 Q2 7 -3 28 L-5 51 L-3 71 Q2 118 7 129 L-8 131 Q-8 107 -15 69 Q-21 46 -10 15"})
+    d.f(if near {0x29283FFF} else {0x20213BFF},"7 53 L10 31 L7 97 L4 82")
+    d.l(high,2.05,"8 -7 Q18 1 12 30 L12 54")
+    d.l(if near {0xA0BBEEFF} else {0x7F8FC2FF},1.55,"-12 15 Q$calf 66 -10 99")
+    d.l(high,1.65,if bend>0.52 {"-10 13 Q-7 4 7 5"} else {"-8 13 Q-6 6 7 5"})
+    d.l(0xB7879CFF,0.9,"8 75 L7 111")
+    d.l(0x121326FF,2.4,if bend>0.4 {"-11 10 L-3 4 L-8 -7"} else {"-9 5 L-4 2 L-8 -8"})
+    if bend>0.62 { d.f(high,"-8 9 L-2 7 L6 8 L1 9") }
+    if shoe.roll>8.0 { d.i(1.7,"-10 116 Q-3 119 7 114") }
+}
+
+fn cast(mut d:desk.Desk,b:Shoe) {
+    let a = b.floor
+    let k = b.k
+    let loss = kit.clamp(b.air/20.0,0.0,1.0)
+    d.blob(0x181E4727,a.x-43.0*k,a.y+3.0*k,99.0*k,10.0*k,-5.0)
+    d.blob(kit.rgba(22,21,52,kit.channel(0.24-0.1*loss)),a.x+3.0*k,a.y,53.0*k,6.7*k,-6.0)
+    for (sole,wide) in [(-4.0f64,8.0f64),(29.0,18.0)] {
+        let pt = b.point(sole,41.0)
+        let lift = std.f64.max(0.0,b.gap(sole))
+        let center = offset(pt,0.0,1.1+lift,k,b.slope)
+        let press = kit.clamp(1.0-lift/13.0,0.0,1.0)
+        if press<=0.0 {continue}
+        d.blob(kit.rgba(15,17,43,kit.channel(press*0.36)),center.x,center.y,(wide+6.0)*k,3.1*k,b.slope)
+        d.blob(kit.rgba(15,14,38,kit.channel(press*0.65)),center.x,center.y,wide*k,1.45*k,b.slope)
+    }
+}
+
+fn leg_level(mut p:doc.Project,rows:Vec<Row>,near:bool) {
+    let leg = paper(mut p,if near {"E1 · Near leg"} else {"E · Far leg"})
+    let boot = paper(mut p,if near {"E5 · Near boot"} else {"E4 · Far boot"})
+    let last = LAST
+    leg.end = seconds(last+1)
+    let until = 0u64
+    let shoe_end = 0u64
+    for r in rows {
+        let f = r.f
+        if f>last {break}
+        let b = shoe(r,near)
+        peg(mut leg,mut p.next_id,f,b.ankle,b.k,b.k,0.0)
+        peg(mut boot,mut p.next_id,f,b.ankle,b.k,b.k,b.slope+b.roll)
+        if f>=until {
+            let joint = knee_for(r,b,near)
+            let d = desk.Desk {}
+            leg_cel(mut d,r,near,b,joint)
+            let role = match f {1|19|37=>"Contact",9|27=>"Breakdown",43=>"Settle",_=>"In-between"}
+            let note = match f {1=>"Rear heel lightens.",19=>"Transfer weight.",37=>"Close the step.",_=>""}
+            until = std.num.min(last+1,f+if f<=88 {1u64} else {3u64})
+            cel(mut leg,mut p.next_id,until-f,role,note,d.ink)
+        }
+        if f>=shoe_end {
+            let d = desk.Desk {}
+            boot_cel(mut d,b,near,r.second)
+            let next = match b.beat {0|1=>3u64,3=>5,5=>11,11=>13,13=>17,17=>19,_=>LAST+1}
+            shoe_end = std.num.min(LAST+1,if near {next} else {next+18})
+            let role = match b.beat {1|17|19=>"Contact",3=>"Release",5|13=>"Breakdown",_=>"Key"}
+            cel(mut boot,mut p.next_id,shoe_end-f,role,"",d.ink)
+        }
+    }
+    front(mut p,move leg)
+    front(mut p,move boot)
+}
+
+fn lower(mut p:doc.Project,rows:Vec<Row>) {
+    let shade = paper(mut p,"S · Platform contact")
+    let hand = paper(mut p,"E2 · Trailing arm")
+    let reach = 0u64
+    for r in rows {
+        if r.f<=LAST {
+            let d = desk.Desk {}
+            cast(mut d,shoe(r,false))
+            cast(mut d,shoe(r,true))
+            cel(mut shade,mut p.next_id,1,"","",d.ink)
+        }
+        if r.f>=reach && r.f<=LAST {
+            reach = std.num.min(LAST+1,r.f+if r.second || r.f<45 {1u64} else if r.f>=175 {4u64} else {2u64})
+            let d = desk.Desk {}
+            if r.second {trail(mut d,r)} else {other_arm(mut d,r)}
+            cel(mut hand,mut p.next_id,reach-r.f,"","",d.ink)
+        }
+    }
+    front(mut p,move shade)
+    leg_level(mut p,rows,false)
+    leg_level(mut p,rows,true)
+    front(mut p,move hand)
+}

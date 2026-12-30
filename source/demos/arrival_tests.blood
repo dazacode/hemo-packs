@@ -1,0 +1,84 @@
+namespace demos
+
+test "Arrival saves the entire shot, its editable cels and nine independent Sketch boards without an asset pack" {
+    let .Some(p) = (try doc.load(doc.save(starter("drawn")))).ok() else { assert false; return }
+    assert p.name == "Arrival" && p.assets.is_empty() && p.boards.len() == 9
+    assert p.scenes.len() == 1 && p.reel.shots.len() == 1 && p.reel.song == 0
+    let sc = p.scenes[0]
+    assert sc.pictures() == 216 && sc.fps == 24 && sc.duration == 9.0
+    assert sc.id == p.active && p.reel.shots[0].scene == sc.id && p.reel.shots[0].len == sc.duration
+    let checked = 0u64
+    for l in sc.layers {
+        if l.name == "B · Coat to cuff" || l.name == "A7 · Cast shadow" {
+            assert l.cels.len() == sc.pictures()
+            for c in l.cels { assert c.hold == 1 && !c.ink.is_empty() && doc.valid_ink(c.ink,false) }
+            checked += 1
+        }
+        if l.name == "A · Coat" { assert sc.layer(l.attached_detail()).is_some(); checked += 1 }
+        if l.name == "A1 · Head and ears" { assert sc.layer(l.proportion_target()).is_some(); checked += 1 }
+        if l.name == "B2 · Fingertips" {
+            let .Some(i) = l.cel_at(sc.seconds(61)) else { assert false; return }
+            let .Some(j) = l.cel_at(sc.seconds(119)) else { assert false; return }
+            assert l.cels[i].role == "Smear" && l.cels[i].hold == 1 && l.cels[j].role == "Contact"
+            for (frame,hold) in [(58u64,1u64),(59,1),(60,1),(61,1),(62,2),(64,3),(67,3),(70,3)] {
+                let .Some(k) = l.cel_at(sc.seconds(frame)) else { assert false; return }
+                assert l.cel_start(k) + 1 == frame && l.cels[k].hold == hold
+            }
+            checked += 1
+        }
+    }
+    assert checked == 5
+    let pictures = 0u64
+    for b in p.boards {
+        let before = pictures
+        for m in b.marks { if m.kind == "picture" {
+            assert m.look == "cel" && m.asset == 0 && m.ink.len() > 100 && m.ink.len() < 1000000
+            assert doc.valid_ink(m.ink,false) && sc.layer(m.at_layer).is_some()
+            assert m.scene == sc.id && m.at_frame >= 1 && m.at_frame <= sc.pictures()
+            pictures += 1
+        } }
+        assert pictures > before
+    }
+    assert pictures == 32
+}
+
+test "Arrival storyboard follows the scene and the retimed reel and a study selects the right drawing" {
+    let d = studio.booted()
+    open_as_file(mut d, "drawn")
+    d.send("sketch|on")
+    let b = d.s.project.boards[1].clone()
+    d.send("sk.board|${b.id}")
+    let order = b.frames()
+    assert order.len() == 6 && panel.plan_gaps(d.s).is_empty()
+    let start = [1u64,27,61,86,119,152]
+    for i in 0..order.len() {
+        let .Some(j) = b.find(order[i]) else { assert false; return }
+        assert b.marks[j].at_frame == start[i]
+        assert b.marks[j].shot == d.s.project.reel.shots[0].id
+    }
+    let (jump,layer) = (0u64,0u64)
+    for m in b.marks { if m.kind == "picture" && m.at_frame == 61 { jump=m.id; layer=m.at_layer } }
+    assert jump != 0 && layer != 0 && studio.brief(d.s).contains("sk.scene|$jump")
+    d.send("sk.scene|$jump")
+    assert !d.s.sketch.on && !d.s.reel && d.s.sheet && d.s.selected(layer)
+    assert d.s.project.scenes[0].picture(d.s.t) == 61 && panel.frame_now(d.s) == order[2]
+    d.send("sheet.go|119")
+    assert panel.frame_now(d.s) == order[4]
+    d.s.reel = true
+    d.s.project.reel.shots[0].speed = 2.0
+    d.s.project.reel.shots[0].len = 4.5
+    assert panel.plan_gaps(d.s).len() == 1
+    for i in 0..order.len() {
+        d.s.reel_t = d.s.project.scenes[0].seconds(start[i]) / 2.0
+        assert panel.frame_now(d.s) == order[i]
+    }
+    d.send("sketch|on")
+    d.s.project.scenes[0].duration = 1.0
+    d.send("sk.scene|$jump")
+    assert d.s.sketch.on
+    d.send("sk.frame|${order[2]}")
+    d.send("sk.over|side")
+    d.send("project.copy")
+    d.send("sketch|on")
+    assert d.s.board().id == d.s.project.boards[0].id && d.s.sketch.frame == 0 && d.s.sketch.over.is_empty()
+}

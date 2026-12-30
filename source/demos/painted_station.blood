@@ -1,0 +1,472 @@
+/// A Small Visitor, painted set test. Layout coordinates are at 100 drawing pixels
+/// per scene unit. The paintings extend to camera left for the end of the push.
+namespace demos
+
+priv fn CelPaint.wash(mut b: CelPaint, color: u32, tint: u32, low: f64, high: f64, points: Vec<(f64,f64)>) {
+    let dots: Vec<doc.Dot> = []
+    for (x,y) in points { dots.push(doc.dot(x,y)) }
+    b.ink.push(doc.Trace { kind:"r", color, color2:tint, a:doc.dot(0.0,low), b:doc.dot(0.0,high), dots:move dots })
+}
+priv fn CelPaint.air(mut b: CelPaint, low: f64, high: f64, bottom: u32, top: u32) {
+    b.wash(bottom,top,low,high,[(-2620.0,low),(1560.0,low),(1560.0,high),(-2620.0,high)])
+}
+priv fn CelPaint.bloom(mut b: CelPaint, x: f64, y: f64, rx: f64, ry: f64, color: u32) {
+    let n = if rx>100.0 { 48u64 } else if rx>16.0 { 24u64 } else { 11u64 }
+    let dots: Vec<doc.Dot> = []
+    for i in 0..=n {
+        let (s,c) = std.f64.sin_cos(i.to_f64()*kit.TAU/n.to_f64())
+        dots.push(doc.dot(x,y))
+        dots.push(doc.dot(x+rx*c,y+ry*s))
+    }
+    b.ink.push(doc.Trace { kind:"s", color, dots:move dots })
+}
+
+/// A wind-stretched bank in the last of the sun. Its torn underside catches
+/// more colour than the upper silhouette. The brush breaks up towards the tip.
+priv fn drift(mut b: CelPaint, x: f64, y: f64, w: f64, h: f64, lift: f64, seed: u64) {
+    let crest: Vec<(f64,f64)> = []
+    let base: Vec<(f64,f64)> = []
+    let shade: Vec<(f64,f64)> = []
+    let n = std.num.clamp((w/6.0).to_u64(),14,185)
+    for i in 0..=n {
+        let t = i.to_f64()/n.to_f64()
+        let a = x+w*t
+        let v = std.f64.sqrt(4.0*t*(1.0-t))
+        let e = y+lift*t+v*h*toon.fractal(2.6*t,3.6,5,seed)*0.21
+        let thick = h*v*(0.78 + 0.66*toon.fractal(3.9*t,0.1,5,seed+4))
+        crest.push((a,e+0.68*thick))
+        base.push((a,e-0.32*thick))
+        shade.push((a,e-0.16*thick+h*v*0.23*toon.fractal(4.2*t,2.1,4,seed+2)))
+    }
+    let edge = crest.clone()
+    for i in 1..n { edge.push(base[n-i]); crest.push(shade[n-i]) }
+    let warm = y<224.0
+    b.wash(if warm { 0xFFACB59F } else { 0xC794CA5A },0x776EA041,y-0.26*h,y+0.46*h,edge)
+    b.wash(if warm { 0x756399E8 } else { 0x303874D2 },0x39488488,y-0.17*h,y+0.51*h,crest)
+    let d = toon.dice(seed)
+    for i in 0..n/13 {
+        let j = d.below(n)
+        let (px,py) = base[j]
+        let len = d.between(0.02,0.15)*w
+        let yy = py-d.between(0.03,0.23)*h
+        b.shape(if warm { 0xFFAFAD6F } else { 0x839BD156 },[(px-len,yy),(px,yy+1.3),(px+0.43*len,yy),(px-3.0,yy-0.8)])
+    }
+}
+
+priv fn summer_night(mut s: state.State) {
+    let b = CelPaint {}
+    b.air(-700.0,-78.0,0x454788FF,0xF39CA8FF)
+    b.air(-79.0,48.0,0xF39CA8FF,0x816AA6FF)
+    b.air(47.0,186.0,0x816AA6FF,0x4A5C9BFF)
+    b.air(185.0,456.0,0x4A5C9BFF,0x163669FF)
+    b.air(455.0,914.0,0x163669FF,0x090E32FF)
+    b.bloom(233.0,7.0,676.0,382.0,0xFFA88D60)
+    b.bloom(-713.0,161.0,803.0,697.0,0x172857A8)
+    b.bloom(-1512.0,224.0,707.0,477.0,0x4F9CCF56)
+    let d = toon.dice(68251)
+    for i in 0..238 {
+        let x = d.between(-2220.0,1214.0)
+        let y = d.between(162.0,691.0)
+        let v = d.between(0.21,1.05)
+        let fade = kit.clamp((y-142.0)/146.0,0.0,1.0)*v
+        let c = kit.mix(0x99CFEE28,0xFCF5EDFA,fade)
+        b.oval(x,y,v,v,c)
+        if v>0.83 { b.bloom(x,y,8.0*v,8.0*v,0xACE5FF22) }
+    }
+    for (x,y) in [(-1580.0f64,314.0f64),(-1322.0,356.0),(-572.0,496.0),(-179.0,361.0),(395.0,468.0),(859.0,639.0)] {
+        b.bloom(x,y,31.0,31.0,0x59CAFA2B)
+        b.bloom(x,y,8.5,8.5,0xC2F5FF8A)
+        b.shape(0xE8FFFAE8,[(x,y+6.0),(x+1.0,y+0.8),(x+5.3,y),(x+0.8,y-0.7),(x,y-6.0),(x-0.8,y-0.8),(x-5.3,y),(x-0.9,y+0.8)])
+    }
+    let _deep = station_paint(mut s,"After sunset","z=-34|sx=2.4|sy=2.4",b)
+    let a = CelPaint {}
+    for (x,y,w,h,rise) in [
+        (-1980.0f64,324.0f64,688.0f64,88.0f64,-75.0f64),(-1670.0,345.0,447.0,27.0,-73.0),
+        (-1786.0,213.0,723.0,30.0,-37.0),(-1583.0,188.0,450.0,14.0,-29.0),
+        (-1355.0,161.0,299.0,11.0,-11.0),(-1220.0,136.0,411.0,9.0,-8.0),
+        (-1685.0,84.0,931.0,43.0,-10.0),(-1144.0,78.0,690.0,12.0,1.0),
+        (-821.0,49.0,592.0,11.0,15.0),(-738.0,378.0,298.0,18.0,32.0),
+        (-555.0,461.0,530.0,32.0,87.0),(-257.0,231.0,422.0,16.0,32.0),
+        (-357.0,89.0,617.0,21.0,24.0),(-245.0,111.0,368.0,15.0,17.0),
+        (-176.0,158.0,799.0,55.0,44.0),(76.0,286.0,1020.0,99.0,97.0),
+        (249.0,244.0,868.0,32.0,47.0),(45.0,132.0,1080.0,30.0,22.0),
+        (267.0,474.0,854.0,73.0,119.0)] {
+        drift(mut a,x,y,w,h,rise,d.below(9900))
+    }
+    let _clouds = station_paint(mut s,"Last rose light","z=-31|sx=2.4|sy=2.4",a)
+}
+
+/// The three ridges have separate horizons. Use a low saddle behind the hand
+/// and break the skyline towards the ends of the pan.
+priv fn indigo_range(mut s: state.State, row: u64) {
+    let b = CelPaint {}
+    let d = toon.dice(489+row)
+    let high: u32 = [0x76649DFFu32,0x4C538DFF,0x293C71FF][row]
+    let low: u32 = [0xD48FA1FFu32,0x8F76A1FF,0x536E9BFF][row]
+    let t = row.to_f64()
+    let hills: Vec<(f64,f64)> = [(-2320.0,-590.0)]
+    for i in 0..=588 {
+        let x = i.to_f64()*6.0-2320.0
+        let shape = 0.67+0.99*toon.fractal(x/591.0,2.7,5,782+row)
+        let side = kit.clamp(std.f64.abs(x+528.0)/595.0,0.0,1.0)
+        let y = 35.0 + (67.0-12.0*t)*shape + side*(42.0-12.0*t) + d.between(-1.0,1.0)*t
+        hills.push((x,y))
+    }
+    let fill = hills.clone()
+    fill.push((1210.0,-590.0))
+    b.wash(low,high,-34.0,127.0,fill)
+    for i in 3..583 {
+        if i%7 != 0 { continue }
+        let (x,y) = hills[i]
+        let (a,h) = hills[i+3]
+        let far = d.between(15.0,66.0)
+        b.wash(0x2E356D00,if h>y { 0x31397716 } else { 0xE6A4C50E },y-far,y,[(x,y-1.5),(a,h-2.0),(x-far*0.49,y-far),(x-far*0.69,y-far)])
+    }
+    if row == 2 {
+        for i in 0..169 {
+            let k = d.below(366)+99
+            let (x,y) = hills[k]
+            let a = y-d.between(18.0,52.0)
+            b.box(x,a,d.between(1.1,3.8),1.3,if i%3 == 0 { 0xFBB5AAA9 } else { 0x8DE5F976 })
+        }
+    }
+    let _ridge = station_paint(mut s,["Horizon","Blue folds","Above the roofs"][row],["z=-28|sx=2|sy=2","z=-23.5|sx=1.74|sy=1.74","z=-19|sx=1.42|sy=1.42"][row],b)
+}
+
+/// A few lights behind shutters and narrow balcony edges. Apartment towers are
+/// interleaved with low houses, darker towards the station. Leave the bowl of
+/// the valley quiet, directly below the firefly in the closer angle.
+priv fn neighbourhood(mut s: state.State, near: bool) {
+    let b = CelPaint {}
+    let d = toon.dice(if near { 922 } else { 412 })
+    let x = -2400.0f64
+    let dark: u32 = if near { 0x18244DFF } else { 0x24396AFF }
+    let sky: u32 = if near { 0x445780FF } else { 0x5B6495FF }
+    let base: u32 = if near { 0x131D42FF } else { 0x34497DFF }
+    b.air(-590.0,14.0,0x23305AFF,base)
+    while x<1410.0 {
+        let w = if near { d.between(48.0,158.0) } else { d.between(21.0,72.0) }
+        let far = d.between(0.62,0.89)*w
+        let level = if near { 49.0 } else { 81.0 }
+        let edge = kit.clamp(std.f64.abs(x+583.0)/350.0,0.0,1.0)
+        let tower = d.next() < 0.19
+        let y = level*(1.0+0.46*toon.fractal(x*0.0019,1.0,3,94)) + d.between(-19.0,23.0) + (if tower { edge*d.between(29.0,76.0) } else { 0.0 })
+        let body = kit.mix(dark,sky,d.between(0.18,0.68))
+        b.box(x,-102.0,w,y+102.0,dark)
+        b.wash(base,body,-85.0,y,[(x,-85.0),(x+far,-85.0),(x+far,y),(x,y)])
+        if !tower && d.next()<0.49 {
+            let h = w*d.between(0.08,0.21)
+            b.shape(dark,[(x-4.0,y),(x+h,y+h),(x+w-h,y+h),(x+w+2.0,y)])
+            b.shape(sky,[(x-3.0,y+1.0),(x+h,y+h),(x+w-h,y+h),(x+far,y+1.0)])
+        } else {
+            b.box(x+far*0.16,y,w*0.24,w*0.12,body)
+            b.box(x-2.0,y-3.0,w+4.0,4.0,dark)
+            b.box(x-2.0,y,far+3.0,1.4,sky)
+            if tower && d.next()>0.45 {
+                let a = x+0.56*w
+                b.box(a,y,1.8,32.0,dark)
+                for j in 0..3 { b.box(a-6.0,y+18.0+j.to_f64()*5.0,15.0,1.2,dark) }
+            }
+        }
+        let pitch = if near { 23.0 } else { 13.0 }
+        let cols = if near { 5u64 } else { 3u64 }
+        for row in 0..std.f64.max(0.0,(y+15.0)/pitch).to_u64() {
+            let a = y-pitch*(row.to_f64()+0.79)
+            if tower { b.box(x,a-3.9,far,1.9,dark) }
+            for col in 0..cols {
+                let u = x+far*(0.12+0.87*col.to_f64()/cols.to_f64())
+                let lit = d.next()
+                if lit<0.37 { continue }
+                let warm = d.next()<0.43
+                let c: u32 = if lit<0.72 { dark } else if warm { 0xFFCDAAA6 } else { 0x88D8FFAF }
+                let k = if near { 6.1 } else { 3.0 }
+                b.box(u,a,k,k*0.86,c)
+                if lit>0.95 { b.bloom(u+k*0.5,a+k*0.41,k*2.1,k*2.1,if warm { 0xFF946049 } else { 0x80ADFF56 }) }
+            }
+        }
+        x += w*d.between(0.87,1.02)
+    }
+    b.air(-76.0,157.0,if near { 0x304B8584 } else { 0x6E78AD70 },0x7B8AD300)
+    let _town = station_paint(mut s,if near { "Windows below the tracks" } else { "Across the valley" },if near { "z=-12" } else { "z=-15.5|sx=1.16|sy=1.16" },b)
+}
+
+/// Sag is measured down from a straight chord.
+priv fn line_span(mut b: CelPaint, x: f64, y: f64, to: f64, up: f64, sag: f64, w: f64, color: u32) {
+    let a: Vec<(f64,f64)> = []
+    for j in 0..=24 {
+        let u = j.to_f64()/24.0
+        a.push((kit.lerp(x,to,u),kit.lerp(y,up,u)-4.0*sag*u*(1.0-u)))
+    }
+    b.line(color,w,a)
+}
+
+priv fn overhead(mut s: state.State) {
+    let b = CelPaint {}
+    let dark: u32 = 0x222D54FF
+    let rim: u32 = 0x4F5C8BFF
+    for x in [-1637.0f64,677.0] {
+        b.box(x,-24.0,17.0,781.0,dark)
+        b.box(x+12.0,-24.0,5.0,781.0,rim)
+        for y in [591.0f64,682.0,731.0] {
+            b.box(x-69.0,y,153.0,7.0,dark)
+            b.box(x-69.0,y+6.0,153.0,1.6,rim)
+            b.line(dark,3.0,[(x-49.0,y),(x+9.0,y-54.0),(x+68.0,y)])
+            for a in [x-51.0,x+70.0] {
+                b.box(a-1.5,y+5.0,3.0,19.0,dark)
+                for j in 0..4 { b.box(a-5.0,y+7.0+j.to_f64()*3.6,10.0,2.7,rim) }
+            }
+        }
+        b.box(x-7.0,105.0,31.0,63.0,dark)
+        b.box(x-3.0,115.0,5.0,47.0,rim)
+    }
+    line_span(mut b,-1688.0,756.0,626.0,756.0,51.0,1.8,0x17244ED3)
+    line_span(mut b,-1567.0,706.0,747.0,706.0,28.0,1.4,0x17244EB0)
+    line_span(mut b,-1567.0,756.0,747.0,756.0,37.0,1.0,0x17244ED3)
+    for side in [-1.0f64,1.0] {
+        let x = if side<0.0 { -1630.0 } else { 690.0 }
+        for y in [615.0f64,706.0,756.0] { line_span(mut b,x,y,x+side*410.0,y-52.0,48.0,2.5,dark) }
+    }
+    let _wires = station_paint(mut s,"Across two lines","z=-10.1",b)
+}
+
+priv fn far_platform(mut s: state.State) {
+    let b = CelPaint {}
+    b.air(-552.0,-4.0,0x10132CFF,0x1A2243FF)
+    b.box(-1940.0,-28.0,3360.0,22.0,0x334268FF)
+    b.box(-1940.0,-6.0,3360.0,4.0,0x8D9BBFFF)
+    b.box(-1940.0,-2.0,3360.0,2.4,0x485A83FF)
+    for j in 0..43 {
+        let x = -1690.0+72.0*j.to_f64()
+        b.box(x,0.0,2.8,59.0,0x23325BFF)
+        b.box(x+2.8,0.0,0.9,59.0,0x526997FF)
+    }
+    b.box(-1840.0,51.0,3240.0,4.5,0x1B2F5AFF)
+    b.box(-1840.0,55.0,3240.0,1.4,0x7897BEFF)
+    b.box(-1840.0,28.0,3240.0,2.2,0x202C54FF)
+    for x in [-1510.0f64,-1144.0,-816.0,-218.0,190.0,534.0,961.0] {
+        b.box(x,0.0,4.5,108.0,0x142144FF)
+        b.box(x-6.0,102.0,17.0,9.0,0x142144FF)
+        b.bloom(x+2.0,106.0,32.0,40.0,0x51A9FD5D)
+        b.bloom(x+2.0,106.0,23.0,22.0,0x83F0FFD0)
+        b.box(x-4.0,103.0,13.0,4.5,0xDDFFFAFF)
+        b.bloom(x+3.0,-3.0,98.0,28.0,0x6CC4FF56)
+    }
+    let _other = station_paint(mut s,"The empty platform","z=-8.8",b)
+    let rail = CelPaint {}
+    rail.air(432.0,905.0,0x101635FF,0x30345DFF)
+    for i in 0..51 {
+        let x = -1430.0+i.to_f64()*52.0
+        rail.box(x,489.0,22.0,309.0,0x283052FF)
+        rail.box(x+1.0,489.0,3.0,309.0,0x3D4463FF)
+    }
+    for y in [531.0f64,721.0] {
+        rail.box(-1390.0,y-15.0,2670.0,24.0,0x101738FF)
+        rail.box(-1390.0,y,2670.0,8.0,0x6882ACFF)
+        rail.box(-1390.0,y+6.0,2670.0,2.0,0xC0D3DCFF)
+        for x in [-1138.0f64,-809.0,-217.0,187.0,531.0,953.0] {
+            rail.bloom(x,y+4.0,91.0,13.0,0xB7ECFF7D)
+        }
+    }
+    let _track = station_paint(mut s,"Sleeper and rail","rx=-90|y=-0.14",rail)
+}
+
+/// Paint the full floor in its own plane, not in an illustration of the wide shot.
+/// The visitor's shoes, the contact shadow and the four bench feet all meet y=0.
+priv fn platform_two(mut s: state.State) {
+    let b = CelPaint {}
+    let d = toon.dice(5248)
+    b.air(-702.0,436.0,0x171E3DFF,0x596689FF)
+    for j in 0..11 {
+        let y = j.to_f64()*92.0-659.0
+        for i in 0..17 {
+            let x = i.to_f64()*133.0-1182.0
+            let color: u32 = if d.next()>0.5 { 0x1C275739 } else { 0xABC3DF15 }
+            b.box(x,y,132.0,90.0,color)
+            b.box(x,y,1.35,92.0,0x151F48A0)
+            b.box(x+1.4,y,0.92,91.0,0x94B9D973)
+        }
+        b.box(-1182.0,y,2261.0,2.0,0x222F53AC)
+        b.box(-1182.0,y+2.1,2261.0,1.3,0xDDF2FA59)
+    }
+    b.box(-1340.0,338.0,2560.0,121.0,0x304363FF)
+    b.box(-1340.0,338.0,2560.0,28.0,0xCEA56AFF)
+    b.box(-1340.0,366.0,2560.0,3.1,0xFFE1A5FF)
+    b.box(-1340.0,401.0,2560.0,8.0,0xACC2CDFF)
+    b.box(-1340.0,446.0,2560.0,8.0,0x8EA2BEFF)
+    for j in 0..87 {
+        let x = -1044.0+j.to_f64()*22.0
+        for k in 0..2 {
+            let a = x+k.to_f64()*8.0
+            b.box(a,341.0,5.1,20.0,0x926258CC)
+            b.box(a+1.6,343.0,3.1,18.0,0xF7D99EFF)
+        }
+        b.box(x+17.0,337.0,1.7,64.0,0x2933557B)
+        if j%11<4 { b.box(x,407.0,22.0,16.0,0x1D2B4BDD) }
+    }
+    // Long areas of reflected light, broken at the grout lines.
+    b.bloom(-240.0,43.0,496.0,368.0,0x63C7F559)
+    b.bloom(204.0,6.0,311.0,406.0,0xC186A24A)
+    b.wash(0x88DBFF00,0x98DFFF37,-360.0,220.0,[(-602.0,193.0),(33.0,193.0),(-152.0,-433.0),(-878.0,-512.0)])
+    b.wash(0xFFA37D00,0xFDC6834B,-420.0,280.0,[(214.0,326.0),(411.0,326.0),(97.0,-543.0),(-285.0,-543.0)])
+    for i in 0..163 {
+        let x = d.between(-774.0,682.0)
+        let y = d.between(-341.0,328.0)
+        let len = d.between(3.0,49.0)
+        b.shape(if i%4 == 0 { 0x14225049 } else { 0xC0D7EB27 },[(x-len,y),(x,y+2.3),(x+11.0,y+1.0),(x-1.0,y-1.1)])
+    }
+    for x in [-757.0f64,470.0] {
+        b.bloom(x,251.0,119.0,77.0,0x101739B0)
+        b.shape(0x1016376E,[(x-19.0,232.0),(x+19.0,232.0),(x+232.0,-661.0),(x+98.0,-661.0)])
+    }
+    b.shape(0x10163382,[(132.0,226.0),(519.0,226.0),(479.0,28.0),(129.0,19.0),(103.0,81.0)])
+    b.bloom(309.0,95.0,283.0,179.0,0x1614368A)
+    for x in [193.0f64,469.0] { b.bloom(x,137.0,64.0,102.0,0x090B24DE) }
+    let _ground = station_paint(mut s,"Platform tiles","rx=-90",b)
+}
+
+priv fn post(mut b: CelPaint, x: f64, side: f64) {
+    let ink: u32 = 0x141C3AFF
+    let sky: u32 = 0x8FAFCCFF
+    b.box(x-21.0,3.0,42.0,612.0,ink)
+    b.wash(0x273259FF,0x526997FF,39.0,542.0,[(x-16.0,4.0),(x+16.0,4.0),(x+16.0,586.0),(x-16.0,586.0)])
+    b.box(x-10.0,41.0,15.0,543.0,0x17204660)
+    b.box(x+17.0*side-2.5,7.0,5.0,580.0,0x718CABFF)
+    b.box(x+20.0*side-0.7,53.0,1.4,491.0,0xD1ECFADD)
+    b.box(x-27.0,0.0,54.0,49.0,0x213054FF)
+    b.box(x-28.0,44.0,56.0,6.0,ink)
+    b.box(x-28.0,49.0,56.0,1.7,sky)
+    b.box(x-32.0,0.0,64.0,6.0,ink)
+    b.box(x-30.0,6.0,60.0,1.4,sky)
+    b.box(x-21.0,245.0,42.0,24.0,0xD2A675FF)
+    b.box(x-21.0,238.0,42.0,4.4,0xB88B6BFF)
+    b.box(x-22.0,314.0,44.0,6.0,ink)
+    b.box(x-22.0,321.0,44.0,1.6,sky)
+    for y in [19.0f64,38.0,565.0,578.0] {
+        for h in [-15.0f64,15.0] {
+            b.oval(x+h,y,3.2,3.2,ink)
+            b.oval(x+h+0.4,y+1.1,1.6,1.4,sky)
+        }
+    }
+    b.shape(ink,[(x+19.0*side,452.0),(x+171.0*side,600.0),(x+139.0*side,600.0),(x+19.0*side,478.0)])
+    b.line(0x425877FF,8.0,[(x+22.0*side,466.0),(x+153.0*side,595.0)])
+    b.line(sky,1.3,[(x+22.0*side,461.0),(x+157.0*side,595.0)])
+    b.box(x-26.0,552.0,52.0,49.0,ink)
+    b.box(x-26.0,561.0,52.0,2.0,0x425877FF)
+}
+
+priv fn shelter_light(mut s: state.State) {
+    let b = CelPaint {}
+    post(mut b,-757.0,1.0)
+    post(mut b,470.0,-1.0)
+    b.air(596.0,851.0,0x152343FF,0x090F2AFF)
+    b.air(608.0,637.0,0x4A567AFF,0x283655FF)
+    b.box(-1031.0,588.0,2100.0,17.0,0x172346FF)
+    b.box(-1031.0,603.0,2100.0,2.7,0x627C9FFF)
+    b.box(-1031.0,631.0,2100.0,7.0,0x101327FF)
+    for i in 0..13 {
+        let x = -956.0+i.to_f64()*157.0
+        b.box(x,607.0,6.0,27.0,0x151F3BFF)
+        b.box(x+6.0,607.0,1.8,27.0,0x798CA8FF)
+        b.line(0x283455FF,3.0,[(x-16.0,637.0),(x+9.0,707.0)])
+    }
+    let _roof = station_paint(mut s,"Riveted canopy","z=-2.54",b)
+    let c = CelPaint {}
+    c.box(-487.0,585.0,511.0,20.0,0x16203EFF)
+    c.box(-487.0,596.0,511.0,6.0,0x60799BFF)
+    c.bloom(-235.0,584.0,464.0,134.0,0x528EDB61)
+    for x in [-465.0f64,-223.0] {
+        c.bloom(x+111.0,587.0,183.0,39.0,0x7BDAFEB9)
+        c.box(x-3.0,583.0,231.0,9.0,0x76C7E2FF)
+        c.box(x,584.0,225.0,7.0,0xD7FDFFFF)
+        c.box(x,586.0,225.0,3.0,0xFBFFF5FF)
+    }
+    c.bloom(-237.0,534.0,507.0,134.0,0x83D9FF26)
+    let _light = station_paint(mut s,"Cool fluorescent","z=-2.25",c)
+}
+
+/// Enamel platform marker. A loop and a dot are enough to place this stop.
+priv fn painted_sign(mut s: state.State) {
+    let b = CelPaint {}
+    let frame: u32 = 0x112038FF
+    let mint: u32 = 0xCEDED4FF
+    for x in [-106.0f64,96.0] {
+        b.box(x,37.0,5.0,72.0,frame)
+        b.box(x+4.0,44.0,1.2,61.0,0x718697FF)
+    }
+    b.bloom(6.0,3.0,219.0,114.0,0x94DADF45)
+    b.box(-136.0,-44.0,272.0,88.0,frame)
+    b.box(-132.0,-37.0,264.0,76.0,mint)
+    b.box(-132.0,-37.0,68.0,76.0,0x226776FF)
+    b.box(-64.0,-37.0,196.0,9.0,0x52999AFF)
+    b.box(-64.0,29.0,196.0,3.0,0x6BA6AAFF)
+    b.box(-136.0,42.0,272.0,2.0,0x788BA7FF)
+    b.box(-50.0,-2.0,153.0,6.5,0x1E4660FF)
+    b.shape(0x1E4660FF,[(97.0,14.0),(117.0,1.3),(97.0,-12.0)])
+    for x in [-39.0f64,2.0,45.0,81.0] {
+        b.oval(x,1.3,8.6,8.6,0x1E4660FF)
+        b.oval(x,1.3,5.6,5.6,if x == 2.0 { 0xDF7958FF } else { mint })
+    }
+    b.shape(0xF3FFF0FF,[(-116.0,15.0),(-109.0,22.0),(-88.0,22.0),(-80.0,15.0),(-80.0,5.0),(-101.0,-12.0),
+        (-80.0,-12.0),(-80.0,-21.0),(-116.0,-21.0),(-116.0,-12.0),(-90.0,9.0),(-90.0,14.0),(-106.0,14.0),(-106.0,7.0),(-116.0,7.0)])
+    let _sign = station_paint(mut s,"Platform number","x=2.64|y=5.02|z=-2.18",b)
+}
+
+priv fn painted_bench(mut s: state.State) {
+    let back = CelPaint {}
+    let ink: u32 = 0x182243FF
+    let d = toon.dice(624)
+    for x in [193.0f64,469.0] { back.box(x-8.0,114.0,16.0,115.0,ink) }
+    for i in 0..3 {
+        let y = 143.0+i.to_f64()*30.0
+        back.wash(0x644861FF,0x956A7BFF,y,y+25.0,[(141.0,y),(523.0,y),(523.0,y+26.0),(141.0,y+26.0)])
+        back.box(141.0,y,382.0,4.0,0x382A4FFF)
+        back.box(141.0,y+24.0,382.0,2.0,0xE1ABB0FF)
+        for j in 0..18 {
+            let x = d.between(148.0,461.0)
+            let a = y+d.between(5.0,21.0)
+            back.shape(if j%3 == 0 { 0xCE8A8A6D } else { 0x4C375860 },[(x,a),(x+23.0,a+1.2),(x+54.0,a),(x+6.0,a-0.9)])
+        }
+        for x in [193.0f64,469.0] {
+            back.oval(x,y+13.0,3.8,3.8,ink)
+            back.oval(x+0.5,y+14.0,2.1,1.6,0xAAB8CEFF)
+        }
+    }
+    let _back = station_paint(mut s,"Cedar slats","z=-1.79|rx=-5",back)
+    let legs = CelPaint {}
+    for x in [193.0f64,469.0] {
+        legs.box(x-11.0,0.0,22.0,124.0,ink)
+        legs.box(x-8.0,10.0,8.0,108.0,0x405477FF)
+        legs.box(x-11.0,6.0,2.0,108.0,0x839AB5FF)
+        legs.box(x-24.0,0.0,48.0,7.0,ink)
+        legs.box(x-24.0,7.0,48.0,1.6,0x899AB8FF)
+        legs.box(x-28.0,105.0,56.0,9.0,ink)
+    }
+    let _legs = station_paint(mut s,"Iron bench supports","z=-1.42",legs)
+    let boards = CelPaint {}
+    for j in 0..4 {
+        let y = -55.0+j.to_f64()*27.0
+        boards.box(139.0,y,386.0,27.0,0x9C6A75FF)
+        boards.box(139.0,y,386.0,3.0,0x543551FF)
+        boards.box(139.0,y+3.0,386.0,2.5,0xDCABA0FF)
+    }
+    boards.bloom(253.0,6.0,116.0,43.0,0xFFD7B46D)
+    let _seat = station_paint(mut s,"Polished seat","y=1.24|z=-1.42|rx=-90",boards)
+    let edge = CelPaint {}
+    edge.box(139.0,109.0,386.0,15.0,0x633F5CFF)
+    edge.box(139.0,121.0,386.0,3.0,0xCE8A90FF)
+    edge.box(139.0,108.0,386.0,3.0,ink)
+    let _lip = station_paint(mut s,"Seat edge","z=-0.87",edge)
+}
+
+fn painted_station(mut s: state.State) {
+    summer_night(mut s)
+    for i in 0..3 { indigo_range(mut s,i) }
+    neighbourhood(mut s,false)
+    neighbourhood(mut s,true)
+    overhead(mut s)
+    far_platform(mut s)
+    platform_two(mut s)
+    shelter_light(mut s)
+    painted_sign(mut s)
+    painted_bench(mut s)
+}

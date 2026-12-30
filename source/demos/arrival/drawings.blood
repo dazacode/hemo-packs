@@ -1,0 +1,227 @@
+namespace arrival
+
+const FIRST: u64 = 1
+const LAST: u64 = 216
+
+struct Row {
+    f: u64
+    second: bool = false
+    sparse: bool = false
+    smear: bool = true
+    far_shoulder: doc.Dot = doc.Dot {}
+    hand_size: f64
+    heel_size: f64
+    far_heel_size: f64
+    size: f64
+    head: doc.Dot
+    neck: doc.Dot
+    palm: doc.Dot
+    hip: doc.Dot
+    other_arm: doc.Dot
+    other_palm: doc.Dot
+    thigh: doc.Dot
+    knee: doc.Dot
+    foot: doc.Dot
+    far_thigh: doc.Dot
+    far_knee: doc.Dot
+    far_foot: doc.Dot
+    floor: doc.Dot
+    ahead: doc.Dot
+    far_floor: doc.Dot
+    far_ahead: doc.Dot
+    light: doc.Dot
+    dx: doc.Dot
+    dy: doc.Dot
+    upper: doc.Dot = doc.Dot {}
+    arm: doc.Dot = doc.Dot {}
+    finger: doc.Dot = doc.Dot {}
+}
+fn loc(a:Vec<str>, i:u64) -> doc.Dot { doc.dot(kit.read_num(a[i],0.0),kit.read_num(a[i+1],0.0)) }
+fn blocking() -> Vec<Row> {
+    let rows: Vec<Row> = []
+    for line in layout() {
+        let a = line.split(",")
+        let f = kit.read_id(a[0])
+        assert a.len() == 43 && f == rows.len()+FIRST
+        rows.push(Row { f,
+            head:loc(a,1),
+            neck:loc(a,3),
+            palm:loc(a,5),
+            hip:loc(a,7),
+            other_arm:loc(a,9),
+            other_palm:loc(a,11),
+            thigh:loc(a,13),
+            knee:loc(a,15),
+            foot:loc(a,17),
+            far_thigh:loc(a,19),
+            far_knee:loc(a,21),
+            far_foot:loc(a,23),
+            floor:loc(a,25),
+            ahead:loc(a,27),
+            far_floor:loc(a,29),
+            far_ahead:loc(a,31),
+            light:loc(a,33),
+            dx:loc(a,35),
+            dy:loc(a,37),
+            hand_size:kit.read_num(a[39],0.0),
+            heel_size:kit.read_num(a[40],0.0),
+            far_heel_size:kit.read_num(a[41],0.0),
+            size:kit.read_num(a[42],0.0)
+        })
+    }
+    assert rows.len()==LAST
+    rows
+}
+
+fn read_rows() -> Vec<Row> {
+    let rows = blocking()
+    refine(mut rows)
+    direct(mut rows)
+    perform(mut rows)
+    walk_layout(mut rows)
+    rows
+}
+fn seconds(f:u64) -> f64 { (f-1).to_f64()/24.0 }
+fn paper(mut p:doc.Project, name:str) -> doc.Layer {
+    let l = doc.Layer { id:p.fresh_id(),name:name.clone(),part:"drawing",start:seconds(FIRST),end:seconds(LAST+1) }
+    // Drag and follow-through are already in these editable cels.
+    l.put_base("flow.mode",.Text("Still"))
+    l.put_base("registration",.Text("Camera"))
+    l.put_base("fps",.Num(24.0))
+    l.put_base("after",.Text("Hide"))
+    l.put_base("medium",.Text("Ink"))
+    l
+}
+fn cel(mut l:doc.Layer,mut n:u64,hold:u64,role:str,word:str,m:Vec<doc.Trace>) {
+    let ink = doc.cel_pack(m)
+    assert doc.valid_ink(ink,false)
+    l.cels.push(doc.Cel {id:n, hold, role:role.clone(), correction:word.clone(), name:"${l.cels.len()+1}", ink:move ink})
+    n += 1
+}
+fn draw_head(mut p:doc.Project, rows:Vec<Row>) {
+    let hair = paper(mut p,"A3 · Cut and flyaway")
+    let eyes = paper(mut p,"A2 · Follow the light")
+    let skin = paper(mut p,"A1 · Head and ears")
+
+    // f, eyelid, smile, loose lock, elevation, head lean, gaze x, gaze y
+    let keys: Vec<(u64,u64,u64,u64,u64,f64,f64,f64)> = [
+        (1,1,0,1,0,6.0,3.0,0.7), (7,1,0,2,0,5.5,3.0,1.4), (13,1,0,1,0,6.0,3.5,1.5), (19,1,0,0,0,7.5,3.5,2.0),
+        (23,1,0,0,0,7.0,1.0,1.8), (25,0,0,0,0,6.0,5.5,0.8), (27,0,0,1,0,4.5,6.5,0.4),
+        (29,0,0,2,0,3.0,6.5,0.2), (31,0,0,2,0,2.0,6.5,0.2), (33,0,0,2,0,1.0,6.5,0.0), (35,0,0,2,0,0.5,6.5,0.0), (37,0,0,2,0,0.0,6.5,0.0), (39,0,0,1,0,0.0,6.5,0.0),
+        (43,0,0,0,0,-0.5,7.0,0.2), (47,2,0,0,0,0.5,6.0,0.0), (49,3,0,0,0,2.5,5.0,0.0),
+        (52,2,0,0,0,2.0,6.0,0.0), (53,1,0,0,0,1.0,7.0,0.0), (55,0,0,0,0,-0.5,7.0,-1.0),
+        (58,0,0,1,0,-2.0,7.0,-1.0), (61,0,0,1,1,-3.5,7.0,-1.0), (64,0,5,2,1,-5.0,7.0,-2.0),
+        (67,0,5,2,1,-5.5,7.0,-1.2), (70,0,5,1,1,-5.0,7.0,-0.8), (73,0,5,0,1,-4.0,7.0,-0.4),
+        (76,0,5,0,1,-3.5,7.0,-0.2), (78,0,5,0,1,-3.0,7.0,-0.2), (80,0,5,0,1,-2.8,7.0,0.0),
+        (82,0,5,0,1,-2.7,7.0,0.0), (84,0,5,0,1,-2.5,6.0,0.1), (86,0,0,0,1,-2.4,6.0,0.1),
+        (88,0,0,0,1,-2.3,6.0,0.0), (90,0,0,0,1,-2.2,6.0,0.0), (92,0,0,1,1,-2.1,6.0,0.3),
+        (94,0,0,1,0,-1.6,6.0,0.2), (96,0,0,1,0,-1.4,6.0,0.2), (98,0,0,1,0,-1.1,6.0,0.1),
+        (100,0,0,1,0,-1.2,6.0,0.0), (102,0,0,1,0,-1.8,6.0,0.0), (105,0,0,1,0,-3.0,6.0,0.0), (108,0,0,1,0,-1.4,6.0,0.6),
+        (111,0,0,0,0,0.0,5.0,1.0), (116,0,0,0,0,0.0,4.0,1.4),
+        (119,0,0,0,0,0.0,4.0,1.4), (120,1,0,0,0,0.8,4.0,1.6),
+        (121,2,0,0,0,2.2,4.0,1.6), (122,3,0,0,0,3.2,4.0,2.0),
+        (125,2,1,1,0,2.0,4.0,1.0), (126,1,1,1,0,0.5,4.0,1.0),
+        (128,0,1,1,0,-0.8,4.0,0.8), (131,0,1,2,0,-3.6,4.0,1.1),
+        (134,1,2,2,1,-6.0,4.0,1.1), (137,1,3,1,1,-7.2,4.0,0.8),
+        (140,1,3,1,1,-7.8,4.0,0.8), (146,1,2,0,1,-7.8,4.0,0.8),
+        (152,1,2,0,1,-7.2,4.0,0.6), (155,0,2,1,1,-6.2,6.5,0.1),
+        (157,0,2,1,1,-4.1,7.0,-0.4), (159,0,4,2,2,-1.6,7.0,-1.1),
+        (161,0,4,3,2,0.2,6.0,-2.0), (163,0,4,3,2,-1.2,7.0,-3.5),
+        (165,0,4,3,2,-2.8,7.0,-4.0),(167,0,4,3,2,-4.5,7.0,-4.1),(169,0,4,2,2,-5.5,7.0,-4.1),
+        (171,0,4,1,2,-5.6,6.0,-4.0),(173,0,4,0,2,-5.6,6.0,-3.5),(175,0,4,0,2,-5.4,5.0,-3.0),
+        (177,1,4,0,2,-4.8,5.0,-3.0),(179,2,4,1,2,-3.5,4.0,-3.0),(180,3,4,1,2,-2.1,4.0,-3.0),
+        (181,3,4,1,2,-2.3,4.0,-3.0),(183,2,4,1,2,-3.0,4.0,-3.0),(185,1,4,2,2,-4.9,5.0,-2.0),(187,0,4,2,2,-6.4,6.0,-2.5),
+        (189,0,4,1,2,-7.2,6.0,-3.4),(191,1,4,1,2,-7.9,6.0,-3.0),(196,1,4,0,2,-7.9,6.0,-3.0),
+        (200,1,6,0,2,-7.3,6.0,-3.0),(205,1,6,0,2,-7.2,6.0,-2.8),(210,1,6,1,2,-7.2,6.0,-2.8)
+    ]
+    if rows[0].second {
+        let recut:Vec<(u64,u64,u64,u64,u64,f64,f64,f64)> = []
+        for k in keys {if k.0<58 {recut.push(k)}}
+        // The blink cuts across the recoil. On opening, look down at the
+        // fist before inviting the light in and lifting the chin again.
+        recut.push((58,0,0,1,0,-1.5,7.0,-1.0))
+        recut.push((59,1,0,1,1,-2.5,7.0,0.0))
+        recut.push((60,2,0,1,1,-3.0,6.5,0.0))
+        recut.push((61,3,5,2,1,-3.7,6.5,0.0))
+        recut.push((63,2,5,2,1,-5.4,6.5,0.0))
+        recut.push((64,1,5,2,1,-6.2,6.5,-0.5))
+        recut.push((65,0,5,2,1,-6.1,7.0,-1.0))
+        recut.push((67,0,5,2,1,-5.5,7.0,-1.2))
+        recut.push((70,0,5,1,1,-4.2,6.4,-0.4))
+        recut.push((71,0,5,1,1,-3.2,3.2,2.3))
+        recut.push((72,1,0,1,1,-2.0,-0.7,3.0))
+        recut.push((74,1,0,0,1,0.5,-0.3,3.2))
+        recut.push((76,1,0,0,1,1.9,0.8,3.0))
+        recut.push((78,1,0,0,1,2.6,1.8,2.5))
+        recut.push((79,0,0,0,1,2.6,4.4,1.7))
+        recut.push((80,0,0,0,1,2.1,6.6,0.0))
+        recut.push((82,0,0,0,1,0.3,6.8,-0.2))
+        recut.push((84,0,0,0,1,-1.4,6.5,-0.1))
+        for k in keys {if k.0>=86 {recut.push(k)}}
+        keys = move recut
+    }
+    let tilt_keys:Vec<(u64,f64,f64)> = []
+    for key_pose in keys {
+        let f = key_pose.0
+        let extra = cue([(1,-9.5,0.0),(7,-7.5,0.0),(13,-9.5,0.0),(19,-10.0,0.0),(23,-8.5,0.0),(27,-9.0,0.0),(31,-4.0,0.0),(37,0.0,0.0),(47,0.0,0.0),(50,3.0,0.0),(55,0.0,0.0),(61,-3.0,0.0),(69,1.0,0.0),(80,0.0,0.0),(152,0.0,0.0),(158,-3.0,0.0),(165,-10.0,0.0),(172,-14.0,0.0),(177,-12.0,0.0),(182,-4.0,0.0),(187,-1.0,0.0),(195,1.0,0.0),(216,-1.0,0.0)],f)
+        tilt_keys.push((f,key_pose.5+extra.x,0.0))
+    }
+    for r in rows {
+        let angle = cue(tilt_keys,r.f).x
+        peg(mut skin,mut p.next_id,r.f,r.head,r.size,r.size,angle)
+        peg(mut eyes,mut p.next_id,r.f,r.head,r.size,r.size,angle)
+        peg(mut hair,mut p.next_id,r.f,r.head,r.size,r.size,angle)
+    }
+    for i in 0..keys.len() {
+        let (f,lid,smile,wind,lift,tilt,x,y) = keys[i]
+        let mood = Look { lid,smile,wind,lift,x,y,tilt }
+        let until = if i+1 < keys.len() { keys[i+1].0 } else { LAST+1 }
+        let hold = until-f
+        let (role,word) = match f {
+            1 => ("Key","Walk tall. Eyes ahead.")
+            25 => ("Breakdown","The point of light catches her eye.")
+            49 => ("Key","Wait for the second flicker.")
+            64 => ("Breakdown","A small intake of breath.")
+            70 => ("Key","Pull away, then reconsider.")
+            86 => ("Breakdown","Lead with the wrist.")
+            169 => ("Key","Follow its ascent.")
+            180 => ("Breakdown","Close the eyes once.")
+            191 => ("Settle","She has company again.")
+            105 => ("Key","Trust the little light.")
+            119 => ("Contact","Touch the palm.")
+            122 => ("Breakdown","Blink just after the landing.")
+            128 => ("Key","Find it again.")
+            137 => ("Key","Smile before the fingers open.")
+            152 => ("Release","Let go.")
+            159 => ("Breakdown","Eyes find it first.")
+            163 => ("Settle","Head catches up.")
+            _ => ("In-between","")
+        }
+        if rows[0].second && f==61 {role="Breakdown";word="Flinch with the shoulder. Shut the eyes for two frames."}
+        if rows[0].second && f==72 {role="Key";word="She notices how hard she is squeezing."}
+        for j in 0..3 {
+            let d = desk.Desk {}
+            d.place(485.0,298.0,640.0,360.0,1.007,0.0)
+            let v = view_at(f)
+            if j==0 {
+                if v>2 {passing_head(mut d,v==3,lift)} else if v==0 {head_base(mut d,lift)} else {turned_head(mut d,v==2)}
+                if v==0 {reflected(mut d,f,lift)}
+                cel(mut skin,mut p.next_id,hold,role,word,d.ink)
+            }
+            if j==1 {
+                if v>2 {passing_face(mut d,mood,v==3)} else if v==0 {face(mut d,mood)} else {turned_face(mut d,mood,v==2)}
+                if v==0 {eyelight(mut d,f,mood)}
+                cel(mut eyes,mut p.next_id,hold,role,word,d.ink)
+            }
+            if j==2 {
+                if v>2 {passing_hair(mut d,v==3,lift)} else if v!=0 {turned_hair(mut d,v==2)} else if lift==2 {sky_hair(mut d)} else {bangs(mut d)}
+                cel(mut hair,mut p.next_id,hold,role,word,d.ink)
+            }
+        }
+    }
+    details(mut p,rows,tilt_keys,true)
+    p.scenes[0].layers.insert(0,move skin) catch { _ => assert false }
+    p.scenes[0].layers.insert(0,move eyes) catch { _ => assert false }
+    p.scenes[0].layers.insert(0,move hair) catch { _ => assert false }
+    details(mut p,rows,tilt_keys,false)
+}

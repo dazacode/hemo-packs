@@ -1,0 +1,10 @@
+Package {
+    name: "dump"
+    version: "0.1.0"
+    entry: "dump.main"
+    deps: [
+        Dep { name: "demos", source: .Path { path: "../../demos" } }
+        Dep { name: "cast", source: .Path { path: "../../visual/cast" } }
+        Dep { name: "doc", source: .Path { path: "../../core/doc" } }
+    ]
+}

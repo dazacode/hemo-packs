@@ -1,0 +1,1157 @@
+/// The anime example: a fight in twenty-odd cuts, made the way one is made. The board in the Sketch tab is the storyboard, every cut is a scene of its own with
+/// its own staging (what looks right in this one picture counts, not whether the next would allow it), and the Reel puts them together with the impacts.
+/// Bodies are models moved by key poses on twos (visual/model/stance.blood), effects are drawn (visual/toon/fury.blood), the stones are from tools/anime/ruins.py.
+namespace demos
+
+priv const HERO: u64 = 903001
+const RIVAL: u64 = 903002
+priv const STONES: [(u64, str); 6] = [(903003, "pillar-tall.glb"), (903004, "pillar-mid.glb"), (903005, "pillar-low.glb"), (903006, "gate.glb"), (903007, "fallen.glb"), (903008, "rubble.glb")]
+priv const HERO_CARD: str = r#"{"format":"VRM 0.x","clips":[],"faces":[{"name":"neutral","group":"mood"},{"name":"aa","group":"mouth"},{"name":"ih","group":"mouth"},{"name":"ou","group":"mouth"},{"name":"ee","group":"mouth"},{"name":"oh","group":"mouth"},{"name":"blink","group":"eyes"},{"name":"blinkLeft","group":"eyes"},{"name":"blinkRight","group":"eyes"},{"name":"angry","group":"mood"},{"name":"relaxed","group":"mood"},{"name":"happy","group":"mood"},{"name":"sad","group":"mood"},{"name":"surprised","group":"mood"}],"shapes":[],"bones":[{"name":"J_Bip_C_Hips","limb":"hips"},{"name":"J_Bip_C_Spine","limb":"spine"},{"name":"J_Bip_C_Chest","limb":"chest"},{"name":"J_Bip_C_UpperChest","limb":"upperChest"},{"name":"J_Bip_C_Neck","limb":"neck"},{"name":"J_Bip_C_Head","limb":"head"},{"name":"J_Adj_L_FaceEye","limb":"leftEye"},{"name":"J_Adj_R_FaceEye","limb":"rightEye"},{"name":"J_Bip_L_Shoulder","limb":"leftShoulder"},{"name":"J_Bip_L_UpperArm","limb":"leftUpperArm"},{"name":"J_Bip_L_LowerArm","limb":"leftLowerArm"},{"name":"J_Bip_L_Hand","limb":"leftHand"},{"name":"J_Bip_L_Index1","limb":"leftIndexProximal"},{"name":"J_Bip_L_Index2","limb":"leftIndexIntermediate"},{"name":"J_Bip_L_Index3","limb":"leftIndexDistal"},{"name":"J_Bip_L_Little1","limb":"leftLittleProximal"},{"name":"J_Bip_L_Little2","limb":"leftLittleIntermediate"},{"name":"J_Bip_L_Little3","limb":"leftLittleDistal"},{"name":"J_Bip_L_Middle1","limb":"leftMiddleProximal"},{"name":"J_Bip_L_Middle2","limb":"leftMiddleIntermediate"},{"name":"J_Bip_L_Middle3","limb":"leftMiddleDistal"},{"name":"J_Bip_L_Ring1","limb":"leftRingProximal"},{"name":"J_Bip_L_Ring2","limb":"leftRingIntermediate"},{"name":"J_Bip_L_Ring3","limb":"leftRingDistal"},{"name":"J_Bip_L_Thumb1","limb":"leftThumbMetacarpal"},{"name":"J_Bip_L_Thumb2","limb":"leftThumbProximal"},{"name":"J_Bip_L_Thumb3","limb":"leftThumbDistal"},{"name":"J_Bip_R_Shoulder","limb":"rightShoulder"},{"name":"J_Bip_R_UpperArm","limb":"rightUpperArm"},{"name":"J_Bip_R_LowerArm","limb":"rightLowerArm"},{"name":"J_Bip_R_Hand","limb":"rightHand"},{"name":"J_Bip_R_Index1","limb":"rightIndexProximal"},{"name":"J_Bip_R_Index2","limb":"rightIndexIntermediate"},{"name":"J_Bip_R_Index3","limb":"rightIndexDistal"},{"name":"J_Bip_R_Little1","limb":"rightLittleProximal"},{"name":"J_Bip_R_Little2","limb":"rightLittleIntermediate"},{"name":"J_Bip_R_Little3","limb":"rightLittleDistal"},{"name":"J_Bip_R_Middle1","limb":"rightMiddleProximal"},{"name":"J_Bip_R_Middle2","limb":"rightMiddleIntermediate"},{"name":"J_Bip_R_Middle3","limb":"rightMiddleDistal"},{"name":"J_Bip_R_Ring1","limb":"rightRingProximal"},{"name":"J_Bip_R_Ring2","limb":"rightRingIntermediate"},{"name":"J_Bip_R_Ring3","limb":"rightRingDistal"},{"name":"J_Bip_R_Thumb1","limb":"rightThumbMetacarpal"},{"name":"J_Bip_R_Thumb2","limb":"rightThumbProximal"},{"name":"J_Bip_R_Thumb3","limb":"rightThumbDistal"},{"name":"J_Bip_L_UpperLeg","limb":"leftUpperLeg"},{"name":"J_Bip_L_LowerLeg","limb":"leftLowerLeg"},{"name":"J_Bip_L_Foot","limb":"leftFoot"},{"name":"J_Bip_L_ToeBase","limb":"leftToes"},{"name":"J_Bip_R_UpperLeg","limb":"rightUpperLeg"},{"name":"J_Bip_R_LowerLeg","limb":"rightLowerLeg"},{"name":"J_Bip_R_Foot","limb":"rightFoot"},{"name":"J_Bip_R_ToeBase","limb":"rightToes"}],"materials":[{"name":"M00_000_00_FaceBrow_00_FACE","color":1581663743,"look":"toon","picture":true},{"name":"M00_000_00_FaceMouth_00_FACE","color":4294967295,"look":"toon","picture":true},{"name":"M00_000_00_EyeIris_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"M00_000_00_EyeHighlight_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"M00_000_00_EyeWhite_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"M00_000_00_Face_00_SKIN","color":4294967295,"look":"toon","picture":true},{"name":"M00_000_00_FaceEyelash_00_FACE","color":1581663743,"look":"toon","picture":true},{"name":"M00_000_00_FaceEyeline_00_FACE","color":1581663743,"look":"toon","picture":true},{"name":"M00_000_00_EyeExtra_01_EYE","color":4294967295,"look":"toon","picture":true},{"name":"M00_001_01_Body_00_SKIN","color":4294967295,"look":"toon","picture":true},{"name":"M00_006_01_Tops_01_CLOTH","color":4294967295,"look":"toon","picture":true},{"name":"M00_001_01_Bottoms_01_CLOTH","color":4294967295,"look":"toon","picture":true},{"name":"M00_001_01_Shoes_01_CLOTH","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_Hair_00_HAIR","color":4294967295,"look":"toon","picture":true}],"pieces":[{"name":"Face","hidden":false},{"name":"Face 2","hidden":false},{"name":"Face 3","hidden":false},{"name":"Face 4","hidden":false},{"name":"Face 5","hidden":false},{"name":"Face 6","hidden":false},{"name":"Face 7","hidden":false},{"name":"Face 8","hidden":false},{"name":"Face 9","hidden":false},{"name":"Face 10","hidden":false},{"name":"Body","hidden":false},{"name":"Body 2","hidden":false},{"name":"Body 3","hidden":false},{"name":"Body 4","hidden":false},{"name":"Body 5","hidden":false},{"name":"Body 6","hidden":false},{"name":"Body 7","hidden":false},{"name":"Hair001","hidden":false},{"name":"Hair001 2","hidden":false},{"name":"Hair001 3","hidden":false},{"name":"Hair001 4","hidden":false},{"name":"Hair001 5","hidden":false},{"name":"Hair001 6","hidden":false},{"name":"Hair001 7","hidden":false},{"name":"Hair001 8","hidden":false},{"name":"Hair001 9","hidden":false},{"name":"Hair001 27","hidden":false},{"name":"Hair001 28","hidden":false},{"name":"Hair001 29","hidden":false},{"name":"Hair001 30","hidden":false},{"name":"Hair001 31","hidden":false},{"name":"Hair001 32","hidden":false},{"name":"Hair001 33","hidden":false},{"name":"Hair001 34","hidden":false},{"name":"Hair001 35","hidden":false},{"name":"Hair001 36","hidden":false},{"name":"Hair001 37","hidden":false},{"name":"Hair001 38","hidden":false},{"name":"Hair001 39","hidden":false},{"name":"Hair001 40","hidden":false},{"name":"Hair001 41","hidden":false},{"name":"Hair001 42","hidden":false},{"name":"Hair001 43","hidden":false},{"name":"Hair001 44","hidden":false},{"name":"Hair001 45","hidden":false},{"name":"Hair001 46","hidden":false},{"name":"Hair001 47","hidden":false},{"name":"Hair001 48","hidden":false},{"name":"Hair001 49","hidden":false},{"name":"Hair001 50","hidden":false},{"name":"Hair001 51","hidden":false},{"name":"Hair001 52","hidden":false},{"name":"Hair001 53","hidden":false},{"name":"Hair001 54","hidden":false},{"name":"Hair001 55","hidden":false},{"name":"Hair001 56","hidden":false},{"name":"Hair001 57","hidden":false},{"name":"Hair001 58","hidden":false},{"name":"Hair001 59","hidden":false},{"name":"Hair001 60","hidden":false},{"name":"Hair001 61","hidden":false},{"name":"Hair001 62","hidden":false},{"name":"Hair001 63","hidden":false},{"name":"Hair001 64","hidden":false},{"name":"Hair001 65","hidden":false},{"name":"Hair001 66","hidden":false},{"name":"Hair001 67","hidden":false},{"name":"Hair001 68","hidden":false},{"name":"Hair001 69","hidden":false},{"name":"Hair001 70","hidden":false},{"name":"Hair001 71","hidden":false},{"name":"Hair001 72","hidden":false},{"name":"Hair001 73","hidden":false},{"name":"Hair001 74","hidden":false},{"name":"Hair001 75","hidden":false},{"name":"Hair001 76","hidden":false},{"name":"Hair001 77","hidden":false},{"name":"Hair001 78","hidden":false},{"name":"Hair001 79","hidden":false},{"name":"Hair001 80","hidden":false},{"name":"Hair001 81","hidden":false},{"name":"Hair001 82","hidden":false},{"name":"Hair001 83","hidden":false},{"name":"Hair001 84","hidden":false},{"name":"Hair001 85","hidden":false},{"name":"Hair001 86","hidden":false},{"name":"Hair001 87","hidden":false},{"name":"Hair001 88","hidden":false},{"name":"Hair001 89","hidden":false},{"name":"Hair001 90","hidden":false},{"name":"Hair001 91","hidden":false},{"name":"Hair001 92","hidden":false},{"name":"Hair001 93","hidden":false},{"name":"Hair001 94","hidden":false},{"name":"Hair001 95","hidden":false},{"name":"Hair001 96","hidden":false},{"name":"Hair001 97","hidden":false},{"name":"Hair001 98","hidden":false},{"name":"Hair001 99","hidden":false},{"name":"Hair001 100","hidden":false},{"name":"Hair001 101","hidden":false},{"name":"Hair001 102","hidden":false},{"name":"Hair001 103","hidden":false},{"name":"Hair001 104","hidden":false},{"name":"Hair001 105","hidden":false},{"name":"Hair001 106","hidden":false},{"name":"Hair001 107","hidden":false},{"name":"Hair001 108","hidden":false},{"name":"Hair001 109","hidden":false},{"name":"Hair001 110","hidden":false},{"name":"Hair001 111","hidden":false},{"name":"Hair001 112","hidden":false},{"name":"Hair001 113","hidden":false},{"name":"Hair001 114","hidden":false},{"name":"Hair001 115","hidden":false},{"name":"Hair001 116","hidden":false},{"name":"Hair001 117","hidden":false},{"name":"Hair001 118","hidden":false},{"name":"Hair001 119","hidden":false},{"name":"Hair001 120","hidden":false},{"name":"Hair001 121","hidden":false},{"name":"Hair001 122","hidden":false},{"name":"Hair001 123","hidden":false},{"name":"Hair001 124","hidden":false},{"name":"Hair001 125","hidden":false},{"name":"Hair001 126","hidden":false},{"name":"Hair001 127","hidden":false},{"name":"Hair001 128","hidden":false},{"name":"Hair001 129","hidden":false},{"name":"Hair001 130","hidden":false},{"name":"Hair001 131","hidden":false}],"sways":true,"low":[-0.7816996523421231,0.000494730619615788,-0.15270855851854293],"high":[0.780682095370218,1.8066836691290162,0.18053149546592379],"triangles":24858,"vertices":17669,"missing":[],"title":"HairSample_Male","author":"VRoidプロジェクト","license":"CC0","link":""}"#
+const RIVAL_CARD: str = r#"{"format":"VRM 0.x","clips":[],"faces":[{"name":"neutral","group":"mood"},{"name":"aa","group":"mouth"},{"name":"ih","group":"mouth"},{"name":"ou","group":"mouth"},{"name":"ee","group":"mouth"},{"name":"oh","group":"mouth"},{"name":"blink","group":"eyes"},{"name":"blinkLeft","group":"eyes"},{"name":"blinkRight","group":"eyes"},{"name":"angry","group":"mood"},{"name":"relaxed","group":"mood"},{"name":"happy","group":"mood"},{"name":"sad","group":"mood"},{"name":"surprised","group":"mood"},{"name":"Extra","group":"other"}],"shapes":[],"bones":[{"name":"J_Bip_C_Hips","limb":"hips"},{"name":"J_Bip_C_Spine","limb":"spine"},{"name":"J_Bip_C_Chest","limb":"chest"},{"name":"J_Bip_C_UpperChest","limb":"upperChest"},{"name":"J_Bip_C_Neck","limb":"neck"},{"name":"J_Bip_C_Head","limb":"head"},{"name":"J_Adj_L_FaceEye","limb":"leftEye"},{"name":"J_Adj_R_FaceEye","limb":"rightEye"},{"name":"J_Bip_L_Shoulder","limb":"leftShoulder"},{"name":"J_Bip_L_UpperArm","limb":"leftUpperArm"},{"name":"J_Bip_L_LowerArm","limb":"leftLowerArm"},{"name":"J_Bip_L_Hand","limb":"leftHand"},{"name":"J_Bip_L_Index1","limb":"leftIndexProximal"},{"name":"J_Bip_L_Index2","limb":"leftIndexIntermediate"},{"name":"J_Bip_L_Index3","limb":"leftIndexDistal"},{"name":"J_Bip_L_Little1","limb":"leftLittleProximal"},{"name":"J_Bip_L_Little2","limb":"leftLittleIntermediate"},{"name":"J_Bip_L_Little3","limb":"leftLittleDistal"},{"name":"J_Bip_L_Middle1","limb":"leftMiddleProximal"},{"name":"J_Bip_L_Middle2","limb":"leftMiddleIntermediate"},{"name":"J_Bip_L_Middle3","limb":"leftMiddleDistal"},{"name":"J_Bip_L_Ring1","limb":"leftRingProximal"},{"name":"J_Bip_L_Ring2","limb":"leftRingIntermediate"},{"name":"J_Bip_L_Ring3","limb":"leftRingDistal"},{"name":"J_Bip_L_Thumb1","limb":"leftThumbMetacarpal"},{"name":"J_Bip_L_Thumb2","limb":"leftThumbProximal"},{"name":"J_Bip_L_Thumb3","limb":"leftThumbDistal"},{"name":"J_Bip_R_Shoulder","limb":"rightShoulder"},{"name":"J_Bip_R_UpperArm","limb":"rightUpperArm"},{"name":"J_Bip_R_LowerArm","limb":"rightLowerArm"},{"name":"J_Bip_R_Hand","limb":"rightHand"},{"name":"J_Bip_R_Index1","limb":"rightIndexProximal"},{"name":"J_Bip_R_Index2","limb":"rightIndexIntermediate"},{"name":"J_Bip_R_Index3","limb":"rightIndexDistal"},{"name":"J_Bip_R_Little1","limb":"rightLittleProximal"},{"name":"J_Bip_R_Little2","limb":"rightLittleIntermediate"},{"name":"J_Bip_R_Little3","limb":"rightLittleDistal"},{"name":"J_Bip_R_Middle1","limb":"rightMiddleProximal"},{"name":"J_Bip_R_Middle2","limb":"rightMiddleIntermediate"},{"name":"J_Bip_R_Middle3","limb":"rightMiddleDistal"},{"name":"J_Bip_R_Ring1","limb":"rightRingProximal"},{"name":"J_Bip_R_Ring2","limb":"rightRingIntermediate"},{"name":"J_Bip_R_Ring3","limb":"rightRingDistal"},{"name":"J_Bip_R_Thumb1","limb":"rightThumbMetacarpal"},{"name":"J_Bip_R_Thumb2","limb":"rightThumbProximal"},{"name":"J_Bip_R_Thumb3","limb":"rightThumbDistal"},{"name":"J_Bip_L_UpperLeg","limb":"leftUpperLeg"},{"name":"J_Bip_L_LowerLeg","limb":"leftLowerLeg"},{"name":"J_Bip_L_Foot","limb":"leftFoot"},{"name":"J_Bip_L_ToeBase","limb":"leftToes"},{"name":"J_Bip_R_UpperLeg","limb":"rightUpperLeg"},{"name":"J_Bip_R_LowerLeg","limb":"rightLowerLeg"},{"name":"J_Bip_R_Foot","limb":"rightFoot"},{"name":"J_Bip_R_ToeBase","limb":"rightToes"}],"materials":[{"name":"F00_000_00_FaceMouth_00_FACE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_EyeWhite_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_FaceEyeline_00_FACE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_FaceEyelash_00_FACE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_FaceBrow_00_FACE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_EyeIris_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_EyeHighlight_00_EYE","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_Face_00_SKIN","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_00_EyeExtra_01_EYE","color":4294967295,"look":"toon","picture":true},{"name":"F00_002_02_Body_00_SKIN","color":4294967295,"look":"toon","picture":true},{"name":"F00_002_01_Tops_01_CLOTH","color":4294967295,"look":"toon","picture":true},{"name":"F00_002_01_Shoes_01_CLOTH","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_HairBack_00_HAIR","color":4292537087,"look":"toon","picture":true},{"name":"F00_000_Hair_00_HAIR_01","color":4294967295,"look":"toon","picture":true},{"name":"F00_000_Hair_00_HAIR_02","color":4294967295,"look":"toon","picture":true}],"pieces":[{"name":"Face","hidden":false},{"name":"Face 2","hidden":false},{"name":"Face 3","hidden":false},{"name":"Face 4","hidden":false},{"name":"Face 5","hidden":false},{"name":"Face 6","hidden":false},{"name":"Face 7","hidden":false},{"name":"Face 8","hidden":false},{"name":"Face 9","hidden":false},{"name":"Face 10","hidden":false},{"name":"Body","hidden":false},{"name":"Body 2","hidden":false},{"name":"Body 3","hidden":false},{"name":"Body 4","hidden":false},{"name":"Body 5","hidden":false},{"name":"Body 6","hidden":false},{"name":"Body 7","hidden":false},{"name":"Hair001","hidden":false},{"name":"Hair001 2","hidden":false},{"name":"Hair001 3","hidden":false},{"name":"Hair001 4","hidden":false},{"name":"Hair001 5","hidden":false},{"name":"Hair001 6","hidden":false},{"name":"Hair001 7","hidden":false},{"name":"Hair001 8","hidden":false},{"name":"Hair001 9","hidden":false},{"name":"Hair001 27","hidden":false},{"name":"Hair001 28","hidden":false},{"name":"Hair001 29","hidden":false},{"name":"Hair001 30","hidden":false},{"name":"Hair001 31","hidden":false},{"name":"Hair001 32","hidden":false},{"name":"Hair001 33","hidden":false},{"name":"Hair001 34","hidden":false},{"name":"Hair001 35","hidden":false},{"name":"Hair001 36","hidden":false},{"name":"Hair001 37","hidden":false},{"name":"Hair001 38","hidden":false},{"name":"Hair001 39","hidden":false},{"name":"Hair001 40","hidden":false},{"name":"Hair001 41","hidden":false},{"name":"Hair001 42","hidden":false},{"name":"Hair001 43","hidden":false},{"name":"Hair001 44","hidden":false},{"name":"Hair001 45","hidden":false},{"name":"Hair001 46","hidden":false},{"name":"Hair001 47","hidden":false},{"name":"Hair001 48","hidden":false},{"name":"Hair001 49","hidden":false},{"name":"Hair001 50","hidden":false},{"name":"Hair001 51","hidden":false},{"name":"Hair001 52","hidden":false},{"name":"Hair001 53","hidden":false},{"name":"Hair001 54","hidden":false},{"name":"Hair001 55","hidden":false},{"name":"Hair001 56","hidden":false},{"name":"Hair001 57","hidden":false},{"name":"Hair001 58","hidden":false},{"name":"Hair001 59","hidden":false},{"name":"Hair001 60","hidden":false},{"name":"Hair001 61","hidden":false},{"name":"Hair001 62","hidden":false},{"name":"Hair001 63","hidden":false}],"sways":true,"low":[-0.692471961199105,-0.0000956175102406366,-0.4035589884060789],"high":[0.6914728182821692,1.7324048308549806,0.32941364456369554],"triangles":33750,"vertices":23888,"missing":[],"title":"AvatarSample_D","author":"VRoidプロジェクト","license":"CC0","link":""}"#
+priv const FIRE: str = "color=FFF7DC|color2=FFB638|color3=FF5426|ink=5A1230"
+priv const COLD: str = "color=F6EEFF|color2=B796FF|color3=5B2CF0|ink=1C0F45"
+priv const SPRAY: str = "color=FFFFFF|color2=FFE3DC|color3=F2C4CE|ink=8E6FA8"
+priv const MIST: str = "color=FFFFFF|color2=DDE8FF|color3=A9BCF6|ink=4C4FA8"
+
+/// What stands or moves in a cut and is seen again in the water.
+struct Cut { cam: u64, twice: Vec<u64> = [], mood: Mood = Mood {}, ones: bool = false }
+/// The light of a part of the story: the sky from the horizon up, the moon and its ring, clouds in light and shade, the water, and what falls on people as shadow and edge.
+struct Mood { low: str = "FF9C6B", mid: str = "B5468C", high: str = "251F5E", moon: str = "FFF1D6", ring: str = "FFC9A0", cloud: str = "FFBFA0", under: str = "C9708F", water: str = "4A2F7E", shade: str = "8C62B4", edge: str = "FFD3A0", sky: str = "", deep: u32 = 0x251F5EFF }
+/// Dusk while they look at each other; cold as long as Yoru has the fight in hand; almost no light where Ren is down; embers from the moment Ren burns; morning after it.
+priv fn mood_of(name: str) -> Mood {
+    let n = name.split(" ")[0]
+    if " 06 07 08 08b 09 10 10b 11 12 ".contains(" $n ") { return Mood { low: "6C8FE8", mid: "3B39A6", high: "0F0E3A", moon: "EEF4FF", ring: "93A8FF", cloud: "8FA2F4", under: "4C49B4", water: "1C1C66", shade: "4E4CB0", edge: "CFE0FF", deep: 0x0F0E3AFF, sky: "calm" } }
+    if " 13 13b 14 ".contains(" $n ") { return Mood { low: "51608F", mid: "272C5E", high: "0A0C24", moon: "C9D3EE", ring: "5D6A9C", cloud: "5C6799", under: "303468", water: "10122E", shade: "3C4280", edge: "AEBEF0", deep: 0x0A0C24FF, sky: "heavy" } }
+    if " 15 15b 17 18 18b 20a ".contains(" $n ") { return Mood { low: "F0532C", mid: "6A1636", high: "150818", moon: "FFD08A", ring: "F0663A", cloud: "B23E46", under: "4A1232", water: "2A0A20", shade: "6E2C58", edge: "FFB347", deep: 0x150818FF, sky: "storm" } }
+    if n == "16" { return Mood { low: "8C5CF0", mid: "3E1A86", high: "0F0828", moon: "E6DAFF", ring: "8C6CF0", cloud: "7A5AD8", under: "351A78", water: "170A3C", shade: "4A2FA0", edge: "D9C8FF", deep: 0x0F0828FF, sky: "storm" } }
+    if " 22b 23 23a 23b 23c 23d 24 ".contains(" $n ") { return Mood { low: "FFE6B0", mid: "FFA892", high: "6D86DC", moon: "FFFDF2", ring: "FFE9BE", cloud: "FFF3DE", under: "F2AFAE", water: "7C86CC", shade: "9A84CC", edge: "FFF3CF", deep: 0x6D86DCFF, sky: "dawn" } }
+    Mood {}
+}
+
+/// Key poses as on a timesheet: "0: Guard | 0.5 out: Wind up; hip 0 -0.2 0 | 0.62 hold: Punch". The easing is the way to the next one; without one the drawing stands.
+priv fn poses(mut s: state.State, id: u64, plan: str) {
+    for item in plan.split("|") {
+        let half = item.split(":")
+        if half.len() != 2 { continue }
+        let w = half[0].trim().split(" ")
+        let t = kit.read_num(w[0], 0.0)
+        let _ok = s.project.set_value(id, "pose", t, .Text(half[1].trim().clone()), true)
+        let e = doc.parse_ease(if w.len() > 1 { w[1] } else { "hold" }) ?? doc.Ease.Hold
+        let k: u64 = 0
+        if s.project.layer(id) is .Some(l) { k = l.key_at("pose", t) }
+        if k != 0 { s.project.set_ease([k], e) }
+    }
+}
+priv fn dress_in(mut s: state.State, id: u64, kind: str, sets: str) {
+    let _ok = s.project.edit(id) { mut l, mut n =>
+        let k = n
+        n += 1
+        studio.wear_one(mut l, kind, k, 0, 0.0, 10.0, 10.0, mut n)
+        for w in sets.split("|") { let kv = w.split("="); if kv.len() == 2 { l.put_base(fx.key_of(kind, k, kv[0]), if fx_text(kv[0]) { .Text(kv[1].clone()) } else { .Num(kit.read_num(kv[1], 0.0)) }) } }
+    }
+}
+priv fn fx_text(key: str) -> bool { key == "mode" || key == "on" }
+/// Somebody of the cast on the ground at x, z. ry 90 looks to the right.
+priv fn fighter(mut s: state.State, mut c: Cut, id: u64, line: str, plan: str) -> u64 {
+    let hero = id == HERO
+    let l = stand(mut s, "${doc.model_part(id)}|name=${if hero { "Ren" } else { "Yoru" }}|size=5|y=2.5|sway=${if hero { "120" } else { "45" }}|act=100|outline=210|cel=1|cel_yaw=${if hero { "62" } else { "-62" }}|cel_up=28|cel_flat=${if hero { "92" } else { "46" }}|cel_shade=${c.mood.shade}|cel_rim=24|cel_rim_color=${c.mood.edge}|$line", 0)
+    if hero { dye(mut s, l, "mat.M00_006_01_Tops_01_CLOTH.color", 0xFF7A3CFF); dye(mut s, l, "mat.M00_001_01_Bottoms_01_CLOTH.color", 0xC8B6E8FF) }
+    else { dye(mut s, l, "mat.F00_002_01_Tops_01_CLOTH.color", 0xD8CCFFFF) }
+    poses(mut s, l, plan)
+    // Blows and flights get every drawing; acting stands on twos.
+    if !c.ones { dress_in(mut s, l, "twos", "") }
+    c.twice.push(l)
+    l
+}
+/// Two cuts on the cheek: they stay until the end.
+priv fn hurt(mut s: state.State, on: u64) {
+    for (x, y, l, r) in [(-0.15f64, 0.06f64, 0.12f64, -20.0f64), (-0.14, 0.02, 0.08, -26.0)] {
+        let id = stand(mut s, "rect|name=Cut|w=$l|h=0.011|radius=0.005|x=$x|y=$y|z=-0.3|rz=$r|color=8E2436", 0)
+        let _ok = s.project.edit(id) { mut k, mut _n => 
+            k.parent = on
+            k.joint = "head"
+        }
+    }
+}
+/// The trail of a fist or foot between two moments.
+priv fn smear(mut s: state.State, on: u64, limb: str, colors: str, wide: f64, from: f64, to: f64) {
+    let id = stand(mut s, "limb-smear|name=Smear|limb=$limb|wide=$wide|long=0.09|holds=Ones|$colors", 0)
+    let _ok = s.project.edit(id) { mut l, mut _n => 
+        l.parent = on
+        l.start = from
+        l.end = to
+    }
+    dress_in(mut s, id, "glow", "")
+}
+priv fn effect(mut s: state.State, kind: str, colors: str, line: str) -> u64 { stand(mut s, "anime-effect|name=$kind|kind=$kind|$colors|$line", 0) }
+priv fn rock(mut s: state.State, mut c: Cut, which: u64, line: str) -> u64 { let l = stand(mut s, "${doc.model_part(STONES[which].0)}|name=Stones|$line", 0); c.twice.push(l); l }
+
+/// A new cut with the place in it: painted sky, moon and towers of cloud far behind, water below. `face` turns the painting to where the camera looks, `moon` is where the moon stands in it.
+priv fn cut_of(mut s: state.State, name: str, long: f64, face: f64, moon: f64) -> Cut {
+    let m = mood_of(name)
+    let cam = studio.scene(mut s, name, m.deep, long)
+    if s.project.scene_at(s.project.active) is .Some(i) { s.project.scenes[i].fps = 24; s.project.scenes[i].cam.put_base("ground", .Text("Nothing")) }
+    let c = Cut { cam, mood: m.clone(), ones: " 08b 09 10 11 12 18 18b 19b 20a 20 22b 23 ".contains(" ${name.split(" ")[0]} ") }
+    let far = stand(mut s, "null|name=Painted sky|ry=$face", 0)
+    let sky = stand(mut s, "gradient|name=Dusk|style=Linear|angle=180|speed=0|w=60|h=24|sx=24|sy=4|y=47|z=-92|color=${m.low}|color2=${m.mid}|color3=${m.high}", far)
+    let _halo = stand(mut s, "ellipse|name=Halo|w=30|h=30|sx=1.36|sy=1.36|x=$moon|y=19|z=-91|color=${m.ring}|opacity=26", far)
+    let _moon = stand(mut s, "ellipse|name=Moon|w=30|h=30|x=$moon|y=19|z=-90|color=${m.moon}", far)
+    // Every act has a sky of its own: towers at dusk, thin bands at night, a lid of cloud where Ren is down, a storm round the light, wisps in the morning.
+    let paint = "color3=${m.cloud}|ink=${m.under}"
+    if m.sky == "storm" {
+        let _s = stand(mut s, "anime-effect|name=Storm|kind=Storm sky|long=13|size=9|seed=6|x=$moon|y=19|z=-90.6|$paint|opacity=85", far)
+        let _l = stand(mut s, "anime-effect|name=Clouds far|kind=Cloud bank|long=16|size=5|seed=4|y=-1|z=-84|color3=${m.under}|ink=${m.high}", far)
+    } else if m.sky == "calm" {
+        let _s = stand(mut s, "anime-effect|name=Bands|kind=Cloud strokes|long=14|size=9|seed=5|y=2|z=-90.6|$paint|opacity=70", far)
+        let _l = stand(mut s, "anime-effect|name=Clouds far|kind=Cloud bank|long=16|size=5|seed=4|y=-1|z=-84|color3=${m.under}|ink=${m.mid}", far)
+        for i in 0u64..46 {
+            let (x, y) = ((i * 37 % 97).to_f64() * 2.3 - 110.0, 26.0 + (i * 53 % 61).to_f64() * 0.8)
+            let big = 0.25 + (i % 4).to_f64() * 0.14
+            let _st = stand(mut s, "ellipse|name=Star|w=$big|h=$big|x=$x|y=$y|z=-91.5|color=${m.moon}|opacity=80", far)
+        }
+    } else if m.sky == "heavy" {
+        let _s = stand(mut s, "anime-effect|name=Lid|kind=Cloud strokes|long=13|size=10|seed=9|y=66|sy=-1|z=-90.6|$paint", far)
+    } else if m.sky == "dawn" {
+        let _s = stand(mut s, "anime-effect|name=Wisps|kind=Cloud strokes|long=14|size=9|seed=14|y=8|z=-90.6|$paint|opacity=90", far)
+        let _l = stand(mut s, "anime-effect|name=Clouds far|kind=Cloud bank|long=16|size=5|seed=4|y=-1|z=-84|$paint", far)
+    } else {
+        let _l = stand(mut s, "anime-effect|name=Clouds far|kind=Cloud bank|long=16|size=9|seed=4|y=-1|z=-84|color3=${m.under}|ink=${m.mid}", far)
+        let _c = stand(mut s, "anime-effect|name=Clouds|kind=Cloud bank|long=5|size=12|seed=12|x=-44|y=-1|z=-76|$paint", far)
+        let _s = stand(mut s, "anime-effect|name=Bands|kind=Cloud strokes|long=14|size=9|seed=3|y=14|z=-90.6|$paint|opacity=50", far)
+    }
+    // Air in front of the clouds: they stand far away.
+    let _h1 = stand(mut s, "rect|name=Haze|w=30|h=5|radius=0|sx=24|y=2|z=-70|color=${m.low}|opacity=30", far)
+    let _h2 = stand(mut s, "rect|name=Haze high|w=30|h=11|radius=0|sx=24|y=4|z=-70.5|color=${m.low}|opacity=20", far)
+    let _k = sky
+    c.twice.push(far)
+    c
+}
+/// The water, once everything stands: the same again upside down, under a sheet of colour, with light on it.
+priv fn flood(mut s: state.State, c: Cut) {
+    let under = stand(mut s, "null|name=In the water|sy=-1", 0)
+    let at = s.at()
+    let (from, to): (Vec<u64>, Vec<u64>) = ([], [])
+    let all: Vec<doc.Layer> = []
+    for l in s.project.scenes[at].layers { if c.twice.contains(l.id) || from.contains(l.parent) || c.twice.contains(l.parent) { from.push(l.id); all.push(l.clone()) } }
+    for _l in all { to.push(s.project.fresh_id()) }
+    for i in 0..all.len() {
+        all[i].id = to[i]
+        all[i].name = "${all[i].name} below"
+        let up = under
+        for k in 0..from.len() { if from[k] == all[i].parent { up = to[k] } }
+        all[i].parent = up
+        for t in mut all[i].tracks { for k in mut t.keys { k.id = s.project.fresh_id() } }
+    }
+    for l in all { s.project.scenes[at].layers.push(l.clone()) }
+    let _w = stand(mut s, "rect|name=Water|w=30|h=30|radius=0|sx=24|sy=24|rx=-90|y=0|color=${c.mood.water}|opacity=58", 0)
+    let _g = stand(mut s, "anime-effect|name=Glints|kind=Water glints|long=9|size=2.4|rx=-90|y=0.02|z=-14|holds=Fours|color=${c.mood.moon}|color2=${c.mood.low}|opacity=55", 0)
+}
+
+priv fn build_anime(mut s: state.State) {
+    s.project.name = "Mirror tide"
+    for (id, name, card) in [(HERO, "hero.vrm", HERO_CARD), (RIVAL, "villain.vrm", RIVAL_CARD)] {
+        let c = std.json.decode<doc.Card>(card) catch { _ => return }
+        s.project.assets.push(doc.Asset { id: id, name: name.clone(), kind: "model", card: move c })
+    }
+    for (id, name) in STONES { s.project.assets.push(doc.Asset { id: id, name: name.clone(), kind: "model", card: doc.Card { format: "3D model" } }) }
+    let first: u64 = 0
+    cut_wide(mut s)
+    first = s.project.active
+    cut_eyes(mut s)
+    cut_yoru(mut s)
+    cut_fist(mut s)
+    cut_foot(mut s)
+    cut_step(mut s)
+    cut_run(mut s)
+    cut_cast(mut s)
+    cut_dodge(mut s)
+    cut_above(mut s)
+    cut_aside(mut s)
+    cut_punch(mut s)
+    hit_guard(mut s)
+    cut_flurry(mut s)
+    hit_chin(mut s)
+    cut_smile(mut s)
+    cut_kick(mut s)
+    hit_gut(mut s)
+    let breaks: Vec<Fracture> = []
+    cut_thrown(mut s, mut breaks)
+    cut_kneel(mut s)
+    cut_grip(mut s)
+    cut_eye(mut s)
+    cut_power(mut s)
+    cut_notice(mut s)
+    cut_aim(mut s, false)
+    cut_aim(mut s, true)
+    cut_clash(mut s)
+    cut_heels(mut s)
+    cut_shout(mut s)
+    cut_strain(mut s)
+    cut_break(mut s)
+    cut_through(mut s)
+    cut_lands(mut s)
+    cut_blown(mut s, mut breaks)
+    cut_burst(mut s)
+    cut_beaten(mut s)
+    cut_hand(mut s)
+    cut_clasp(mut s)
+    cut_walk(mut s)
+    cut_after(mut s)
+    reel_of(mut s, breaks)
+    anime_notes(mut s.project, breaks)
+    s.project.boards = anime_boards(s.project)
+    s.project.active = first
+    s.sel.clear()
+    s.t = 0.0
+}
+/// 1. Two small figures under a moon that is too large.
+priv fn cut_wide(mut s: state.State) {
+    let c = cut_of(mut s, "01 Mirror tide", 4.0, 0.0, 6.0)
+    let _a = rock(mut s, mut c, 0, "size=15|x=-15|y=7.3|z=-14|ry=20")
+    let _b = rock(mut s, mut c, 3, "size=11|x=16|y=5.2|z=-20|ry=-24")
+    let _d = rock(mut s, mut c, 4, "size=2.4|x=11|y=0.9|z=2|ry=30")
+    let _e = rock(mut s, mut c, 1, "size=8|x=-24|y=3.8|z=-26")
+    let _h = fighter(mut s, mut c, HERO, "x=-6.5|ry=80|wind=60", "0: Look away; head 0 4 0; turn 0 0 0")
+    let _r = fighter(mut s, mut c, RIVAL, "x=6.5|ry=-80|wind=60", "0: Float; hip 0 0.3 0")
+    let _n = rock(mut s, mut c, 4, "size=3.4|x=-9|y=0.9|z=13|ry=-20")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -2.4 0.3,0,0.4,1; x 4 1.2; y 0 0.7 0.3,0,0.4,1; y 4 2.6; z 0 26 0.3,0,0.4,1; z 4 20; tx 0 0; ty 0 5.2; tz 0 0; fov 0 40")
+}
+/// 2. Ren.
+priv fn cut_eyes(mut s: state.State) {
+    let c = cut_of(mut s, "02 Ren", 2.0, -20.0, 22.0)
+    let h = fighter(mut s, mut c, HERO, "ry=30|wind=80", "0 0.3,0,0.1,1: Stand; head -14 6 0; rh 0.3 -0.7 0; rp 80 0 1 | 0.36: Stand; body 10 4 0; head -8 6 0; rh 0.9 -0.02 0.05; rp 80 0 1; big 1 1.35 1 1")
+    studio.keys(mut s, h, "f.angry 0 55; f.blink 0.7 0 hold; f.blink 0.79 100 hold; f.blink 0.88 0 hold")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -1.2 linear; x 2 -1.1; y 0 3.9; z 0 5.2 linear; z 2 4.9; tx 0 0.55; ty 0 4.1; tz 0 0; fov 0 34")
+}
+/// The scene clocks need not match the reel. One row describes what both actors do on
+/// one output frame. Each actor gets ordinary editable pose keys, with no hidden clock.
+priv fn exchange(start: f64, from: f64, rows: Vec<(u64, str, str, str)>) -> (str, str) {
+    let ren: Vec<str> = []
+    let yoru: Vec<str> = []
+    for (frame, ease, a, b) in rows {
+        let at = kit.num(fight_time(frame) - start + from, 6)
+        if !a.is_empty() { ren.push("$at $ease: $a") }
+        if !b.is_empty() { yoru.push("$at $ease: $b") }
+    }
+    (std.text.join(ren, " | "), std.text.join(yoru, " | "))
+}
+
+// cut_reel clocks cuts on a 60 Hz grid. The drawings are exposed at 24 fps.
+priv const GUARD_CUT: f64 = 563.0 / 60.0
+priv const GUARD_IN: f64 = 0.26
+priv const FLURRY_CUT: f64 = 608.0 / 60.0
+priv const CATCH: u64 = 232
+priv const RIBS: u64 = 283
+priv const LIFT: u64 = 291
+priv fn fight_time(frame: u64) -> f64 { frame.to_f64() / 24.0 }
+
+/// 9. Yoru catches the cross, gives through both elbows, then shoves the fist away.
+priv fn cut_punch(mut s: state.State) {
+    let c = cut_of(mut s, "09 Guarded", 2.0, -8.0, -10.0)
+    let (attack, defence) = exchange(GUARD_CUT, GUARD_IN, [
+        (219, "out", "Wind up", "Guard")
+        (226, "inout", "Wind up; +hip -0.05 -0.05 0", "Guard; head 0 1 0; lh 0.51 -0.15 0.04; rh 0.4 -0.07 0.2")
+        (228, "linear", "Wind up; +turn 9 0 0", "Guard; hip 0 -0.13 0; turn -22 0 0; body 0 7 0; head 0 5 0; lh 0.55 0.21 -0.07; rh 0.46 0.06 0.17; rf -0.3 0.02 -0.16")
+        (229, "in", "Wind up; +turn 20 0 0; +body 12 0 0", "Block; hip -0.03 -0.16 0; turn -12 -2 0; head 0 6 0; lh 0.52 0.39 -0.17; rh 0.49 0.26 0.2; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (231, "linear", "Punch; hip 0.13 -0.23 0; turn 18 10 0; body 12 14 0; rh 0.8 0.05 -0.06; lh 0.28 -0.25 0.1; lf 0.56 0.135 0.12", "Block; hip -0.04 -0.18 0; body 0 10 0; head 0 7 0; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (CATCH, "out", "Punch; rh 0.99 0.1 0.02; big 1 1.28 1 1; lf 0.395 0 0.1; rf -0.55 0.15 -0.14", "Block; hip -0.04 -0.18 0; body 0 10 0; head 0 7 0; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (234, "inout", "Punch; hip 0.32 -0.26 0; rh 0.98 0.11 0.02; +turn 7 0 0; head 0 9 0; big 1 1.22 1 1; lf 0.32 0 0.1; rf -0.49 0.17 -0.14", "Block; hip -0.115 -0.245 0; body 3 5 0; head -4 -8 0; lh 0.31 0.42 -0.24; rh 0.38 0.39 0.18; le 0.38 -1 0.42; re 0.34 -1 -0.38; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (236, "out", "Punch; hip 0.3 -0.27 0; rh 0.96 0.2 0.03; head -6 5 0; lf 0.32 0 0.1; rf -0.4 0.13 -0.14", "Block; hip -0.16 -0.3 0; body -4 13 0; head -5 -2 0; lh 0.48 0.54 -0.23; rh 0.46 0.58 0.27; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (238, "out", "Punch; hip 0.12 -0.24 0; turn 25 7 0; body 18 5 0; rh 0.72 0.46 -0.36; head 0 -4 0; lf 0.32 0 0.1; rf -0.34 0.08 -0.14", "Block; turn -42 2 0; hip -0.08 -0.18 0; body -12 8 0; head 0 6 0; lh 0.8 0.4 -0.25; rh 0.45 0.22 0.08; lf 0.32 0 0.1; rf -0.3 0.02 -0.16")
+        (241, "inout", "Guard; hip -0.05 -0.17 0; rh 0.38 0.12 -0.12; head 0 -3 0; lf 0.32 0 0.1", "Guard; turn -24 0 0; head 0 8 -4; lh 0.72 0.1 0.1")
+        (243, "inout", "Guard; hip 0 -0.14 0; head 0 3 0", "Guard; head 0 3 -4")
+    ])
+    let h = fighter(mut s, mut c, HERO, "x=-2|ry=90|act=0", attack)
+    let r = fighter(mut s, mut c, RIVAL, "x=1.65|ry=-90|act=0", defence)
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0.42 0 out; f.aa 0.54 80 linear; f.aa 0.68 28; f.aa 0.82 4; x 0 -3 out; x 0.42 -2.8 in; x 0.545 -1.78 out; x 0.63 -1.7")
+    studio.keys(mut s, r, "f.angry 0 40; f.blink 0.54 0 out; f.blink 0.59 62 in; f.blink 0.71 0; f.happy 0.74 0 out; f.happy 1 38")
+    let at = fight_time(CATCH) - GUARD_CUT + GUARD_IN
+    smear(mut s, h, "Right hand", FIRE, 0.37, at - 0.1, at + 0.03)
+    let e = effect(mut s, "Guard spark", FIRE, "wait=$at|size=1.02|x=0.81|y=3.5|z=-0.5|holds=Ones")
+    let _short = s.project.edit(e) { mut l, mut _n => l.end = at + 0.126 }
+    let _dust = effect(mut s, "Ground dust", MIST, "wait=${at + 0.11}|size=0.8|x=2|y=0|z=-0.4")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -2.6 out; x 0.54 -0.6 out; x 2 -0.2; y 0 0.8; z 0 6.6 out; z 0.54 5.4 out; z 2 6; tx 0 -0.8 out; tx 0.54 0.32; ty 0 3.4; tz 0 0; roll 0 -11 out; roll 0.54 -6; fov 0 52")
+}
+
+/// 3. Yoru, who does not touch the water.
+priv fn cut_yoru(mut s: state.State) {
+    let c = cut_of(mut s, "03 Yoru", 2.0, 24.0, -20.0)
+    let _b = rock(mut s, mut c, 3, "size=11|x=-9|y=5.2|z=-15|ry=30")
+    let r = fighter(mut s, mut c, RIVAL, "ry=-34|wind=90", "0: Float; hip 0 0.24 0; head 16 4 -4 | 0.72 0.3,0,0.1,1: Float; hip 0 0.24 0; head 16 4 -4 | 0.96: Float; hip 0 0.24 0; body -10 0 0; head -46 10 -6")
+    studio.keys(mut s, r, "f.blink 0 100 hold; f.blink 0.33 100 hold; f.blink 0.42 40 hold; f.blink 0.5 0 hold; f.happy 0.6 0 out; f.happy 1 34")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -1.6 linear; x 2 -1.45; y 0 4.9 linear; y 2 5; z 0 3.5 linear; z 2 3.2; tx 0 -0.12; ty 0 5.02; tz 0 0; fov 0 21")
+}
+/// 4. The first step: the camera lies on the water.
+priv fn cut_step(mut s: state.State) {
+    let c = cut_of(mut s, "04 First step", 2.0, 0.0, 14.0)
+    let _b = rock(mut s, mut c, 1, "size=9|x=9|y=4.4|z=-14|ry=20")
+    let h = fighter(mut s, mut c, HERO, "x=0|ry=52", "0 inout: Guard | 0.6 out: Low guard | 0.9 0.3,0,0.2,1: Low guard; +hip -0.08 -0.1 0; +body 0 8 0 | 1.08 linear: Dash | 1.2: Dash; +turn 0 6 0")
+    studio.keys(mut s, h, "f.angry 0 100; x 1.0 0 in; x 1.25 3 linear; x 1.4 6; z 1.0 0 in; z 1.25 1.6 linear; z 1.4 3")
+    smear(mut s, h, "Right foot", SPRAY, 0.9, 1.0, 1.5)
+    smear(mut s, h, "Left hand", SPRAY, 0.5, 1.0, 1.5)
+    let _d = effect(mut s, "Ground dust", SPRAY, "wait=1.04|size=1.7|x=0|y=0|z=0.3")
+    let _r = effect(mut s, "Shock ring", SPRAY, "wait=1.0|size=2|x=0|y=0.05|rx=-90")
+    let _q = effect(mut s, "Shards", "color3=FFD9D0|ink=7A5A9C", "wait=1.04|size=1.6|x=0|y=0.1|z=0.4")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 3 linear; x 2 2.7; y 0 0.35; z 0 5.4 linear; z 2 5; tx 0 0.2 hold; tx 1.04 0.2 out; tx 1.3 1; ty 0 2.7; tz 0 0; fov 0 62; roll 0 -9 hold; roll 1.04 -9 out; roll 1.4 4")
+}
+/// 5. The run, from the front, a hand above the water.
+priv fn cut_run(mut s: state.State) {
+    let c = cut_of(mut s, "05 Run", 2.0, 0.0, -16.0)
+    for (i, x, from) in [(0u64, -6.0f64, -34.0f64), (1, 5.4, -46.0), (3, -7.4, -66.0), (0, 6.6, -80.0)] {
+        let p = rock(mut s, mut c, i, "size=${if i == 1 { "9" } else { "13" }}|x=$x|y=${if i == 1 { "4.4" } else { "6.3" }}|ry=${x * 9.0}")
+        studio.keys(mut s, p, "z 0 $from linear; z 2 ${from + 96.0}")
+    }
+    let h = fighter(mut s, mut c, HERO, "ry=14|wind=100", "0 linear: Run left; +turn 0 16 0; +body 0 14 0; head 0 -6 0 | 0.125 linear: Dash; lf 0.1 0.3 0; rf -0.5 0.4 0; +turn 0 10 0; +body 0 12 0; head 0 -6 0 | 0.25 linear: Run right; +turn 0 16 0; +body 0 14 0; head 0 -6 0 | 0.375 linear: Dash; lf -0.5 0.4 0; rf 0.1 0.3 0; +turn 0 10 0; +body 0 12 0; head 0 -6 0 | 0.5 linear: Run left; +turn 0 16 0; +body 0 14 0; head 0 -6 0 | 0.625 linear: Dash; lf 0.1 0.3 0; rf -0.5 0.4 0; +turn 0 10 0; +body 0 12 0; head 0 -6 0 | 0.75 linear: Run right; +turn 0 16 0; +body 0 14 0; head 0 -6 0 | 0.875 linear: Dash; lf -0.5 0.4 0; rf 0.1 0.3 0; +turn 0 10 0; +body 0 12 0; head 0 -6 0 | 1 linear: Run left; +turn 0 16 0; +body 0 14 0; head 0 -6 0 | 1.2: Dash; +body 0 14 0")
+    studio.keys(mut s, h, "f.BRW_Angry 0 100; f.EYE_Angry 0 80; f.MTH_Angry 0 60; z 0 -5 out; z 0.5 0 linear; z 1 2.6; y 0 2.5 inout; y 0.125 2.8 inout; y 0.25 2.5 inout; y 0.375 2.8 inout; y 0.5 2.5 inout; y 0.625 2.8 inout; y 0.75 2.5 inout; y 0.875 2.8 inout; y 1 2.5")
+    for (t, x, z) in [(0.02f64, 0.3f64, -4.0f64), (0.25, -0.4, -2.0), (0.5, 0.3, 0.0), (0.75, -0.4, 1.0)] { let _d = effect(mut s, "Ground dust", SPRAY, "wait=$t|size=1|x=$x|y=0|z=$z|speed=1.6") }
+    let r = fighter(mut s, mut c, RIVAL, "x=2|z=5.2|ry=186|wind=100|cel_yaw=170", "0: Float; hip 0 0.1 0; lh 0.2 -0.8 0.5")
+    let _her = r
+    flood(mut s, c)
+    let _f = stand(mut s, "anime-effect|name=Wind|kind=Focus lines|size=1.7|x=0|y=2.6|z=3.4|ink=FFE9D2|holds=Ones|opacity=70", 0)
+    studio.keys(mut s, c.cam, "x 0 1.2 linear; x 1 0.7; y 0 0.6; z 0 8; tx 0 0; ty 0 2.7; tz 0 0; fov 0 50; roll 0 -9 linear; roll 1 -5")
+}
+/// 6. Yoru points, and the sky answers.
+priv fn cut_cast(mut s: state.State) {
+    let c = cut_of(mut s, "06 The sky answers", 1.6, 10.0, -14.0)
+    let r = fighter(mut s, mut c, RIVAL, "x=2.4|y=3.3|ry=-60", "0 out: Fist to the sky; rp 0 -40 0 | 0.3 0.2,0,0.1,1: Fist to the sky; rp 0 -40 0; +body 0 -6 0 | 0.46: Cast; +body 0 10 0; big 1 1.4 1 1")
+    studio.keys(mut s, r, "f.angry 0 60; f.oh 0.4 0 hold; f.oh 0.46 70")
+    let hold = effect(mut s, "Charge", COLD, "size=0.8|x=2.5|y=6.2|z=0.2|speed=1")
+    let _sp = s.project.edit(hold) { mut l, mut _n => l.end = 0.46 }
+    for (t, x, z, k) in [(0.5f64, -1.4f64, -1.0f64, 3u64), (0.66, -3.6, 1.0, 5), (0.83, -0.2, -4.0, 9)] {
+        let b = effect(mut s, "Lightning", COLD, "wait=${t - 0.05}|size=4.4|x=$x|y=0|z=${z - 2.0}|seed=$k|holds=Ones")
+        dress_in(mut s, b, "glow", "")
+        let _d = effect(mut s, "Ground dust", MIST, "wait=${t + 0.04}|size=1.1|x=$x|y=0|z=$z|seed=$k")
+    }
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -1.5 out; x 1.6 -2.2; y 0 1.2; z 0 13 out; z 0.46 14 out; z 1.6 14.5; tx 0 -0.4; ty 0 4.3; tz 0 0; fov 0 40; roll 0 5")
+}
+/// 7. Between the bolts.
+priv fn cut_dodge(mut s: state.State) {
+    let c = cut_of(mut s, "07 Between the bolts", 1.6, -10.0, 10.0)
+    let _b = rock(mut s, mut c, 1, "size=9|x=-9|y=4.4|z=-12|ry=20")
+    let h = fighter(mut s, mut c, HERO, "ry=70", "0 linear: Run left | 0.2 out: Crouch | 0.36 out: Leap; +turn 40 0 -20 | 0.6 linear: Dive; +turn 60 -20 40; fists 0.6 | 0.86 linear: Leap; flip; turn 0 30 0 | 1.08 out: Crouch; +body 0 16 0 | 1.24 out: Leap; lh 0.3 0.9 0.3; rh 0.2 0.8 -0.4 | 1.5: Leap; lh 0.3 0.9 0.3; rh 0.2 0.8 -0.4")
+    studio.keys(mut s, h, "f.angry 0 100; x 0 -9 linear; x 0.3 -5 linear; x 1.1 2.2 out; x 1.5 3.4; y 0.3 2.5 out; y 0.66 5.2 in; y 1.05 2.5 hold; y 1.2 2.5 out; y 1.46 9.5")
+    smear(mut s, h, "Right hand", FIRE, 0.5, 0.3, 1.2)
+    smear(mut s, h, "Left foot", FIRE, 0.7, 0.3, 1.2)
+    for (t, x, z, k) in [(0.08f64, -5.4f64, -1.2f64, 2u64), (0.4, -2.6, -2.4, 6), (0.75, 1.4, -2.0, 8)] {
+        let b = effect(mut s, "Lightning", COLD, "wait=$t|size=5|x=$x|y=0|z=$z|seed=$k|holds=Ones")
+        dress_in(mut s, b, "glow", "")
+        let _d = effect(mut s, "Ground dust", MIST, "wait=${t + 0.04}|size=1.2|x=$x|y=0|z=$z|seed=$k")
+    }
+    let _d = effect(mut s, "Ground dust", MIST, "wait=1.2|size=1.6|x=2.8|y=0|z=0.6|seed=4")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -4 linear; x 1.1 1.4 out; x 1.6 2; y 0 1; z 0 11; tx 0 -4.4 linear; tx 1.1 1.8 out; tx 1.6 2.4; ty 0 3; tz 0 0; fov 0 42; roll 0 -6 linear; roll 1.2 4")
+}
+/// The same pair of poses photographed twice, in colour then in ink.
+priv const RISING_FIST: str = "Uppercut; hip 0.31 -0.28 0; turn 22 2 0; body 14 5 0; head 0 -9 0; rh 0.82 0.16 0.1; lh 0.09 -0.42 0.23; lf 0.38 0 0.11; rf -0.34 0.08 -0.12; big 1 1.21 1 1"
+priv const LOW_CHIN: str = "Hit in the gut; hip -0.1 -0.22 0; turn -8 22 0; body 0 21 0; head 0 0 0; lh 0.2 -0.56 0.14; rh 0.38 -0.43 0.02; lf 0.3 0 0.13; rf -0.33 0 -0.12"
+
+/// 10. The first two blows have met her guard. She reads the high jab and kick,
+/// then comes up expecting another high attack. Ren changes level for the first time.
+priv fn cut_flurry(mut s: state.State) {
+    let c = cut_of(mut s, "10 Change of level", 2.6, 0.0, -4.0)
+    let _b = rock(mut s, mut c, 3, "size=10|x=12|y=4.7|z=-16|ry=-30")
+    let (attack, defence) = exchange(FLURRY_CUT, 0.0, [
+        // She withdraws her head before he commits. The jab has no hit, flash or shake.
+        (244, "inout", "Guard; hip 0 -0.14 0; head 0 3 0", "Guard; head 0 3 -4")
+        (246, "in", "Guard; hip -0.05 -0.2 0; turn -30 6 0; body 10 13 0; head 0 2 0; lf 0.32 0.04 0.11", "Guard; hip -0.08 -0.13 0; head -6 -8 -8; body -16 -10 0; lh 0.48 -0.28 0.18")
+        (248, "linear", "Jab; hip 0.15 -0.17 0; lh 0.83 0.26 0.01; head 0 0 0; lf 0.45 0.14 0.11; rf -0.39 0.025 -0.16", "Guard; hip -0.14 -0.16 0; turn -34 -8 0; body -12 -18 8; head 0 -12 -6; lh 0.3 -0.43 0.14; rh 0.31 -0.08 0.18")
+        (250, "out", "Jab; hip 0.24 -0.16 0; lh 0.99 0.32 0.04; head 0 2 0; lf 0.445 0 0.11; rf -0.44 0.095 -0.14", "Guard; hip -0.18 -0.16 0; turn -40 -10 0; body -15 -24 10; head 2 -10 -4; lh 0.3 -0.44 0.16; rh 0.44 -0.16 0.21; lf 0.294 0.02 0.18; rf -0.39 0.075 -0.12")
+        (253, "inout", "Jab; hip 0.31 -0.21 0; turn -76 10 0; body -15 13 -8; head 0 12 0; lh 0.91 0.17 0.12; rh 0.14 -0.22 -0.21; rf -0.29 0.14 -0.11; rt -35 38 0; lf 0.395 0 0.11", "Guard; hip -0.18 -0.18 0; body -12 -24 0; head 0 -4 -8; lh 0.23 -0.5 0.24; rh 0.26 -0.36 0.24; lf 0.32 0.035 0.18; rf -0.466 0.03 -0.12")
+        // The overreach brings the trailing foot forward. He has to catch his weight.
+        (256, "out", "Jab; hip 0.21 -0.345 0; turn -54 15 0; body 0 27 0; head 0 10 0; lh 0.53 -0.36 0.11; rh 0.11 -0.38 -0.33; rf -0.11 0.07 -0.12; rt -18 18 0; lf 0.365 0 0.11", "Guard; hip -0.05 -0.13 0; body 4 -4 0; head 0 4 -5; lh 0.27 -0.3 0.08; rh 0.29 -0.12 0.17; lf 0.302 0.07 0.164; rf -0.406 0 -0.12")
+        (259, "inout", "Guard; hip 0.03 -0.23 0; turn -42 0 0; body 3 15 0; head 0 2 0; rf -0.16 0 -0.14; rt -20 0 0; lf 0.34 0 0.11", "Guard; head 0 6 -4; lh 0.51 -0.1 0.1; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        // She dips on the knee lift, leaving a clean strip of sky between her and his heel.
+        (263, "in", "Chamber; hip 0 -0.13 0; rf 0.08 0.28 -0.14; turn -35 2 -4; lf 0.235 0 0.11", "Guard; hip -0.04 -0.18 0; body 0 16 0; head 0 4 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (266, "linear", "Chamber; hip 0 -0.07 0; turn -65 0 -8; rf 0.28 0.76 -0.12; lf 0.2 0 0.11", "Crouch; hip -0.08 -0.37 0; turn -18 8 0; body 14 32 0; head 0 1 0; lh 0.5 -0.33 0.16; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (268, "linear", "Side kick; hip 0 -0.06 0; turn 20 -8 -8; body -8 -12 8; rh 0.1 -0.14 -0.29; re -0.4 -0.78 -0.4; lh 0.08 -0.22 0.28; rf 0.335 1.36 -0.1; rk 0.36 1 0.28; big 1 1 1 1.14; lf 0.2 0 0.11", "Crouch; +hip -0.12 -0.16 0; +body 0 23 0; head 0 7 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (270, "out", "Side kick; hip 0.06 -0.09 0; turn 62 -20 -8; body -16 -10 28; head 0 8 0; rh 0.24 -0.27 -0.38; re -0.54 -0.72 -0.54; lh -0.57 -0.16 0.2; rf 0.87 1.48 0; big 1 1 1 1.4; lf 0.2 0 0.11", "Crouch; +hip -0.08 -0.15 0; +body 0 24 0; head 0 12 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (272, "in", "Side kick; hip 0.06 -0.09 0; turn 62 -20 -8; body -16 -10 28; head 0 8 0; rh 0.24 -0.27 -0.38; re -0.54 -0.72 -0.54; lh -0.57 -0.16 0.2; rf 0.91 1.46 0.02; +body 0 0 -6; big 1 1 1 1.36; lf 0.2 0 0.11", "Crouch; +hip -0.05 -0.15 0; +body 0 24 0; head 0 6 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (274, "inout", "Side kick; hip 0 -0.06 0; turn 38 -8 -9; rf 0.35 1.33 -0.09; rk 0.38 0.92 0.35; big 1 1 1 1.12; body -9 -8 7; head 0 6 0; rh 0.08 -0.18 -0.24; re -0.5 -0.78 -0.42; lh -0.12 -0.24 0.3; lf 0.2 0 0.11", "Crouch; +hip -0.06 -0.15 0; +body 0 20 0; head 0 -6 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (276, "linear", "Chamber; turn 16 0 -7; body -9 -4 6; head 0 4 0; rf 0.21 0.85 -0.13; rk 0.67 0.8 0.28; rt -16 20 0; lf 0.23 0 0.11; rh 0.19 -0.17 -0.22; lh 0.16 -0.21 0.22", "Low guard; hip -0.1 -0.39 0; body -4 27 0; head 0 -7 0; lh 0.43 -0.18 0.11; rh 0.36 -0.12 0.14; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (278, "out", "Guard; hip 0.1 -0.24 0; turn -18 9 0; body -8 12 0; head 0 2 0; rf -0.03 0.29 -0.16; rt -20 30 0; lf 0.375 0 0.11", "Low guard; hip -0.08 -0.245 0; body -4 12 0; head 0 -6 0; lh 0.41 0.13 0.1; rh 0.42 0.19 0.08; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        // The lead hand presses into the ribs. Her chin only drops after the body folds.
+        (280, "in", "Low guard; hip -0.04 -0.32 0; turn -30 11 0; rh 0.13 -0.36 -0.22; lf 0.38 0 0.11; rf -0.34 0 -0.12", "Block; hip -0.04 -0.13 0; head 0 5 0; body 0 4 0; lh 0.28 0.34 0.12; rh 0.46 0.44 0.07; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (282, "linear", "Jab; hip 0.15 -0.29 0; turn -46 8 0; body -12 12 0; lh 0.71 -0.12 0.04; rh 0.03 -0.42 -0.23; lf 0.38 0 0.11; rf -0.34 0 -0.12", "Block; hip 0 -0.12 0; head 0 5 0; body 0 4 0; lh 0.34 0.36 0.1; rh 0.42 0.45 0.06; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (RIBS, "out", "Jab; hip 0.27 -0.28 0; body -8 12 0; head 0 -2 0; lh 0.99 -0.13 0.04; rh -0.1 -0.54 -0.19; lf 0.38 0 0.11; rf -0.34 0 -0.12; big 1.23 1 1 1", "Block; hip -0.01 -0.14 0; body 0 6 0; head 0 4 0; lh 0.35 0.32 0.09; rh 0.42 0.4 0.06; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (285, "linear", "Jab; hip 0.32 -0.3 0; body -6 15 0; head 0 4 0; lh 0.95 -0.16 0.04; rh -0.17 -0.49 -0.24; lf 0.38 0 0.11; rf -0.34 0 -0.12", "Block; hip -0.16 -0.24 0; turn -4 24 0; body -5 20 0; head -8 -6 0; lh -0.21 0.09 0.43; rh 0.34 0.22 -0.13; le -0.63 -0.56 0.58; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (287, "inout", "Jab; hip 0.2 -0.33 0; turn -52 6 0; body -12 14 0; head 0 -5 0; lh 0.56 -0.24 0.08; rh -0.15 -0.46 -0.19; lf 0.38 0 0.11; rf -0.34 0 -0.12", "Hit in the gut; hip -0.2 -0.28 0; turn -12 31 0; body -9 38 0; head -12 32 0; lh -0.06 -0.46 0.31; rh 0.3 -0.44 -0.1; le -0.55 -0.83 0.44; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (289, "in", "Low guard; hip 0.07 -0.41 0; turn -14 9 0; body -6 14 0; head 0 -15 0; lh 0.23 -0.12 0.12; rh 0.28 -0.37 -0.12; lf 0.38 0 0.11; rf -0.34 0.04 -0.12", "Hit in the gut; hip -0.16 -0.26 0; turn -10 26 0; body -4 32 0; head -6 19 0; lh 0.2 -0.54 0.2; rh 0.36 -0.45 0; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (290, "linear", "Uppercut; hip 0.28 -0.37 0; turn 9 7 0; body 2 14 0; head 0 -15 0; rh 0.62 -0.12 0.1; lh 0.14 -0.23 0.22; lf 0.38 0 0.11; rf -0.34 0.04 -0.12", "")
+        (LIFT, "linear", RISING_FIST, LOW_CHIN)
+    ])
+    // The ink insert holds two frames, then we come back in at scene time 2.08.
+    let (rise, launch) = exchange(12.25, 2.08, [
+        (294, "linear", "Uppercut; hip 0.34 -0.17 0; turn 28 0 0; body 14 4 0; head 0 -17 0; rh 0.9 0.19 0.09; lf 0.38 0 0.11; rf -0.34 0.13 -0.12", "Hit in the face; hip -0.1 -0.18 0; turn 2 17 0; body 4 14 0; head 22 -34 12; lh 0.04 -0.55 0.32; rh 0.39 -0.34 -0.22; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (295, "linear", "Uppercut; hip 0.33 -0.09 0; turn 36 -5 0; body 18 -4 0; head 0 -21 0; rh 0.76 0.5 0.1; lf 0.38 0 0.11; rf -0.34 0.14 -0.12", "Hit in the face; hip -0.11 -0.15 0; turn 8 8 0; body 12 -8 0; head 24 -52 10; lh 0.01 -0.51 0.44; rh 0.4 -0.3 -0.3; lf 0.3 0 0.13; rf -0.33 0 -0.12")
+        (297, "inout", "Uppercut; hip 0.23 0.02 0; head 0 -24 0; lf 0.38 0 0.11", "Hit in the face; turn 26 -17 6; body 24 -23 8; head 34 -58 10; +hip 0 0.2 0; lf 0.4 0.08 0.11; rf -0.24 0.06 -0.13")
+        (302, "inout", "Uppercut; hip 0.17 -0.02 0; head 0 -30 0; rh 0.43 0.86 0.14; lf 0.38 0 0.11", "Thrown back; +turn 16 -8 0; head 14 -56 4")
+        (305, "inout", "Uppercut; hip 0.12 -0.04 0; rh 0.29 0.68 0.05; head 0 -25 0", "Thrown back; +body 0 12 0")
+    ])
+    let h = fighter(mut s, mut c, HERO, "ry=90|x=-1.7|act=0", "$attack | $rise")
+    let r = fighter(mut s, mut c, RIVAL, "ry=-90|x=1.65|act=0", "$defence | $launch")
+    studio.keys(mut s, h, "f.angry 0 95; f.aa 0 0 out; f.aa 0.24 70 in; f.aa 0.46 0; f.surprised 0.22 0 out; f.surprised 0.39 56 in; f.surprised 0.68 0; f.aa 1 5 out; f.aa 1.12 78; f.aa 1.37 8; f.aa 1.62 6; f.aa 1.7 48; f.aa 1.87 10 in; f.aa 2.03 100")
+    studio.keys(mut s, r, "f.happy 0 38; f.happy 0.42 66; f.happy 1.54 38; f.happy 1.65 0; f.surprised 1.62 0 out; f.surprised 1.69 90; f.surprised 1.78 35; f.blink 1.69 0 out; f.blink 1.78 96 in; f.blink 1.93 58; f.oh 1.65 0 out; f.oh 1.74 86; f.oh 1.92 38; f.oh 2.08 100")
+    studio.keys(mut s, h, "x 0 -1.7 in; x 0.24 -1.28 out; x 0.4 -1.12 linear; x 0.61 -0.94 inout; x 0.943 -0.38 hold; x 1.36 -0.38 out; x 1.53 -0.8")
+    studio.keys(mut s, r, "x 0 1.65 hold; x 0.2 1.65 linear; x 0.65833 2.32 hold; x 2.08 2.32 in; x 2.6 4.45; y 2.12 2.5 out; y 2.6 4.5")
+    smear(mut s, h, "Left hand", FIRE, 0.28, 0.11, 0.28)
+    smear(mut s, h, "Right foot", FIRE, 0.52, 0.97, 1.27)
+    smear(mut s, h, "Right hand", FIRE, 0.45, 1.91, 2.21)
+    let body_at = fight_time(RIBS) - FLURRY_CUT
+    let e = effect(mut s, "Body pulse", FIRE, "wait=$body_at|size=0.92|x=1.98|y=3|z=-0.42|seed=5|holds=Ones")
+    let _short = s.project.edit(e) { mut l, mut _n => l.end = body_at + 0.126 }
+    // A foot smear follows the failed kick. There is no free-standing hit in the air.
+    let lift_at = fight_time(LIFT) - FLURRY_CUT
+    let up = effect(mut s, "Lift spark", FIRE, "wait=$lift_at|size=0.81|x=1.37|y=3.56|z=-0.6|holds=Ones")
+    let _gone = s.project.edit(up) { mut l, mut _n => l.end = 2.18 }
+    let _d = effect(mut s, "Ground dust", MIST, "wait=0.58|size=0.74|x=-1.3|y=0|z=-0.6")
+    let _d2 = effect(mut s, "Ground dust", MIST, "wait=2.1|size=1.33|x=0.3|y=0|z=-0.4|seed=5")
+    flood(mut s, c)
+    // A wide view stays with the missed jab and the kick. Come closer for the two hits.
+    studio.keys(mut s, c.cam, "x 0 1.1 linear; x 1.5 -0.4 hold; x 1.52 1.3 linear; x 2.6 1; y 0 1.65 hold; y 1.52 1.65; z 0 7.15 linear; z 0.51 8.25 inout; z 1.5 7.9 hold; z 1.52 5.35 in; z 1.99 5.2 out; z 2.6 8.6; tx 0 0.22 linear; tx 1.5 0.7 hold; tx 1.52 0.94 linear; tx 1.99 1.05 out; tx 2.6 1.9; ty 0 3.0 linear; ty 0.49 2.61 inout; ty 1.5 2.79 hold; ty 1.52 3.29 linear; ty 1.99 3.26 out; ty 2.6 4.52; tz 0 0; fov 0 44 hold; fov 1.52 43; roll 0 -3 linear; roll 1.3 -5 inout; roll 1.69 4 linear; roll 2.6 0")
+}
+
+/// 11. The answer.
+priv fn cut_kick(mut s: state.State) {
+    let c = cut_of(mut s, "11 The answer", 1.6, 0.0, 8.0)
+    let r = fighter(mut s, mut c, RIVAL, "ry=-90|x=1.9", "0 0.3,0,0.1,1: Chamber | 0.32 0.3,0,0,1: Chamber; +turn 8 0 0; +body 0 0 6 | 0.42 hold: Side kick; big 1 1 1 1.7 | 0.54 out: Side kick; big 1 1 1 1.7 | 0.68 inout: Side kick; turn 65 -3 -16; body -6 -7 -13; head 4 -2 0; rf 0.46 0.9 -0.07; rk 0.58 0.6 0.51; big 1 1 1 1.28 | 0.79 in: Chamber; turn 12 2 -4; rf 0.18 0.56 -0.08; rk 0.88 0.42 0.19; lf -0.12 0 0.04; lt 64 0 0 | 0.91: Guard; hip -0.05 -0.17 0; rf -0.42 0 -0.13; lf -0.12 0 0.04; lt 17 0 0")
+    studio.keys(mut s, r, "f.angry 0 100; f.happy 0 40")
+    smear(mut s, r, "Right foot", COLD, 0.65, 0.3, 0.56)
+    let h = fighter(mut s, mut c, HERO, "ry=90|x=-1.3", "0 out: Uppercut; rh 0.2 0.9 0 | 0.34: Guard; body 0 -4 0 | 0.42 out: Hit in the gut | 0.7 0.5,0,1,1: Hit in the gut; +body 0 8 0 | 0.9: Thrown back")
+    studio.keys(mut s, h, "f.surprised 0.2 0 hold; f.surprised 0.34 100 hold; f.oh 0.42 100; x 0.42 -1.5 out; x 0.7 -1.8 in; x 1 -12; y 0.42 2.7 out; y 0.7 2.9 out; y 1 4")
+    let e = effect(mut s, "Body pulse", COLD, "wait=0.42|size=1.35|sx=-1|x=-0.8|y=2.8|z=-1|holds=Ones")
+    let _short = s.project.edit(e) { mut l, mut _n => l.end = 0.55 }
+    let _d = effect(mut s, "Ground dust", MIST, "wait=0.72|size=1.6|x=-1.4|y=0|z=-0.3|seed=3")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0.6 out; x 0.42 0.2 out; x 1.6 -1.4; y 0 0.4; z 0 7.4 out; z 0.42 5.8 out; z 1.6 9; tx 0 0.6 out; tx 0.42 0.1 out; tx 1.6 -1.6; ty 0 3; tz 0 0; fov 0 44; roll 0 -8 out; roll 0.42 -4")
+}
+/// 12. Through a pillar and over the water.
+priv fn cut_thrown(mut s: state.State, mut breaks: Vec<Fracture>) {
+    let c = cut_of(mut s, "12 Through the stone", 2.0, 6.0, -10.0)
+    let whole = rock(mut s, mut c, 0, "size=12|x=0|y=5.8|z=-0.4|ry=20")
+    let h = fighter(mut s, mut c, HERO, "ry=90|x=7.4", "0 linear: Thrown back | 0.18 linear: Falling; body 0 -56 0; head 0 -60 0; lh -0.5 0.3 0.8; rh -0.5 0.2 -0.8; lf 0.3 0.1 0.2; rf 0.1 0 -0.2 | 0.252 out: Falling; body 0 -70 0; head 0 -80 0; lh -0.7 0.2 0.6; rh -0.7 0.1 -0.6; lf 0 0 0.2; rf -0.1 0 -0.2 | 0.45 linear: Hit in the gut; lf 0.6 0.6 0.2; rf 0.5 0.4 -0.2; head 0 50 0 | 0.64 linear: Falling; lh -0.4 0.7 0.6; rh 0.5 0.6 -0.7 | 0.86 out: Skid; +body 0 34 0; head 0 40 0 | 1.12 inout: Skid; +body 0 40 0; +hip 0 -0.05 0; head 0 50 0 | 1.55: Kneel; head 0 52 0; +body 0 18 0")
+    studio.keys(mut s, h, "f.sad 0 60; f.blink 0 100 hold; f.blink 0.9 0 hold; f.angry 1 90; x 0 7.4 linear; x 0.19 0.2 linear; x 0.252 0 linear; x 0.84 -6.4 out; x 1.7 -9.6; y 0 4.4 linear; y 0.25 4.6 inout; y 0.84 2.5")
+    smear(mut s, h, "Head", MIST, 1.4, 0.0, 0.9)
+    fracture(mut s, mut c, mut breaks, h, whole, 0, true)
+    let _d = effect(mut s, "Ground dust", MIST, "wait=0.84|size=1.8|x=-7|y=0|z=0.8|seed=6")
+    let _d2 = effect(mut s, "Ground dust", MIST, "wait=1.05|size=1.2|x=-8.8|y=0|z=1|seed=9")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 2 linear; x 0.25 0 linear; x 0.9 -5.4 out; x 2 -6.6; y 0 1.1; z 0 13.5 out; z 2 11.5; tx 0 2 linear; tx 0.25 0 linear; tx 0.9 -6 out; tx 2 -8; ty 0 4.4 linear; ty 0.25 4.2 out; ty 1 2.8; tz 0 0; fov 0 44; roll 0 -4 out; roll 1.4 3")
+}
+/// 13. Down. Yoru has seen enough and turns to go.
+priv fn cut_kneel(mut s: state.State) {
+    let c = cut_of(mut s, "13 Down", 3.0, 0.0, 8.0)
+    let h = fighter(mut s, mut c, HERO, "x=-2.6|ry=60|wind=40|cel_yaw=130|cel_shade=6C5AA8|cel_rim_color=B9A2FF|cel_rim=30", "0 out: Kneel; +hip 0 -0.1 0; head 0 52 0; +body 0 22 0 | 0.5 inout: Kneel; head 0 44 0; +body 0 10 0 | 1.1 inout: Kneel; head 0 50 0; +body 0 16 0 | 1.7: Kneel; head 0 40 0; +body 0 8 0")
+    studio.keys(mut s, h, "f.EYE_Close 0 100; f.MTH_Sorrow 0 70")
+    // Dismiss him with a glance. The head leads, the arms open, then she steps away twice before the cut.
+    // The extra height clears the flex of the skinned heel as her weight comes onto it.
+    let r = fighter(mut s, mut c, RIVAL, "x=4.6|y=2.5002|z=-6|ry=-60|wind=55|footwork=Walk|step_height=6|act=0", "0 out: Arms folded | 0.42 inout: Arms folded; head 0 -5 -2 | 0.67 inout: Arms folded; head 43 -6 -2; +body 19 0 0 | 0.92 out: Stand; head 19 -5 0; body 12 -6 2; lh 0.28 -0.76 0.02; rh 0.17 -0.74 -0.03 | 1.17 inout: Stand; head 4 -3 0; body 0 -6 0 | 1.5: Stand; head 0 0 0; body 0 -4 0")
+    studio.keys(mut s, r, "ry 0.48 -60 0.43,0,0.54,1; ry 1.14 69; x 0.65 4.6 0.33,0,0.67,0.44; x 1 5.05 linear; x 3 9.45; z 0.65 -6 0.33,0,0.67,0.56; z 1 -5.78 linear; z 3 -4.1")
+    hurt(mut s, h)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -4.2 linear; x 3 -3.9; y 0 0.8; z 0 5 linear; z 3 4.6; tx 0 0.4; ty 0 3.1; tz 0 -2; fov 0 50")
+}
+/// 14. An eye opens.
+priv fn cut_eye(mut s: state.State) {
+    let c = cut_of(mut s, "14 An eye opens", 1.6, -16.0, 12.0)
+    let h = fighter(mut s, mut c, HERO, "ry=24|wind=30", "0 inout: Stand; head -10 20 4 | 0.5: Stand; head -10 4 4")
+    studio.keys(mut s, h, "f.blink 0 100 hold; f.blink 0.5 100 hold; f.blink 0.58 50 hold; f.blink 0.66 0; f.BRW_Angry 0.5 0 hold; f.BRW_Angry 0.6 100; f.EYE_Angry 0.5 0 hold; f.EYE_Angry 0.6 100; wind 0.6 30 out; wind 1 100")
+    let l = effect(mut s, "Focus lines", "color=FFF7DC", "size=0.2|x=1.1|y=4.4|z=1.8|ry=20")
+    let _late = s.project.edit(l) { mut x, mut _n => x.start = 0.66 }
+    dye(mut s, l, "ink", 0x2A1036FF)
+    hurt(mut s, h)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 1.35 linear; x 1.6 1.3; y 0 4.42; z 0 3.3 out; z 0.66 2.9 linear; z 1.6 2.75; tx 0 0.1; ty 0 4.5; tz 0 0; fov 0 17")
+}
+/// 15. Ren gets up, and burns.
+priv fn cut_power(mut s: state.State) {
+    let c = cut_of(mut s, "15 Ren burns", 3.4, 24.0, -10.0)
+    let _b = rock(mut s, mut c, 1, "size=9|x=-10|y=4.4|z=-8|ry=20")
+    let _b2 = rock(mut s, mut c, 0, "size=14|x=2|y=6.8|z=-17|ry=-20")
+    let h = fighter(mut s, mut c, HERO, "ry=40|wind=100|cel_up=-35|cel_rim=38|cel_rim_color=FFB638|cel_shade=84407A", "0 inout: Kneel; head 0 46 0; +body 0 14 0; fists 1 | 0.6 inout: Kneel; head 0 30 0; +body 0 26 0; fists 1; +hip 0 -0.06 0 | 0.95 0.3,0,0.1,1: Crouch; head 0 36 0; +body 0 20 0; fists 1 | 1.12 0.2,0,0.1,1: Crouch; head 0 40 0; +body 0 26 0; fists 1; +hip 0 -0.05 0 | 1.26 out: Roar; head 0 -20 0; +body 0 -14 0 | 1.42 inout: Roar; head 0 6 0 | 1.8 inout: Roar; head 0 10 0; +body 0 5 0; +hip 0 -0.05 0 | 2.4: Roar; head 0 4 0; +body 0 -2 0")
+    studio.keys(mut s, h, "strain 0 20 inout; strain 1.1 100 hold; strain 1.3 60; f.angry 0 100; f.BRW_Angry 0 100; f.MTH_Angry 0 80 hold; f.MTH_Angry 1.2 0; f.aa 1.16 0 hold; f.aa 1.28 100; f.EYE_Spread 1.2 0")
+    let back = effect(mut s, "Aura", FIRE, "size=1.2|x=-0.9|y=-1|z=-1.9|ry=20")
+    let _later = s.project.edit(back) { mut l, mut _n => l.start = 1.2 }
+    studio.keys(mut s, back, "size 1.2 1 0.3,0,0.1,1; size 1.34 3.5 out; size 3.4 3.9")
+    dress_in(mut s, back, "glow", "")
+    c.twice.push(back)
+    let burst = effect(mut s, "Shock ring", FIRE, "wait=1.28|size=4.4|x=0|y=0.1|rx=-90|speed=0.8")
+    dress_in(mut s, burst, "glow", "")
+    let flash = effect(mut s, "Explosion", FIRE, "wait=1.26|size=4|x=0|y=2.8|z=-1.4|holds=Ones")
+    let _short = s.project.edit(flash) { mut l, mut _n => l.end = 1.42 }
+    let _st = effect(mut s, "Rising stones", "color3=E8A08C|ink=4A2458", "size=2.6|y=0|z=-2.4|speed=1.2")
+    let near = effect(mut s, "Shards", "color3=C98A90|ink=3A1C4C", "wait=1.28|size=4|x=0|y=0.4|z=-2.8|seed=4")
+    let _d = effect(mut s, "Ground dust", SPRAY, "wait=1.3|size=2.8|y=0|z=-2")
+    let _k = near
+    hurt(mut s, h)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 2 linear; x 1.12 1.7 0.2,0,0.1,1; x 1.4 3.4 linear; x 3.4 3; y 0 0.9 linear; y 1.12 0.8 0.2,0,0.1,1; y 1.4 0.35; z 0 6.4 linear; z 1.12 5.6 0.2,0,0.1,1; z 1.4 5.8 linear; z 3.4 5.2; tx 0 0; ty 0 1.9 linear; ty 1.12 2 0.2,0,0.1,1; ty 1.4 3.4; tz 0 0; fov 0 44 hold; fov 1.3 52; roll 0 -3 linear; roll 1.2 -3 inout; roll 1.45 5 linear; roll 3.4 2")
+}
+/// A point shared by the gathering light and both parts of the projected ray.
+priv fn palm_effect(mut s: state.State, on: u64, kind: str, colour: str, line: str) -> u64 {
+    let id = effect(mut s, kind, colour, line)
+    let _attach = s.project.edit(id) { mut l, mut _n =>
+        l.parent = on
+        l.joint = "@palms"
+    }
+    dress_in(mut s, id, "glow", "")
+    id
+}
+/// 16 and 17. Both take aim.
+priv fn cut_aim(mut s: state.State, hero: bool) {
+    let c = cut_of(mut s, if hero { "17 Ren takes aim" } else { "16 Yoru takes aim" }, 1.6, if hero { -14.0 } else { 14.0 }, if hero { 16.0 } else { -16.0 })
+    let k: f64 = if hero { 1.0 } else { -1.0 }
+    let f = fighter(mut s, mut c, if hero { HERO } else { RIVAL }, "ry=${k * 58.0}|wind=100", if hero { "0 out: Guard | 0.3 out: Gather | 1.2: Gather; +hip -0.04 -0.06 0; +body -6 0 0" } else { "0 out: Float | 0.3 out: Gather; flip | 1.2: Gather; flip; +hip -0.04 -0.05 0" })
+    studio.keys(mut s, f, "f.angry 0 100; f.aa 0.3 0 out; f.aa 0.6 40")
+    let q = palm_effect(mut s, f, "Charge", if hero { FIRE } else { COLD }, "size=0.7|ry=${k * -58.0}|holds=Ones")
+    studio.keys(mut s, q, "size 0.2 0.05 out; size 0.7 0.62 linear; size 1.6 0.78")
+    let a = effect(mut s, "Aura", if hero { FIRE } else { COLD }, "size=2.6|y=-0.2|z=-1|seed=${if hero { "3" } else { "6" }}")
+    dress_in(mut s, a, "glow", "")
+    let sp = effect(mut s, "Body sparks", if hero { FIRE } else { COLD }, "size=2.1|y=0.2|z=1.4")
+    let _k = sp
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 ${k * 2.4} linear; x 1.6 ${k * 2.1}; y 0 2; z 0 8 out; z 1.6 7; tx 0 ${k * 0.4}; ty 0 3; tz 0 0; fov 0 40")
+}
+/// The colours of the light follow the same key times as the counter-push.
+/// Use material keys and editable cel light so a flattened export is unnecessary.
+priv fn clash_light(mut s: state.State, wall: u64, left: bool) {
+    let bright = if left { 0xFFC487FFu32 } else { 0xD1ACFFFFu32 }
+    for (t, tint) in [(0.0f64, 0xB698B2FFu32), (0.245, 0xBEA4BEFF), (0.3, 0xFFF1EAFF), (0.51, bright), (1.85, if left { 0xFFE1CDFF } else { bright }), (2.53, if left { bright } else { 0xFFE1CDFF })] {
+        let _colour = s.project.set_value(wall, "mat.Light.color", t, .Color(tint), true)
+        let _stone = s.project.set_value(wall, "mat.Stone.color", t, .Color(kit.mix(0x745477FF, tint, 0.52)), true)
+    }
+    studio.keys(mut s, wall, "mat.Light.glow 0.245 100 linear; mat.Light.glow 0.3 175 out; mat.Light.glow 0.51 117 inout; mat.Light.glow 1.85 ${if left { 156u64 } else { 112 }} inout; mat.Light.glow 2.53 ${if left { 112u64 } else { 156 }}")
+}
+
+/// 18. Fire against cold, and the water parts.
+priv fn cut_clash(mut s: state.State) {
+    let c = cut_of(mut s, "18 Clash", 3.0, 0.0, 0.0)
+    let west = rock(mut s, mut c, 0, "size=15|x=-29.2|y=7.3|z=-15|ry=20")
+    let east = rock(mut s, mut c, 3, "size=12|x=30.1|y=5.7|z=-17|ry=-24")
+    clash_light(mut s, west, true)
+    clash_light(mut s, east, false)
+    // Catch the load in the elbows, scrape back, plant the trailing heel, then drive
+    // the shoulder through. Both joints stay keyed even with tremor turned off.
+    let brace: Vec<str> = [
+        "0 linear: Blast; hip 0.08 -0.23 0; body -4 13 0"
+        "0.25 out: Blast; hip 0.12 -0.24 0; body -3 11 0; head 0 1 -4"
+        "0.42 inout: Blast; hip 0 -0.33 0; body 2 10 0; head -2 -4 0; lh 0.78 0.02 -0.2; rh 0.74 0.04 0.23; re -0.24 -0.85 -0.67"
+        "0.77 in: Blast; hip 0.06 -0.31 0; body 4 13 0; lh 0.85 0.06 -0.21; rh 0.87 0.02 0.18"
+        "1.25 inout: Blast; hip -0.06 -0.36 0; body 1 17 4; head -1 3 -3; lh 0.77 0.09 -0.22; rh 0.69 0.08 0.19; le 0.12 -0.92 0.55; re -0.35 -0.78 -0.65; rf -0.53 0.02 -0.2; rt -35 18 0"
+        "1.55 linear: Blast; hip -0.09 -0.38 0; body -4 16 2; head -1 -7 -3; lh 0.68 0.16 -0.2; rh 0.71 0.09 0.2; re -0.45 -0.72 -0.65; rf -0.56 0.06 -0.2; rt -30 31 0"
+        "1.88 inout: Blast; hip -0.12 -0.43 0; body -6 21 6; head -4 9 -4; lh 0.71 0.17 -0.18; rh 0.66 0.14 0.16; le -0.1 -1 0.55; re -0.39 -0.93 -0.58; rf -0.51 0 -0.2"
+        "2.05 in: Blast; hip -0.07 -0.42 0; body -2 19 1; head 0 -5 3; lh 0.71 0.15 -0.19; rh 0.68 0.16 0.18; le -0.12 -0.9 0.73; re -0.32 -0.87 -0.6; rf -0.51 0 -0.2"
+        "2.28 out: Blast; hip 0.17 -0.27 0; turn 9 11 0; body 9 12 0; head 0 -5 0; lh 0.91 0.02 -0.21; rh 0.96 -0.01 0.18; rf -0.51 0 -0.2"
+        "2.56: Blast; hip 0.21 -0.25 0; turn 8 10 0; body 5 9 0; head 0 -1 0; lh 0.94 0.04 -0.24; rh 0.96 -0.01 0.22; rf -0.51 0 -0.2"
+    ]
+    let lose: Vec<str> = [
+        "0 linear: Blast; flip"
+        "0.3 out: Blast; flip; hip 0.02 -0.31 0; body 2 14 0; lh 0.86 0.05 -0.21; rh 0.79 0 0.22"
+        "0.54 inout: Blast; flip; hip -0.02 -0.33 0; body 0 12 0; lh 0.72 0 -0.22; rh 0.81 0.05 0.2; le -0.22 -0.8 0.58"
+        "1.2 out: Blast; flip; hip 0.19 -0.31 0; turn -4 10 0; body -3 15 0; head -4 7 3; lh 0.96 0.04 -0.21; rh 0.91 0.09 0.24"
+        "2.01 in: Blast; flip; hip 0.2 -0.28 0; body -8 11 -5; head -4 0 3"
+        "2.35 out: Blast; flip; hip -0.11 -0.38 0; body 2 1 4; head 0 -13 -5; lh 0.72 0.04 -0.19; rh 0.74 0.04 0.23"
+        "2.56: Blast; flip; hip -0.18 -0.41 0; body 7 -7 6; head 6 -17 -7; lh 0.59 0.01 -0.18; rh 0.61 0.13 0.23"
+    ]
+    let h = fighter(mut s, mut c, HERO, "x=-9|ry=90|act=0|breath=0|wind=100|cel_yaw=70|cel_rim_color=FFB638|cel_shade=6E2C62", std.text.join(brace, " | "))
+    let r = fighter(mut s, mut c, RIVAL, "x=9|ry=-90|act=0|breath=0|wind=100|cel_yaw=-70|cel_rim_color=C79BFF|cel_shade=3A2468", std.text.join(lose, " | "))
+    studio.keys(mut s, h, "strain 0.24 18 out; strain 0.4 72 linear; strain 1.85 97 inout; strain 2.4 32; f.angry 0 100; f.aa 0.23 68 out; f.aa 0.48 18; f.ee 0.27 0 out; f.ee 0.5 72; f.ee 1.77 89 in; f.ee 2.18 0; f.aa 1.87 8 in; f.aa 2.22 100; f.aa 2.57 67; f.blink 1.84 54 out; f.blink 2.07 0; x 1.1 -9 in; x 1.48 -9.15 linear; x 1.86 -9.82; cel_rim 0.24 32 out; cel_rim 0.4 67; cel_rim 1.9 84 out; cel_rim 2.39 45")
+    studio.keys(mut s, r, "strain 0.2 14 out; strain 0.52 57 linear; strain 1.9 36 in; strain 2.42 89; f.angry 0 100; f.oh 0.25 68 out; f.oh 0.55 5; f.ee 0.31 17; f.ee 0.7 55; f.ee 1.96 86 out; f.ee 2.35 10; f.surprised 2 0 out; f.surprised 2.41 86; f.oh 2.08 0 out; f.oh 2.46 88; x 2.09 9 in; x 2.61 9.65; cel_rim 0.21 33 out; cel_rim 0.4 65; cel_rim 1.9 42 in; cel_rim 2.42 78")
+    // Keep a single moving target in each reflection tree. Its child caps the
+    // beam tips just in front of their plane, leaving no straight violet seam.
+    let travel = "x 0.3 0 inout; x 1.3 -3.8 linear; x 2.02 -4.45 0.3,0,0.25,1; x 2.54 4"
+    let q = effect(mut s, "Charge", "color=FFFFFF|color2=FFE9C2|color3=FF7AB0", "beam_link=Clash|wait=0.25|size=1.5|x=0|y=3.55|z=0.18|holds=Ones")
+    studio.keys(mut s, q, "size 0.25 0.35 out; size 0.5 1.64 linear; size 2.07 1.23 out; size 2.5 1.8; $travel")
+    c.twice.push(q)
+    for (caster, col, seed) in [(h, FIRE, 1u64), (r, COLD, 5)] {
+        let _ray = palm_effect(mut s, caster, "Beam", col, "beam_link=Clash|size=1.15|long=5.5|ry=-90|seed=$seed|holds=Ones")
+        let _source = palm_effect(mut s, caster, "Palm light", col, "size=0.39|ry=-90|seed=$seed|holds=Ones")
+    }
+    let core = stand(mut s, "anime-effect|name=White centre|kind=Plasma|color=FFFFFF|color2=FFF0D4|color3=FF7AB0|wait=0.25|z=0.94|holds=Ones", q)
+    studio.keys(mut s, core, "size 0.25 0.5 out; size 0.35 1.94 inout; size 0.56 1.38 linear; size 1.92 1.56 in; size 2.3 1.92 out; size 2.57 1.54")
+    dress_in(mut s, core, "glow", "")
+    let sparks = effect(mut s, "Body sparks", "color=FFFFFF|color3=FF7FB0", "wait=0.25|size=2.2|x=0|y=1.29|z=0.7|holds=Ones")
+    studio.keys(mut s, sparks, travel)
+    let ring = effect(mut s, "Shock ring", SPRAY, "wait=0.25|size=5|x=0|y=0.05|rx=-90|every=0.84")
+    let _ring = ring
+    let _d = effect(mut s, "Ground dust", SPRAY, "wait=0.25|size=1.9|x=0|y=0|z=-1|every=1.1")
+    let lit = effect(mut s, "Rising stones", "color3=E8A7A0|ink=4A2458", "size=2.48|x=0|y=0|z=-1.4|speed=1.55")
+    for (t, tint) in [(0.0f64, 0xB991ACFFu32), (0.25, 0xCBA1BEFF), (0.32, 0xFFF0C8FF), (0.47, 0xFFC684FF), (1.88, 0xD692FFFF), (2.26, 0xFFEDBFFF), (2.58, 0xFFA67AFF)] {
+        let _colour = s.project.set_value(lit, "color3", t, .Color(tint), true)
+    }
+    c.twice.push(lit)
+    for (x, col, seed) in [(-4.6f64, FIRE, 3u64), (4.6, COLD, 4)] {
+        let wave = effect(mut s, "Water light", col, "size=5.36|sy=1.22|x=$x|y=0.035|z=2|rx=-90|seed=$seed|holds=Ones")
+        studio.keys(mut s, wave, "opacity 0 6 linear; opacity 0.25 44 out; opacity 0.3 83 out; opacity 0.61 54; opacity 1.92 ${if x < 0.0 { 28u64 } else { 77 }} in; opacity 2.39 ${if x < 0.0 { 85u64 } else { 24 }}")
+    }
+    let wake = effect(mut s, "Water light", "color=FFFFFF|color2=FFD3B9", "size=2.4|sy=2.9|wait=0.25|y=0.04|z=3|rx=-90|holds=Ones")
+    studio.keys(mut s, wake, "opacity 0.25 93 out; opacity 0.46 56 linear; opacity 1.9 75; opacity 2.3 90; $travel")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -7 linear; x 3 5; y 0 0.9; z 0 13 out; z 0.5 15.5 linear; z 3 14; tx 0 -1 linear; tx 1.57 -0.35 inout; tx 1.85 -2.25 linear; tx 2.61 -0.54; ty 0 4.35; tz 0 0; fov 0 54; roll 0 -4 linear; roll 3 3")
+}
+/// 19. Ren's face in the light of it.
+priv fn cut_shout(mut s: state.State) {
+    let cam = studio.scene(mut s, "19 Ren shouts", 0xC23A4AFF, 1.6)
+    if s.project.scene_at(s.project.active) is .Some(i) { s.project.scenes[i].fps = 24; s.project.scenes[i].cam.put_base("ground", .Text("Nothing")) }
+    let _bg = stand(mut s, "anime-effect|name=Heat|kind=Speed background|size=1.3|z=-4|holds=Ones|color=FFF7DC|color2=FFB638|color3=F2552C|ink=A32440", 0)
+    let c = Cut { cam }
+    let h = fighter(mut s, mut c, HERO, "size=27|x=-1.2|y=-5.2|ry=38|wind=100|cel_yaw=75|cel_rim_color=FFF1C0|cel_rim=60", "0: Blast; head -6 0 -4; +body 0 6 0 | 0.6: Blast; head -6 -4 -6; +body 0 9 0")
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 60 out; f.aa 0.5 100")
+    let fo = stand(mut s, "anime-effect|name=Focus|kind=Focus lines|size=3.4|z=6|x=0.4|y=0.6|ink=FFF7DC|opacity=80", 0)
+    let _k = fo
+    studio.keys(mut s, cam, "roll 0 6 linear; roll 1.6 3; z 0 20 linear; z 1.6 18.6")
+}
+// Cross the cut on the same shoulder line. The fist stays behind it through the smoke.
+priv const CHAMBERED: str = "Wind up; turn -48 34 0; body -8 0 0; head 0 0 0; lh 0.14 -0.36 0.4; rh -0.32 0.19 -0.09; re -0.92 -0.42 -0.96; lf 0.3 0.46 0.1; rf -0.76 0.3 -0.08; big 1 1.28 1 1"
+
+/// 20. Straight through the beam, at the eye.
+priv fn cut_through(mut s: state.State) {
+    let cam = studio.scene(mut s, "20 Straight through", 0x2A1160FF, 1.6)
+    if s.project.scene_at(s.project.active) is .Some(i) { s.project.scenes[i].fps = 24; s.project.scenes[i].cam.put_base("ground", .Text("Nothing")) }
+    let _bg = stand(mut s, "rect|name=Cold|w=30|h=30|radius=0|sx=3|sy=3|z=-20|color=4A24D8", 0)
+    let _fl = stand(mut s, "anime-effect|name=Rush|kind=Focus lines|size=3.6|z=-3|ink=CDB8FF|holds=Ones", 0)
+    let c = Cut { cam, ones: true }
+    let h = fighter(mut s, mut c, HERO, "size=8|ry=0|act=0|breath=0|wind=100|cel_yaw=51|cel_rim=47|cel_rim_color=FFB638|cel_shade=6A4AC0", "0 hold: $CHAMBERED | 0.785 in: $CHAMBERED | 0.9 linear: Dive; turn -12 44 0; body 6 2 0; lh 0.22 -0.22 0.24; rh 0.21 -0.14 -0.17; lf 0.22 0.52 0.1; big 1 1.56 1 1 | 1.025 linear: Dive; turn 24 56 0; head 0 6 0; rh 0.99 -0.12 -0.04; big 1 2.2 1 1 | 1.14 linear: Dive; turn 29 59 0; head 2 4 2; rh 0.99 -0.08 -0.01; big 1 2.84 1 1 | 1.25: Dive; turn 33 61 0; body 9 -2 -5; head 3 5 3; rh 0.99 -0.07 0.02; big 1 3.55 1 1")
+    smear(mut s, h, "Right hand", FIRE, 1.3, 0.9, 1.12)
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 38 hold; f.aa 0.79 38 in; f.aa 1 100; x 0.75 -1.44 linear; x 1.04 0.07 linear; x 1.27 0.36; ry 0.75 7 out; ry 1 -1; z 0 -15 linear; z 0.75 1.2 linear; z 0.93 4.2 in; z 1.26 9.6; y 0.75 0.08 linear; y 1.035 -1.25 linear; y 1.25 -1.54; rz 0.75 -1 linear; rz 1.2 6")
+    let a = stand(mut s, "anime-effect|name=Aura|kind=Aura|size=3.6|y=-3|z=-12|$FIRE", 0)
+    studio.keys(mut s, a, "x 0.75 -1.9 linear; x 1.17 0; z 0 -17 linear; z 0.8 0 linear; z 1.24 4.7; size 0.75 2.1 linear; size 1.19 3.6; y 0.75 -2.9 linear; y 1.19 -4.5")
+    dress_in(mut s, a, "glow", "")
+    studio.keys(mut s, cam, "roll 0 -6 linear; roll 1.6 0")
+}
+
+/// 23. What it does to the sea.
+priv fn cut_burst(mut s: state.State) {
+    let c = cut_of(mut s, "23 The sea opens", 3.0, 0.0, 0.0)
+    let _b = rock(mut s, mut c, 0, "size=15|x=-20|y=7.3|z=-10|ry=20")
+    let _b2 = rock(mut s, mut c, 3, "size=12|x=21|y=5.7|z=-12|ry=-24")
+    let e = effect(mut s, "Explosion", FIRE, "size=8|x=0|y=8.6|z=-2|speed=0.72")
+    let h = fighter(mut s, mut c, HERO, "x=-3.4|z=19|ry=160|wind=100|cel_yaw=150|cel_rim=34|cel_rim_color=FF9A48", "0 out: Punch | 0.7 inout: Stand; hip 0 -0.08 0; body 0 18 0; head 0 10 0; fists 1; lf 0.2 0 0.16; rf -0.2 0 -0.16 | 3: Stand; hip 0 -0.1 0; body 0 20 0; head 0 14 0; fists 0.8; lf 0.2 0 0.16; rf -0.2 0 -0.16")
+    // Pick her up in the same left-to-right skid as the end of 22b. The
+    // blast is behind her, a smaller splash in front marks the first scrape.
+    let land: Vec<str> = [
+        "0 linear: Hit in the gut; head 10 42 0; lf 0.53 0.53 0.29; rf 0.46 0.36 -0.2"
+        "0.09 out: Skid; +body 0 31 0; head 0 42 0"
+        "0.24 inout: Skid; +body 0 38 -3; head 0 51 0; lh 0.19 -0.75 0.39; rh 0.28 -0.67 -0.29"
+        "0.47 out: Skid; +body 0 15 0; head 0 26 -10; lh 0.33 -0.54 0.4; rh 0.44 -0.58 -0.16"
+        "0.81 out: Kneel; head 0 53 0; +body 0 24 0"
+        "1.36: Kneel; head 0 46 0; +body 0 22 0"
+    ]
+    let r = fighter(mut s, mut c, RIVAL, "x=0|z=5.4|ry=-90|wind=100|act=0|cel_yaw=-70|cel_rim_color=FFCA94|cel_rim=50", std.text.join(land, " | "))
+    studio.keys(mut s, r, "x 0 0.36 linear; x 0.09 1.88 out; x 0.81 5.08; y 0 2.91 in; y 0.09 2.5; rz 0 26 linear; rz 0.09 0; wind 0.16 100 out; wind 1.36 40; f.blink 0 100; f.oh 0 65 out; f.oh 0.62 4; cel_rim 0 68 in; cel_rim 0.6 95 linear; cel_rim 1.4 40")
+    hurt(mut s, r)
+    let _jet = effect(mut s, "Ground dust", SPRAY, "wait=0.076|size=0.87|x=1.37|y=0.02|z=5.85|speed=1.45|seed=8|holds=Ones")
+    let _wake = effect(mut s, "Shock ring", SPRAY, "wait=0.079|size=2.23|x=1.79|y=0.06|z=5.4|rx=-90|speed=0.82|holds=Ones")
+    let _foam = effect(mut s, "Ground dust", SPRAY, "wait=0.22|size=0.67|x=3.01|y=0.02|z=5.55|speed=1.22|seed=3|holds=Ones")
+    for (nm, line) in [("Light", "w=30|h=30|sx=24|sy=8|y=40|z=-62"), ("Light on the water", "w=30|h=30|sx=24|sy=24|rx=-90|y=0.03")] {
+        let l = stand(mut s, "rect|name=$nm|radius=0|color=FF8A3C|$line", 0)
+        studio.keys(mut s, l, "opacity 0 62 out; opacity 0.5 34 out; opacity 1.5 8")
+    }
+    let _g = effect(mut s, "Ground dust", SPRAY, "wait=0.16|size=5.3|x=-2.4|y=0.2|z=1.1|speed=0.6|seed=6")
+    let ring = effect(mut s, "Shock ring", FIRE, "wait=0.1|size=9|x=0|y=0.1|rx=-90|speed=0.5")
+    let ring2 = effect(mut s, "Shock ring", SPRAY, "wait=0.1|size=8|x=0|y=6|z=-4|speed=0.55|seed=4")
+    let _q = effect(mut s, "Shards", "color3=F0A090|ink=4A2458", "wait=0.1|size=5.4|x=0|y=3|z=-3|speed=0.8")
+    for x in [e, ring] { dress_in(mut s, x, "glow", "") }
+    c.twice.push(ring2)
+    c.twice.push(e)
+    studio.keys(mut s, h, "cel_rim 0 95 out; cel_rim 1 60 out; cel_rim 1.5 40")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0; y 0 1.8; z 0 29 out; z 3 30.5; tx 0 0; ty 0 7.4; tz 0 0; fov 0 42; roll 0 -2 linear; roll 3 1")
+}
+/// 24. After.
+priv fn cut_after(mut s: state.State) {
+    let c = cut_of(mut s, "24 After", 6.4, 0.0, 0.0)
+    let _b = rock(mut s, mut c, 2, "size=3|x=-7|y=1.4|z=-5|ry=20")
+    let _b2 = rock(mut s, mut c, 4, "size=2.2|x=6|y=0.8|z=-6|ry=-24")
+    let _b3 = rock(mut s, mut c, 5, "size=1.4|x=-3.6|y=0.4|z=-3|ry=10")
+    let h = fighter(mut s, mut c, HERO, "x=-1.3|ry=172|wind=55|cel_yaw=140|cel_rim=33", "0 inout: Stand; head 0 -6 0 | 1.4 inout: Stand; head 0 -6 0; body 0 -2 0 | 3: Stand; head 0 -10 14")
+    let r = fighter(mut s, mut c, RIVAL, "x=1.5|ry=-170|wind=45|cel_yaw=-140|cel_rim=33", "0 inout: Stand; head 0 -4 0 | 1.6 inout: Stand; head 0 -4 0 | 2.6: Stand; head 8 -8 -6")
+    let _k = (h, r)
+    let _st = effect(mut s, "Rising stones", "color3=FFC0A0|ink=6B3A70", "size=2.2|y=0|z=-4|speed=0.3|opacity=80")
+    flood(mut s, c)
+    let name = stand(mut s, "text|name=Title|text=mirror tide|font=Anton|size=3|tracking=0.01|color=FFF7EC|x=0|y=11|z=-8", 0)
+    let _late = s.project.edit(name) { mut l, mut _n => l.start = 2.4 }
+    studio.keys(mut s, name, "opacity 2.4 0 out; opacity 3 100; y 2.4 10.4 out; y 3.4 11")
+    studio.keys(mut s, c.cam, "x 0 0; y 0 1.4 inout; y 5 2.4; z 0 9 inout; z 5 17; tx 0 0.6; ty 0 3 inout; ty 5 6.4; tz 0 0; fov 0 42")
+}
+
+/// A hand closes.
+priv fn cut_fist(mut s: state.State) {
+    let c = cut_of(mut s, "02b A hand closes", 1.2, 0.0, 9.0)
+    let _h = fighter(mut s, mut c, HERO, "ry=78|wind=70", "0 in: Stand; rh 0.5 -0.5 -0.1; rp 60 0 0.1 | 0.24 out: Stand; rh 0.52 -0.44 -0.1; rp 60 0 1.05 | 0.5: Stand; rh 0.5 -0.46 -0.1; rp 60 0 1")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 1.5; y 0 3.2; z 0 3.4 linear; z 1.2 3.2; tx 0 0.75; ty 0 3.35; tz 0 0.4; fov 0 25")
+}
+/// A heel turns in the water.
+priv fn cut_foot(mut s: state.State) {
+    let c = cut_of(mut s, "04a A heel turns", 1.2, 0.0, 6.0)
+    let _h = fighter(mut s, mut c, HERO, "ry=80|wind=60", "0 in: Guard | 0.24 out: Low guard; lt 24 0 0; rt -80 16 0; rf -0.6 0.02 -0.2 | 0.6: Low guard; +hip 0 -0.03 0; lt 24 0 0; rt -80 16 0; rf -0.6 0.02 -0.2")
+    let _r = effect(mut s, "Shock ring", SPRAY, "wait=0.2|size=0.9|x=1.1|y=0.04|z=-0.2|rx=-90|speed=0.7")
+    let _r2 = effect(mut s, "Shock ring", SPRAY, "wait=0.24|size=1.1|x=-1.3|y=0.04|z=0.4|rx=-90|speed=0.7|seed=5")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 2.7 linear; x 1.2 2.5; y 0 0.3; z 0 3.2; tx 0 -0.1; ty 0 0.85; tz 0 0; fov 0 46; roll 0 -6")
+}
+/// Out of the moon.
+priv fn cut_above(mut s: state.State) {
+    let c = cut_of(mut s, "08 Out of the moon", 1.2, 0.0, 0.0)
+    let h = fighter(mut s, mut c, HERO, "ry=16|wind=100|cel_yaw=150|cel_up=40|cel_rim=39|cel_rim_color=FFF1D6", "0 out: Leap; rh -0.5 0.4 -0.4; fists 1 | 0.3 0.4,0,0.1,1: Wind up; turn -60 24 0; lf 0.4 0.5 0.1; rf -0.3 0.3 0; big 1 1.3 1 1 | 0.62: Punch; turn 34 40 0; lf 0.3 0.5 0.1; rf -0.6 0.3 0; big 1 2 1 1")
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0.3 0; f.aa 0.6 100; y 0 11.5 out; y 0.4 10.5 in; y 0.8 6.6; z 0 -7 out; z 0.4 -6 in; z 0.8 3.4; rz 0 14 out; rz 0.7 -8")
+    smear(mut s, h, "Right hand", FIRE, 0.8, 0.4, 0.9)
+    let r = fighter(mut s, mut c, RIVAL, "x=1.5|y=6.5|z=5|ry=190|wind=100|cel_yaw=170", "0: Float; head 0 -30 0 | 0.5 out: Float; head 0 -30 0 | 0.62: Block; head 0 -20 0")
+    let _her = r
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0.6; y 0 8.7; z 0 10.5; tx 0 0; ty 0 10.9 linear; ty 0.4 10.4 in; ty 0.8 7.2; tz 0 0; fov 0 30; roll 0 9 linear; roll 1.2 -4")
+}
+/// Yoru has seen it coming.
+priv fn cut_smile(mut s: state.State) {
+    let c = cut_of(mut s, "10b Seen it", 1.0, 20.0, 18.0)
+    let r = fighter(mut s, mut c, RIVAL, "ry=-20|wind=100|cel_yaw=-80", "0 out: Guard; head 20 8 10 | 0.2: Guard; head -6 2 -6")
+    studio.keys(mut s, r, "f.happy 0 0 hold; f.happy 0.16 0 out; f.happy 0.36 70; f.angry 0 60; f.blinkLeft 0 0")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -1.3; y 0 4.1; z 0 3 linear; z 1 2.8; tx 0 0.05; ty 0 4.4; tz 0 0; fov 0 20")
+}
+/// Yoru gives way.
+priv fn cut_strain(mut s: state.State) {
+    let cam = studio.scene(mut s, "19b Yoru gives way", 0x2A1160FF, 1.2)
+    if s.project.scene_at(s.project.active) is .Some(i) { s.project.scenes[i].fps = 24; s.project.scenes[i].cam.put_base("ground", .Text("Nothing")) }
+    let _bg = stand(mut s, "anime-effect|name=Cold|kind=Speed background|size=1.3|z=-4|holds=Ones|sx=-1|color=F6EEFF|color2=B796FF|color3=5B2CF0|ink=1C0F45", 0)
+    let c = Cut { cam, ones: true }
+    let plan: Vec<str> = [
+        "0 in: Blast; flip; head 6 -3 4; lh 0.78 0 -0.2; rh 0.79 0.08 0.21"
+        "0.235 out: Blast; flip; head 4 5 2; body 0 14 1; lh 0.86 -0.03 -0.19; rh 0.9 0.05 0.2"
+        "0.4 out: Blast; flip; head 12 -11 9; body 6 3 7; lh 0.64 0.09 -0.2; rh 0.67 0.11 0.22; le -0.38 -0.83 0.52; re -0.26 -0.72 -0.61"
+        "0.62: Blast; flip; head 15 -14 6; body 4 0 5; lh 0.61 0.16 -0.16; rh 0.57 0.19 0.14; le -0.24 -0.9 0.65; re -0.32 -0.74 -0.66"
+    ]
+    let r = fighter(mut s, mut c, RIVAL, "size=27|x=1.6|y=-5.6|ry=-38|wind=100|act=0|cel_yaw=-75|cel_rim_color=FFB070|cel_rim=33", std.text.join(plan, " | "))
+    studio.keys(mut s, r, "f.surprised 0.22 0 out; f.surprised 0.38 95; f.angry 0.19 100 out; f.angry 0.4 28; f.ee 0.1 62; f.ee 0.23 88 out; f.ee 0.36 0; f.oh 0.23 0 out; f.oh 0.39 73; f.aa 0.4 0 in; f.aa 0.68 84; strain 0.24 34 out; strain 0.5 72; cel_rim 0.22 38 out; cel_rim 0.47 72; x 0.22 1.6 out; x 0.45 2.1")
+    let _fo = stand(mut s, "anime-effect|name=Focus|kind=Focus lines|size=3.4|z=6|x=-0.6|y=0.8|ink=F6EEFF|opacity=80", 0)
+    studio.keys(mut s, cam, "roll 0 -7 linear; roll 1.2 -3; z 0 19.4 linear; z 1.2 18")
+}
+
+/// A drawing of its own for a contact: nothing but the two of them on paper, then in one colour while the blow holds. Both stand as `plan` says and do not move until it is over.
+priv fn contact(mut s: state.State, name: str, hero_line: str, hero_plan: str, rival_line: str, rival_plan: str, at: (f64, f64), hot: bool, lens: str) -> (u64, u64) {
+    let cam = studio.scene(mut s, name, 0x1A0C26FF, 1.6)
+    if s.project.scene_at(s.project.active) is .Some(i) { s.project.scenes[i].fps = 24; s.project.scenes[i].cam.put_base("ground", .Text("Nothing")) }
+    let (x, y) = at
+    // Paper for two frames, ink for two, then one colour that stays.
+    for (tone, from, to) in [("FBF3E4", 0.0f64, 0.0833f64), ("150A20", 0.0833, 0.1667), (if hot { "F2502A" } else { "4A2AE0" }, 0.1667, 1.6)] {
+        let p = stand(mut s, "rect|name=Paper|w=30|h=30|radius=0|sx=3|sy=3|z=-14|color=$tone", 0)
+        let _ok = s.project.edit(p) { mut l, mut _n => 
+            l.start = from
+            l.end = to
+        }
+    }
+    for (tone, from, to) in [("150A20", 0.0f64, 0.0833f64), ("FBF3E4", 0.0833, 0.1667), (if hot { "8E1F2E" } else { "22107A" }, 0.1667, 1.6), (if hot { "FFC24A" } else { "B8A2FF" }, 0.1667, 1.6)] {
+        let p = stand(mut s, "anime-effect|name=Lines|kind=Focus lines|size=4.4|x=$x|y=$y|z=-12|ink=$tone|holds=Twos|seed=${if tone == "FFC24A" || tone == "B8A2FF" { "9" } else { "2" }}", 0)
+        let _ok = s.project.edit(p) { mut l, mut _n => 
+            l.start = from
+            l.end = to
+        }
+    }
+    let c = Cut { cam, ones: true }
+    let h = fighter(mut s, mut c, HERO, "wind=0|$hero_line", hero_plan)
+    let r = fighter(mut s, mut c, RIVAL, "wind=0|$rival_line", rival_plan)
+    for id in [h, r] { studio.keys(mut s, id, "ink 0 100 hold; ink 0.0833 -100 hold; ink 0.1667 0 hold") }
+    // Each material leaves a different silhouette behind the point of contact.
+    let mark = if name.starts_with("10c ") { "Lift spark" } else if name.starts_with("11b ") { "Body pulse" } else if name.starts_with("09b ") { "Guard spark" } else { "Star" }
+    for (tone, from, to, big) in [("150A20", 0.0f64, 0.0833f64, 2.2f64), ("FBF3E4", 0.0833, 0.1667, 2.8), (if hot { "FFF3C8" } else { "F0EAFF" }, 0.1667, 0.42, 2.4)] {
+        let p = stand(mut s, "anime-effect|name=$mark|kind=$mark|seed=4|size=$big|x=$x|y=$y|z=-5|color=$tone|color2=$tone|color3=$tone|ink=$tone|holds=Twos", 0)
+        let _ok = s.project.edit(p) { mut l, mut _n => 
+            l.start = from
+            l.end = to
+        }
+    }
+    studio.keys(mut s, cam, lens)
+    (h, r)
+}
+/// 09b. The fist sinks into the guard.
+priv fn hit_guard(mut s: state.State) {
+    let (h, r) = contact(mut s, "09b Into the guard", "size=13|x=-5.4|y=1|ry=78|rz=-10", "0: Punch; +body 0 10 0; big 1 1.9 1 1", "size=13|x=2.6|y=-2.2|ry=-80|rz=-10", "0: Block; +body 0 -10 0; +hip -0.05 0 0 | 0.1667 out: Block; +body 0 -10 0; +hip -0.05 0 0 | 0.5: Block; +body 0 -18 0; +hip -0.14 -0.03 0", (0.4, 2.0), true, "roll 0 8; x 0 0.6; y 0 1.9; tx 0 0.4; ty 0 1.8; z 0 15 hold; z 0.1667 14 out; z 0.6 15")
+    studio.keys(mut s, h, "f.angry 0 100; f.MTH_Angry 0 100")
+    studio.keys(mut s, r, "f.angry 0 100; f.EYE_Spread 0 60")
+}
+/// 10c. Hold the exact chin contact from the colour shot for two frames in ink.
+priv fn hit_chin(mut s: state.State) {
+    let (h, r) = contact(mut s, "10c Under the chin", "x=-0.8|ry=90|act=0", "0: $RISING_FIST", "x=2.32|ry=-90|act=0", "0: $LOW_CHIN", (1.46, 3.6), true, "roll 0 -9; x 0 1.48; y 0 3; tx 0 1.43; ty 0 3.6; z 0 3.25; fov 0 40")
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 100")
+    studio.keys(mut s, r, "f.surprised 0 100; f.EYE_Spread 0 70; f.oh 0 100")
+}
+
+/// 11b. The heel in the stomach.
+priv fn hit_gut(mut s: state.State) {
+    let (h, r) = contact(mut s, "11b In the stomach", "size=13|x=-2.6|y=-0.6|ry=84|rz=8", "0: Hit in the gut; +body 0 16 0; head -10 0 0 | 0.1667 out: Hit in the gut; +body 0 16 0; head -10 0 0 | 0.5: Hit in the gut; +body 0 30 0; +hip -0.16 0.08 0; head -16 0 0", "size=13|x=3.7|y=-0.2|ry=-90|rz=6", "0: Side kick; big 1 1 1 1.8", (-1.4, 0.2), false, "roll 0 -9; x 0 -0.6; y 0 0.6; tx 0 0; ty 0 1; z 0 15 hold; z 0.1667 14 out; z 0.6 15")
+    studio.keys(mut s, h, "f.surprised 0 100; f.EYE_Spread 0 70; f.oh 0 100; x 0.38 -2.6 in; x 0.62 -7")
+    studio.keys(mut s, r, "f.happy 0 60; f.angry 0 80")
+}
+/// 22. The one that lands. Seen square from the side: knuckles in the cheek from the first drawing on; then the head goes, the shoulders after it, the hips last.
+priv fn cut_lands(mut s: state.State) {
+    // Six pictures on one contact. The actor, cheek and lens share the hold.
+    // The hand then follows the shoulder, while her jaw leads the release.
+    let drive = "Punch; +body 0 12 0; big 1 1.7 1 1"
+    let cheek = "Hit in the face; lh -0.3 0 0.85; rh -0.5 -0.5 -0.5; head 10 -10 -22; face 0.96 1.035 0.94"
+    let attack: Vec<str> = [
+        "0 hold: $drive"
+        "0.244 in: $drive"
+        "0.336 out: Punch; +body 7 17 -2; +turn 3 1 0; head -6 -3 0; rh 0.99 0.055 0.12; big 1 1.73 1 1"
+        "0.448 out: Punch; +body 15 20 -4; +turn 10 3 0; +hip 0.09 -0.025 0; head -8 -4 -2; rh 0.99 0.09 0.12; big 1 1.77 1 1"
+        "0.66: Punch; +body 11 12 -2; +turn 14 4 0; +hip 0.14 -0.03 0; head -5 -6 0; rh 0.97 0.07 0.09; big 1 1.51 1 1"
+    ]
+    let recoil: Vec<str> = [
+        "0 hold: $cheek"
+        "0.244 linear: $cheek"
+        "0.304 linear: Hit in the face; lh -0.3 0 0.85; rh -0.5 -0.5 -0.5; head 32 -38 -29; face 1.02 0.99 1.02"
+        "0.36 linear: Hit in the face; lh -0.25 -0.01 0.87; rh -0.5 -0.5 -0.5; head 41 -54 -32; +body 6 -15 -7"
+        "0.434 linear: Hit in the face; lh -0.05 0.16 0.83; rh -0.28 -0.31 -0.67; head 39 -60 -35; +body 16 -30 -14; +turn 3 -4 0"
+        "0.532 linear: Hit in the face; lh 0.64 0.29 0.54; rh 0.54 0.06 -0.42; head 26 -63 -27; +body 18 -38 -15; +turn 19 -23 0"
+        "0.7: Thrown back"
+    ]
+    let (h, r) = contact(mut s, "22 It lands",
+        "size=22|x=-9.1|y=-5|z=0|ry=90|rz=10|act=0|breath=0|cel_yaw=40", std.text.join(attack, " | "),
+        "size=22|x=0.35|y=-6.14|z=-0.6|ry=-60|rz=-8|act=0|breath=0|sway=0|cel_yaw=-40", std.text.join(recoil, " | "),
+        (2.5, -0.1), true, "x 0 0.6; y 0 0.4; tx 0 0.6; ty 0 0.7; z 0 13.4 hold; z 0.244 13.4 out; z 0.34 12.94 in; z 0.7 15")
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 100; f.aa 0.45 100 out; f.aa 0.67 30; x 0.315 -9.1 out; x 0.53 -8.48")
+    studio.keys(mut s, r, "cheek 0 -98 hold; cheek 0.244 -98 out; cheek 0.33 0; f.EYE_Close_L 0 100; f.EYE_Close_R 0 82; f.BRW_Sorrow 0 92; f.MTH_Angry 0 78; f.aa 0.244 31 out; f.aa 0.37 92; f.oh 0.28 0 out; f.oh 0.48 22")
+    studio.keys(mut s, r, "x 0.244 0.35 linear; x 0.304 1.32 linear; x 0.36 3.82 linear; x 0.47 7.73 linear; x 0.72 16.4; y 0.3 -6.14 in; y 0.47 -5.34 linear; y 0.72 -2.14; rz 0.36 -8 in; rz 0.72 -40; sway 0.29 0 in; sway 0.43 134; wind 0.32 0 in; wind 0.54 100")
+}
+/// 13b. A hand closes on the water.
+priv fn cut_grip(mut s: state.State) {
+    let c = cut_of(mut s, "13b Not finished", 1.4, 20.0, 6.0)
+    let h = fighter(mut s, mut c, HERO, "ry=60|wind=40|cel_yaw=130|cel_shade=6C5AA8|cel_rim_color=FFB070|cel_rim=33", "0 in: Kneel; +hip 0 -0.12 0; body 0 40 0; rh 0.35 -0.98 0.2; rp 80 0 0.1 | 0.4 out: Kneel; +hip 0 -0.12 0; body 0 40 0; rh 0.35 -0.98 0.2; rp 80 0 0.3 | 0.56: Kneel; +hip 0 -0.1 0; body 0 38 0; rh 0.35 -0.94 0.2; rp 80 0 1")
+    let ring = effect(mut s, "Shock ring", SPRAY, "wait=0.45|size=0.9|x=0.9|y=0.05|z=0.9|rx=-90|speed=0.8")
+    let _k = (h, ring)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 2.6; y 0 0.9; z 0 4.2 linear; z 1.4 3.9; tx 0 0.62; ty 0 1.12; tz 0 0.6; fov 0 19")
+}
+/// 15b. Yoru turns round, and the smile is gone.
+priv fn cut_notice(mut s: state.State) {
+    let c = cut_of(mut s, "15b The smile is gone", 1.2, -20.0, -20.0)
+    let r = fighter(mut s, mut c, RIVAL, "ry=70|wind=100|cel_yaw=-70|cel_up=-10|cel_rim=36|cel_rim_color=FF8A3A", "0 0.3,0,0.1,1: Look away; head 0 0 0 | 0.24: Guard; head -14 0 0; +body 0 -6 0")
+    studio.keys(mut s, r, "ry 0 70 0.3,0,0.1,1; ry 0.24 -8; f.surprised 0.14 0 out; f.surprised 0.3 35; f.EYE_Spread 0.2 0 out; f.EYE_Spread 0.5 80; f.BRW_Angry 0.3 0 out; f.BRW_Angry 0.7 70; f.MTH_Angry 0.3 0 out; f.MTH_Angry 0.7 80")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -0.7; y 0 4.2; z 0 3.4 linear; z 1.2 2.8; tx 0 -0.05; ty 0 4.45; tz 0 0; fov 0 22; roll 0 7 linear; roll 1.2 4")
+}
+/// 18b. Heels that give way.
+priv fn cut_heels(mut s: state.State) {
+    let c = cut_of(mut s, "18b Heels", 1.2, 0.0, 14.0)
+    // The rear toe digs in, slips, then the heel drops. The front shoe slides a
+    // shorter distance before the resisting leg straightens in the next view.
+    let scrape: Vec<str> = [
+        "0 in: Blast; hip -0.05 -0.3 0; rf -0.53 0.03 -0.2; rt -33 16 0"
+        "0.23 linear: Blast; hip -0.08 -0.36 0; rf -0.58 0.08 -0.2; rt -29 34 0; lf 0.6 0 0.2"
+        "0.39 out: Blast; hip -0.115 -0.41 0; rf -0.66 0.046 -0.2; rt -24 25 0; lf 0.67 0 0.2"
+        "0.47 out: Blast; hip -0.14 -0.45 0; rf -0.61 0 -0.2; rt -35 0 0; lf 0.6 0 0.2"
+        "0.65: Blast; hip -0.12 -0.43 0; rf -0.51 0 -0.2; rt -40 0 0; lf 0.52 0 0.2"
+    ]
+    let h = fighter(mut s, mut c, HERO, "ry=80|act=0|breath=0|wind=100|cel_yaw=70|cel_rim=48", std.text.join(scrape, " | "))
+    studio.keys(mut s, h, "strain 0 56 in; strain 0.45 100; x 0 0.76 in; x 0.23 0.52 linear; x 0.38 0.08 out; x 0.47 -0.12 linear; x 0.65 -0.34")
+    let a = effect(mut s, "Ground dust", SPRAY, "wait=0.13|size=0.48|x=-0.73|y=0|z=0.21|speed=1.5|holds=Ones")
+    studio.keys(mut s, a, "x 0.13 -0.73 linear; x 0.41 -1.64")
+    let _jet = effect(mut s, "Ground dust", SPRAY, "wait=0.446|size=0.52|x=-1.78|y=0|z=0.22|seed=7|holds=Ones")
+    let _ring = effect(mut s, "Shock ring", SPRAY, "wait=0.446|size=0.63|x=-1.59|y=0.03|z=0.33|rx=-90|holds=Ones")
+    let _light = effect(mut s, "Water light", FIRE, "size=1.7|x=1.92|y=0.04|z=0|rx=-90|opacity=66|holds=Ones")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0.94; y 0 0.41; z 0 4.76; tx 0 -0.07; ty 0 0.91; tz 0 0; fov 0 44; roll 0 7")
+}
+/// 22b. Left to right through two pillars, and down.
+priv fn cut_blown(mut s: state.State, mut breaks: Vec<Fracture>) {
+    let c = cut_of(mut s, "22b Across the sea", 2.0, 0.0, 6.0)
+    let near = rock(mut s, mut c, 0, "size=13|x=3|y=6.3|z=-0.6|ry=20")
+    let far = rock(mut s, mut c, 1, "size=10|x=15|y=4.9|z=-0.6|ry=20")
+    let r = fighter(mut s, mut c, RIVAL, "ry=-90|wind=100", "0 linear: Thrown back | 0.12 linear: Thrown back; +lh 0.1 0.2 0; +rh 0.1 0.2 0; +body 0 12 0 | 0.2 linear: Falling; body 0 -60 0; head 0 -60 0; lh -0.5 0.3 0.8; rh -0.5 0.2 -0.8; lf 0.3 0.1 0.2; rf 0.1 0 -0.2 | 0.26 out: Falling; body 0 -72 0; head 0 -80 0; lh -0.7 0.2 0.6; rh -0.7 0.1 -0.6; lf 0.1 -0.05 0.2; rf 0 0 -0.2 | 0.38 linear: Hit in the gut; lf 0.6 0.6 0.2; rf 0.5 0.4 -0.2; head 0 50 0 | 0.5 linear: Falling; body 20 -50 10; lh -0.4 0.7 0.6; rh 0.5 0.6 -0.7; lf 0.7 0.5 0.3; rf -0.2 0.3 -0.3 | 0.56 out: Falling; body 30 -66 14; lh -0.7 0.4 0.5; rh -0.4 0.8 -0.4; lf 0.2 0.2 0.4; rf -0.4 0.2 -0.2 | 0.7 linear: Hit in the gut; lf 0.5 0.7 0.3; rf 0.7 0.5 -0.2; head 10 40 0 | 0.86 out: Skid; +body 0 30 0; head 0 40 0 | 1.5: Kneel; head 0 50 0; +body 0 20 0")
+    studio.keys(mut s, r, "f.EYE_Close 0 100; f.oh 0 90; x 0 -5 linear; x 0.18 0.9 linear; x 0.245 1.6 linear; x 0.48 12.6 linear; x 0.545 13.3 linear; x 0.86 21 out; x 1.7 25; y 0 4.6 linear; y 0.5 4.4 in; y 0.86 2.5; rz 0 0 linear; rz 0.245 -20 linear; rz 0.5 -170 linear; rz 0.545 -176 linear; rz 0.86 -360")
+    fracture(mut s, mut c, mut breaks, r, near, 0, false)
+    fracture(mut s, mut c, mut breaks, r, far, 1, false)
+    smear(mut s, r, "Head", SPRAY, 1.3, 0.0, 0.9)
+    let _d = effect(mut s, "Ground dust", SPRAY, "wait=0.86|size=1.9|x=21.4|y=0|z=0.8|seed=6")
+    let _d2 = effect(mut s, "Ground dust", SPRAY, "wait=1.05|size=1.3|x=23.6|y=0|z=-0.8|seed=9")
+    hurt(mut s, r)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0 linear; x 0.2 2.6 linear; x 0.5 13 linear; x 0.9 20 out; x 2 23; y 0 1.2; z 0 13; z 0.9 12 out; z 2 9; tx 0 0 linear; tx 0.2 3 linear; tx 0.5 14.4 linear; tx 0.9 21 out; tx 2 24.4; ty 0 4.2 linear; ty 0.6 4 out; ty 1 2.6; tz 0 0; fov 0 44; roll 0 5 out; roll 1.4 -3")
+}
+/// 20a. Seen from behind Yoru: the light bursts, and he comes out of it.
+priv fn cut_break(mut s: state.State) {
+    let c = cut_of(mut s, "20a Out of the smoke", 1.4, 0.0, 0.0)
+    let r = fighter(mut s, mut c, RIVAL, "x=2.6|z=5|ry=176|wind=100|cel_yaw=170|cel_rim=39", "0 out: Blast | 0.16 out: Block; +body -10 0 0 | 0.8: Block; +body -16 0 0; +hip -0.05 -0.04 0")
+    let _k = r
+    let boom = effect(mut s, "Explosion", "color=FFFFFF|color2=FFD27A|color3=F0532C|ink=3A0C22", "wait=0|size=4.6|x=0|y=4|z=-4|speed=1.3")
+    dress_in(mut s, boom, "glow", "")
+    c.ones = true
+    let h = fighter(mut s, mut c, HERO, "ry=25|act=0|breath=0|wind=100|cel_rim=39|cel_yaw=53", "0 out: Wind up; turn -24 44 0; rh -0.2 -0.2 -0.3; lh 0.3 -0.31 0.26; lf 0.3 0.46 0.1; rf -0.76 0.3 -0.08 | 0.72 inout: $CHAMBERED")
+    let _late = s.project.edit(h) { mut l, mut _n => l.start = 0.2 }
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 80; f.aa 0.78 38; x 0.2 -5.03 linear; x 0.66 -2.87 linear; x 1.15 -0.13; y 0.2 6.25 out; y 1.15 3.85; z 0.2 -9 linear; z 1.15 2.15; ry 0.38 32 linear; ry 1.15 24")
+    let a = effect(mut s, "Aura", FIRE, "size=1.6|y=3|z=-10|rx=-50|x=-1.4")
+    let _late2 = s.project.edit(a) { mut l, mut _n => l.start = 0.2 }
+    studio.keys(mut s, a, "x 0.2 -5.4 linear; x 0.66 -3.08 linear; x 1.15 -1.13; y 0.2 5.2 out; y 1.15 2.71; z 0.2 -10.4 linear; z 1.15 -1.6")
+    dress_in(mut s, a, "glow", "")
+    let _q = effect(mut s, "Shards", "color3=B23E46|ink=2A0A20", "wait=0.05|size=4|x=0|y=2|z=-3")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 3.6 linear; x 1.4 3.2; y 0 2.2; z 0 10.5 linear; z 1.4 9.8; tx 0 0.6; ty 0 4.2; tz 0 0; fov 0 46; roll 0 -6 linear; roll 1.4 -3")
+}
+
+/// 23b. Yoru looks up.
+priv fn cut_beaten(mut s: state.State) {
+    let c = cut_of(mut s, "23b Yoru looks up", 2.0, -20.0, -16.0)
+    let r = fighter(mut s, mut c, RIVAL, "ry=-14|wind=24|cel_yaw=-60|cel_rim=28", "0 inout: Kneel; head 0 44 0; +body 0 16 0 | 0.5 inout: Kneel; head 0 40 0; +body 0 14 0 | 1.1: Kneel; head 6 -14 0; +body 0 8 0")
+    studio.keys(mut s, r, "f.EYE_Close 0 60 hold; f.EYE_Close 0.7 30 hold; f.EYE_Close 0.8 0; f.BRW_Sorrow 0 40 inout; f.BRW_Sorrow 1.2 70; f.EYE_Surprised 0.8 0 out; f.EYE_Surprised 1.1 40")
+    let _s1 = rock(mut s, mut c, 2, "size=2.6|x=3|y=0.7|z=-2.6|ry=40|rz=70")
+    let _s2 = rock(mut s, mut c, 3, "size=2|x=-2.8|y=0.5|z=-3|ry=10|rz=-60")
+    hurt(mut s, r)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 -1.6; y 0 5.2; z 0 5.4 linear; z 2 4.8; tx 0 0.1; ty 0 2.75; tz 0 0; fov 0 30")
+}
+
+/// 23c. Over Yoru's shoulder: a fist, and this time it asks.
+priv fn cut_hand(mut s: state.State) {
+    let c = cut_of(mut s, "23c A fist held out", 1.8, 0.0, 2.0)
+    let r = fighter(mut s, mut c, RIVAL, "x=2.7|z=2.6|ry=205|wind=30|cel_yaw=150", "0: Kneel; head -14 0 0; +body 0 0 0 | 1: Kneel; head -18 -6 0; +body 0 0 0")
+    let h = fighter(mut s, mut c, HERO, "x=-0.9|z=-0.6|ry=62|wind=30|cel_yaw=-60|cel_rim=28", "0 inout: Stand; head 0 14 0 | 0.5 out: Stand; body 0 22 0; head 0 20 0; rh 0.84 -0.22 0.05; rp 80 0 1 | 1.4: Stand; body 0 24 0; head 0 20 0; rh 0.9 -0.2 0.05; rp 80 0 1; big 1 1.4 1 1")
+    let _k = r
+    studio.keys(mut s, h, "f.relaxed 0 30 out; f.relaxed 0.9 90; f.BRW_Sorrow 0 40")
+    hurt(mut s, h)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 2.7 linear; x 1.8 2.5; y 0 2.7; z 0 7.4 linear; z 1.8 7; tx 0 0.2; ty 0 3; tz 0 0; fov 0 42")
+}
+
+/// 23d. Answered.
+priv fn cut_clasp(mut s: state.State) {
+    let c = cut_of(mut s, "23d Answered", 1.4, 0.0, 0.0)
+    let h = fighter(mut s, mut c, HERO, "x=-1.52|ry=90|wind=20|cel_yaw=40", "0: Stand; rh 0.92 0.02 0; rp 80 0 1 | 0.4 out: Stand; rh 0.92 0.02 0; rp 80 0 1 | 0.6: Stand; rh 0.9 0.04 0; rp 80 0 1")
+    let r = fighter(mut s, mut c, RIVAL, "x=2.6|ry=-90|wind=20|cel_yaw=-50", "0 out: Stand; rh 0.7 -0.4 0; rp 80 0 0 | 0.4 out: Stand; rh 0.92 0.02 0; rp 80 0 1 | 0.6: Stand; rh 0.9 0.04 0; rp 80 0 1")
+    studio.keys(mut s, r, "x 0 2.2 0.3,0,0.2,1; x 0.42 1.55; y 0 1.5 0.3,0,0.1,1; y 0.42 2.5")
+    let _k = h
+    hurt(mut s, h)
+    hurt(mut s, r)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0; y 0 3.7; z 0 6 linear; z 1.4 5.6; tx 0 0; ty 0 3.85; tz 0 0; fov 0 26")
+}
+
+/// 23a. Ren comes over the water to where Yoru is.
+priv fn cut_walk(mut s: state.State) {
+    let c = cut_of(mut s, "23a Over the water", 1.6, 0.0, -14.0)
+    for (i, x, y, z, k, turn) in [(2u64, 4.6f64, 0.7f64, -2.0f64, "3", "70"), (3, 7.6, 0.6, -3.4, "4", "-62"), (4, 2.2, 0.4, -3.6, "2", "20"), (2, 8.4, 1.2, 1.0, "2.4", "14")] { let _r = rock(mut s, mut c, i, "size=$k|x=$x|y=$y|z=$z|ry=${x * 31.0}|rz=$turn") }
+    let r = fighter(mut s, mut c, RIVAL, "x=5|ry=-90|wind=40|cel_yaw=-50", "0: Kneel; head 0 46 0; +body 0 22 0 | 0.8 inout: Kneel; head 0 46 0; +body 0 22 0 | 1.3: Kneel; head 0 2 0; +body 0 10 0")
+    // His last foot closes before the look. At full stride his weighted heel is 0.0046 below the rest sole.
+    let h = fighter(mut s, mut c, HERO, "ry=90|y=2.5047|wind=40|cel_yaw=50|footwork=Stride|act=0", "0 inout: Stand; body 0 11 0; head 0 11 0 | 0.7 inout: Stand; body 0 9 0; head 0 15 0 | 1.1 inout: Stand; body 0 12 0; head 0 19 0 | 1.45: Stand; body 0 8 0; head 0 14 0")
+    studio.keys(mut s, h, "x 0 -5 linear; x 0.74 -1.99 0.33,0.68,0.67,1; x 1.04 -1.4")
+    hurt(mut s, r)
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 0 linear; x 1.6 0.6; y 0 1.1; z 0 13 linear; z 1.6 12; tx 0 0.6; ty 0 3.4; tz 0 0; fov 0 44")
+}
+
+/// 08b. Turned aside: the blow from the air meets a forearm, and Ren has to land.
+priv fn cut_aside(mut s: state.State) {
+    let c = cut_of(mut s, "08b Turned aside", 1.4, 0.0, -14.0)
+    let r = fighter(mut s, mut c, RIVAL, "x=1.9|ry=-90", "0 0.2,0,0.2,1: Block; head 0 -20 0 | 0.12 0.2,0,0.1,1: Block; head 0 -20 0 | 0.24 out: Cast; turn 60 0 0; body 30 6 0; rh 0.5 0.5 0.8; +hip 0 -0.12 0; lf 0.3 0 0.12; rf -0.3 0 -0.14 | 0.4 inout: Cast; turn 70 0 0; body 38 10 0; rh 0.2 0.1 0.9; +hip 0 -0.16 0; lf 0.3 0 0.12; rf -0.3 0 -0.14 | 0.7: Guard; +hip 0 -0.05 0")
+    studio.keys(mut s, r, "x 0.12 1.9 out; x 0.4 2.2; f.angry 0 60; f.happy 0.5 0 out; f.happy 0.8 40")
+    let h = fighter(mut s, mut c, HERO, "ry=90|wind=60", "0 linear: Punch; turn 34 34 0; lf 0.2 0.5 0.1; rf -0.6 0.4 0; big 1 1.5 1 1 | 0.12 0.2,0,0.2,1: Punch; turn 34 34 0; lf 0.2 0.5 0.1; rf -0.6 0.4 0; big 1 1.5 1 1 | 0.24 linear: Leap; turn 80 20 30; rh 0.5 -0.5 0.7; lh -0.4 0.5 0.7 | 0.38 linear: Leap; turn 20 -20 -20; rh -0.4 0.6 -0.7; lh 0.3 0.4 0.8; lf 0.4 0.3 0.2; rf 0.1 0.2 -0.3 | 0.52 out: Skid; +body 0 26 0; +hip 0 -0.1 0; head 0 20 0 | 0.72 inout: Skid; +hip 0 -0.02 0 | 1: Wind up; +hip -0.06 -0.14 0; +body 0 14 0")
+    studio.keys(mut s, h, "f.angry 0 100; f.aa 0 80; f.aa 0.24 0; f.MTH_Angry 0.3 0; f.MTH_Angry 0.5 100; x 0 -2.6 linear; x 0.12 -1.3 out; x 0.52 -3.9 out; x 0.9 -4.6; y 0 5 linear; y 0.12 3.9 out; y 0.3 4.4 in; y 0.52 2.5")
+    smear(mut s, h, "Right hand", FIRE, 0.5, 0.0, 0.3)
+    let e = effect(mut s, "Guard spark", COLD, "wait=0.12|size=1.6|x=1|y=4.7|z=-0.8|holds=Ones")
+    let _short = s.project.edit(e) { mut l, mut _n => l.end = 0.25 }
+    dress_in(mut s, e, "glow", "")
+    let _d = effect(mut s, "Ground dust", MIST, "wait=0.52|size=1.3|x=-4|y=0|z=0.5|seed=6")
+    flood(mut s, c)
+    studio.keys(mut s, c.cam, "x 0 1.4 out; x 0.6 -0.6; y 0 0.7; z 0 8.8 out; z 0.6 9.4 linear; z 1.4 8.4; tx 0 0.2 out; tx 0.6 -1.2; ty 0 4.1 out; ty 0.6 3; tz 0 0; fov 0 46; roll 0 -10 out; roll 0.6 7")
+}
+
+/// Start on the reel | scene | scene time there | fields | hits. 150 beats a minute: a beat is 0.4 s, and what lands, lands on one.
+priv fn anime_cuts() -> Vec<str> { [
+    "0|01 Mirror tide|1.2||"
+    "1.5|02 Ren|0.1||"
+    "2.35|03 Yoru|0.35||"
+    "3.3|04a A heel turns|0.1||knock 0.14 0.2 0.4"
+    "3.8|04 First step|0.5||knock 0.54 0.2 0.9"
+    "4.55|05 Run|0.1||"
+    "5.5|06 The sky answers|0.1||flash 0.35 0.1 0.5, knock 0.35 0.5 0.9"
+    "6.5|07 Between the bolts|0||knock 0.08 0.25 0.7, knock 0.4 0.25 0.7, knock 0.75 0.25 0.7"
+    "7.92|08 Out of the moon|0.2||"
+    "8.42|08b Turned aside|0.04||knock 0.08 0.2 1, knock 0.5 0.18 0.6"
+    "9.38|09 Guarded|0.26||knock ${fight_time(CATCH) - GUARD_CUT} 0.18 0.68"
+    "10.14|10 Change of level|0||knock ${fight_time(RIBS) - FLURRY_CUT} 0.14 0.64, knock ${fight_time(LIFT) - FLURRY_CUT} 0.12 1.04"
+    "12.16|10c Under the chin|0.0833||"
+    "12.2433|10 Change of level|2.08||"
+    "12.7433|10b Seen it|0.1||"
+    "13.2933|11 The answer|0||"
+    "13.7133|11b In the stomach|0||"
+    "13.88|11 The answer|0.5||knock 0 0.3 1.2"
+    "14.3|12 Through the stone|0||knock 0.85 0.3 0.7"
+    "16|13 Down|0.1||"
+    "17.7|13b Not finished|0.2||knock 0.25 0.2 0.5"
+    "18.25|02 Ren|0.5|cut=flash cut_len=0.06|"
+    "18.59|03 Yoru|0.92||"
+    "18.99|14 An eye opens|0.4||"
+    "19.74|15 Ren burns|0.2||flash 1.08 0.12 0.7, knock 1.08 0.7 1.3"
+    "22.34|15b The smile is gone|0.1||"
+    "23.14|16 Yoru takes aim|0.2||"
+    "23.94|17 Ren takes aim|0.2||"
+    "24.74|16 Yoru takes aim|1|zoom=1.9 x=-0.05 y=-0.3 roll=-6|"
+    "25.14|17 Ren takes aim|1|zoom=1.9 x=0.05 y=-0.3 roll=6|"
+    "25.54|18 Clash|0||flash 0.25 0.1 0.6, knock 0.25 0.7 1.2"
+    "27.04|18b Heels|0.05||knock 0 0.55 0.5"
+    "27.64|18 Clash|1.85|zoom=1.43 x=0.16 roll=-5 push=0.12|knock 0.1 0.55 0.9"
+    "28.39|19b Yoru gives way|0.1||knock 0 0.55 0.5"
+    "28.99|20a Out of the smoke|0||flash 0 0.1 0.6, knock 0 0.4 1.2"
+    "30.14|20 Straight through|0.75||"
+    "30.64|(nothing)|0||"
+    "30.7233|22 It lands|0||knock 0 0.25 1.6"
+    "31.3833|22b Across the sea|0||"
+    "32.2233|23 The sea opens|0|cut=flash cut_len=0.1|knock 0.05 0.7 1.2"
+    "33.6733|23a Over the water|0||"
+    "35.0733|23b Yoru looks up|0.6||"
+    "36.1733|23c A fist held out|0.3||"
+    "37.0733|23d Answered|0||"
+    "38.2233|24 After|0.9||"
+    "41.4233"
+] }
+priv fn reel_of(mut s: state.State, breaks: Vec<Fracture>) {
+    studio.cut_reel(mut s, anime_cuts())
+    // The light of the story: warm at first, cold when Yoru has the upper hand, burning from the moment Ren gets up.
+    for (name, look, much, warm, dark, deep) in [("13", "", 1.0f64, 0.0f64, 0.0f64, 0.3f64), ("14", "", 1.0, 0.0, 0.0, 0.35), ("15", "", 1.0, 0.0, 0.0, 0.25), ("16", "", 1.0, 0.0, 0.0, 0.25), ("17", "", 1.0, 0.0, 0.0, 0.25), ("18", "", 1.0, 0.0, 0.0, 0.25)] {
+        for i in 0..s.project.reel.shots.len() {
+            let id = s.project.reel.shots[i].scene
+            let hit = false
+            for sc in s.project.scenes { if sc.id == id && sc.name.starts_with(name) { hit = true } }
+            if hit { s.project.reel.shots[i].grade = .Some(grade.Grade { look: look.clone(), strength: much, warmth: warm, exposure: dark, vignette: deep }) }
+        }
+    }
+    anime_sound(mut s, breaks)
+}
+priv const TAIKO: str = "kick = drive(osc(44 + 190 * hit(0.07, every(0.4))) * hit(0.28, every(0.4)), 4)\nsnare = (band(hiss(), 1700, 0.5) * 1.9 + tri(180) * 0.5) * hit(0.16, (t + 0.4) % 0.8)\nhat = high(hiss(), 7800) * hit(0.045, every(0.1)) * pick(t * 10, 0.9, 0.25, 0.5, 0.3)\ncrash = high(hiss(), 4200) * hit(1.3, every(6.4))\ndrums = kick * 0.6 + snare * 0.36 + hat * 0.2 + crash * 0.18\n"
+/// Percussion leaves space for contacts and for the breath after the missed jab.
+/// All times enter in Reel seconds. The expression runs in cue-local seconds.
+priv fn room_for(cue: f64, contacts: Vec<f64>) -> str {
+    let turns: Vec<str> = []
+    for t in contacts {
+        turns.push("smoothstep(0.044, 0.154, abs(t - ${kit.num(t - cue, 5)}))")
+    }
+    std.text.join(turns, " * ")
+}
+priv fn anime_sound(mut s: state.State, breaks: Vec<Fracture>) {
+    let (tunes, noises, blows, ground, charge) = (s.project.fresh_id(), s.project.fresh_id(), s.project.fresh_id(), s.project.fresh_id(), s.project.fresh_id())
+    s.project.reel.sound.rows = [
+        doc.Row { id: tunes, name: "Score" }
+        doc.Row { id: noises, name: "Breath, cloth and air" }
+        doc.Row { id: blows, name: "Hands and feet" }
+        doc.Row { id: ground, name: "Stone and water" }
+        doc.Row { id: charge, name: "Fire and current" }
+    ]
+    let clash = fight_time(619) - 1.0 / 120.0
+    // At 10.60 s a downbeat otherwise turns the visible gap at F254 into an audible hit.
+    let beat: Vec<f64> = [8.5, fight_time(CATCH), 10.60, fight_time(RIBS), fight_time(LIFT), 13.713]
+    for i in 0..s.project.reel.shots.len() {
+        let shot = s.project.reel.shots[i]
+        for e in breaks {
+            let at = s.project.reel.start_of(i) + e.at - shot.from
+            if shot.scene == e.scene && at < 16.0 { beat.push(at) }
+        }
+    }
+    let space = room_for(3.8, beat)
+    let power = room_for(20.82, [clash, fight_time(658), 28.99])
+    let pad = "air = low(saw(d3) + saw(a3 * 1.003) + saw(f4 * 0.997) + saw(d2), 500 + 260 * osc(0.12))\n"
+    // Before: a drone, a bell, a drum far away.
+    cue_for(mut s, tunes, "formula", 0.0, 3.8, -10.0, "${pad}bell = tri(pick(t * 1.25, d5, a5, f5, e5, d5, c5, a4, a4)) * hit(1.1, every(0.8))\ndrum = drive(osc(40 + 90 * hit(0.08, every(1.6))) * hit(0.7, every(1.6)), 2)\nfade(air * 0.16 + echo(bell, 0.6, 0.45) * 0.24 + drum * 0.5, 0.6, 0.05)")
+    // The chase and the exchange: 32 beats.
+    cue_for(mut s, tunes, "formula", 3.8, 12.2, 0.0, "${TAIKO}bass = drive(low(saw(pick(t * 5, d2, d2, d3, d2, d2, c3, d2, a2, bb1, bb1, bb2, bb1, c2, c2, c3, c2)), 700) * hit(0.18, every(0.2)), 2)\nlead = (saw(pick(t * 2.5, d4, f4, a4, g4, f4, e4, d4, c4, d4, f4, bb4, a4, g4, a4, c5, a4)) + saw(1.006 * pick(t * 2.5, d4, f4, a4, g4, f4, e4, d4, c4, d4, f4, bb4, a4, g4, a4, c5, a4))) * hit(0.5, every(0.4))\nstab = low(square(pick(t * 10, d5, a4, f4, a4, d5, a4, e5, a4, d5, bb4, f4, bb4, e5, c5, g4, c5), 0.25), 2600) * hit(0.09, every(0.1))\nroom = $space\npunch = 0.07 + room * 0.93\nbed = 0.39 + room * 0.61\ndrums * (t < 1 ? 0.35 : 1) * punch + (bass * 0.42 + low(lead, 2400) * (t < 1.6 ? 0 : 0.17) + stab * (t < 6.4 ? 0.03 : 0.1)) * bed")
+    // Down: a heart, and few notes.
+    cue_for(mut s, tunes, "formula", 16.0, 3.24, -9.0, "${pad}heart = osc(46) * (hit(0.12, every(0.8)) + hit(0.1, (t + 0.62) % 0.8) * 0.6)\nx = tri(pick(t * 1.25, a4, f4, d4, e4, f4)) * hit(1.2, every(0.8))\nair * 0.12 + heart * 0.7 + echo(x, 0.6, 0.45) * 0.3")
+    cue_for(mut s, tunes, "formula", 19.24, 1.58, -5.0, "k = t / 1.6\nroll = band(hiss(), 1500 + 2500 * k, 0.6) * hit(0.07, every(0.1)) * k\nup = low(saw(d3 * (1 + k)) + saw(a3 * (1 + k) * 1.004), 500 + 4000 * k) * k\nroll * 0.9 + up * 0.22")
+    // Everything: 24 beats.
+    cue_for(mut s, tunes, "formula", 20.82, 9.813, 0.0, "${TAIKO}bass = drive(low(saw(pick(t * 5, d2, d2, d3, d2, bb1, bb1, bb2, bb1, f2, f2, f3, f2, c2, c2, c3, c2)), 800) * hit(0.18, every(0.2)), 2.5)\npower = drive(low(saw(pick(t * 1.25, d3, bb2, f3, c3)) + saw(1.5 * pick(t * 1.25, d3, bb2, f3, c3)) + saw(2.004 * pick(t * 1.25, d3, bb2, f3, c3)), 1800) * 0.5, 2)\nsing = pick(t * 2.5, d5, d5, f5, e5, d5, c5, a4, c5, c5, f5, a5, g5, e5, g5, c6, a5, d5, a5, bb5, a5, f5, g5, a5, e5)\nlead = low(saw(sing) + saw(sing * 1.007) + square(sing * 0.5, 0.4) * 0.6, 3600) * hit(0.7, every(0.4))\nroom = $power\ndrums * (0.1 + 0.9 * room) + (bass * 0.36 + power * 0.15 + echo(lead, 0.3, 0.25) * 0.15) * (0.52 + 0.48 * room)")
+    // After.
+    cue_for(mut s, tunes, "formula", 33.523, 7.9, -9.0, "air = low(saw(d3) + saw(a3 * 1.003) + saw(fs4 * 0.997) + saw(d2), 700)\nx = tri(pick(t * 1.25, d5, fs5, a5, d6, b5, a5, fs5, e5, d5, a4, d5)) * hit(1.3, every(0.8))\nfade(air * 0.17 + echo(x, 0.6, 0.5) * (t < 2.4 ? 0 : 0.34), 0.8, 3)")
+
+    let zap = "x = hiss() * hit(0.05, every(0.043)) + square(90 + 700 * abs(noise(t * 60)), 0.3) * 0.5\nhigh(x, 500) * hit(0.4) * 0.8"
+    let blow = "drive(tri(55 + 260 * hit(0.035)) * hit(0.16) + band(hiss(), 1300, 0.5) * hit(0.06) * 1.6, 3) * 0.7"
+    let guard = "drive(tri(170 + 260 * hit(0.02)) * hit(0.07) + band(hiss(), 2700, 0.5) * hit(0.03) * 1.5, 2) * 0.6"
+    let stone = "crack = drive(high(hiss(), 880) * hit(0.039) * 2.6 + tri(82 + 188 * hit(0.027)) * hit(0.15), 2)\nchips = band(hiss(), 2200 + 1900 * noise(t * 7), 1.6) * (hit(0.049, every(0.061)) + hit(0.035, every(0.097))) * hit(0.79)\nfall = band(hiss(), 390, 0.9) * hit(0.18, every(0.137)) * hit(1.08)\ncrack * 0.71 + chips * 1.31 + fall * 1.02"
+    let breath = "band(hiss(), 700 + 900 * hit(0.12), 0.6) * hit(0.14) * 1.3"
+    let cloth = "band(hiss(), 1500, 0.5) * hit(0.07) * 0.9"
+    let fire = "(low(hiss(), 500 + 300 * noise(t * 7)) * 1.6 + band(hiss(), 1500, 0.8) * abs(noise(t * 23)) * 0.8) * 0.7"
+    let ray = "(saw(82 + 22 * t) * 0.3 + saw(123.5 + 33 * t) * 0.16 + band(hiss(), 700 + 420 * t, 0.7) * 1.1 + osc(46) * 0.9) * (0.7 + 0.1 * t) * 0.6"
+    cue_for(mut s, noises, "wind", 0.0, 3.8, -16.0, "")
+    cue_for(mut s, blows, "contact", 3.44, 0.3, -8.0, "")
+    cue_for(mut s, noises, "impact", 4.34, 0.8, -4.0, "")
+    cue_for(mut s, noises, "whoosh", 4.4, 0.7, -8.0, "")
+    cue_for(mut s, blows, "contact", 4.7, 0.2, -10.0, "")
+    cue_for(mut s, blows, "contact", 4.95, 0.2, -10.0, "")
+    cue_for(mut s, blows, "contact", 5.2, 0.2, -10.0, "")
+    cue_for(mut s, blows, "contact", 5.45, 0.2, -10.0, "")
+    cue_for(mut s, charge, "formula", 5.85, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "formula", 6.01, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "formula", 6.18, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "formula", 6.58, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "formula", 6.9, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "formula", 7.25, 0.5, -7.0, zap)
+    cue_for(mut s, charge, "boom", 5.85, 1.4, -6.0, "")
+    cue_for(mut s, noises, "whoosh", 8.02, 0.6, -8.0, "")
+    // Wrist crack, muffled ribs and an open upward hit. A miss gets only the air,
+    // loose clothing and Ren taking his weight back. Keep the final bass hit for 22.
+    let slap = "snap = band(hiss(), 3740, 0.64) * hit(0.032) * 2.1\nwrist = tri(283 + 310 * hit(0.017)) * hit(0.051)\nflutter = high(hiss(), 4100) * hit(0.071, t - 0.024)\ndrive(snap + wrist * 0.78, 2) * 0.78 + flutter * 0.26"
+    let ribs = "gut = osc(77 + 131 * hit(0.036)) * hit(0.21)\ncloth = band(hiss(), 510, 0.64) * hit(0.088)\nchest = low(hiss(), 330) * hit(0.22, t - 0.029)\ndrive(gut + cloth * 2.3 + chest, 2.2) * 0.72"
+    let lift = "jaw = tri(131 + 266 * hit(0.03)) * hit(0.15)\nclick = band(hiss(), 2150, 0.62) * hit(0.044) * 1.7\nrush = band(hiss(), 760 + t * 12200, 0.81) * hit(0.26, t - 0.013)\ndrive(jaw + click, 2.1) * 0.71 + rush * 0.68"
+    let split = "arc = high(hiss(), 3600) * (hit(0.08) + hit(0.064, t - 0.052))\npulse = square(63 + 460 * hit(0.21), 0.34) * hit(0.48)\nring = band(hiss(), 390 + 3100 * hit(0.36), 2.4) * hit(0.82)\nfade(drive(arc + pulse * 0.52 + ring * 0.85, 1.8) * 0.65, 0, 0.12)"
+    let scrape = "wave = band(hiss(), 720 + 410 * noise(t * 16), 0.61)\nspray = high(hiss(), 2700) * abs(noise(t * 31))\nfade(wave + spray * 0.4, 0.06, 0.17)"
+    let splash = "wet = low(hiss(), 1510 + 920 * hit(0.07)) * hit(0.33)\nrings = band(hiss(), 3000, 1.4) * hit(0.38, t - 0.026)\nwet * 1.66 + rings * 0.57"
+    cue_for(mut s, noises, "swish", fight_time(CATCH) - 0.13, 0.18, -10.0, "")
+    cue_for(mut s, blows, "formula", fight_time(CATCH), 0.19, -1.0, slap)
+    cue_for(mut s, noises, "formula", fight_time(235), 0.23, -11.0, cloth)
+    cue_for(mut s, noises, "swish", fight_time(249) - 0.1, 0.2, -9.0, "")
+    cue_for(mut s, noises, "formula", fight_time(254), 0.3, -12.0, breath)
+    cue_for(mut s, noises, "formula", fight_time(257), 0.24, -10.0, cloth)
+    cue_for(mut s, noises, "whoosh", fight_time(269) - 0.17, 0.34, -9.0, "")
+    cue_for(mut s, noises, "formula", fight_time(275), 0.23, -9.0, cloth)
+    cue_for(mut s, blows, "formula", fight_time(RIBS), 0.26, -2.0, ribs)
+    cue_for(mut s, noises, "formula", fight_time(284), 0.25, -6.5, breath)
+    cue_for(mut s, noises, "swish", fight_time(LIFT) - 0.12, 0.16, -11.0, "")
+    cue_for(mut s, blows, "formula", fight_time(LIFT), 0.28, -1.0, lift)
+    cue_for(mut s, noises, "formula", fight_time(295), 0.26, -10.0, cloth)
+    cue_for(mut s, noises, "swish", 13.593, 0.2, -9.0, "")
+    cue_for(mut s, blows, "formula", 13.713, 0.3, 0.0, blow)
+    cue_for(mut s, blows, "boom", 13.713, 1.0, -6.0, "")
+    cue_for(mut s, noises, "whoosh", 14.2, 0.7, -8.0, "")
+    sound_of_stone(mut s, ground, stone, breaks)
+    cue_for(mut s, ground, "formula", 15.14, 0.43, -3.0, splash)
+    cue_for(mut s, ground, "formula", 15.27, 0.56, -8.0, scrape)
+    cue_for(mut s, noises, "wind", 16.0, 3.2200000000000006, -15.0, "")
+    cue_for(mut s, blows, "contact", 17.95, 0.3, -6.0, "")
+    cue_for(mut s, noises, "tick", 19.21, 0.2, -8.0, "")
+    cue_for(mut s, noises, "riser", 19.26, 1.56, -9.0, "")
+    cue_for(mut s, charge, "impact", 20.82, 1.2, -1.0, "")
+    cue_for(mut s, charge, "boom", 20.82, 1.8, -3.0, "")
+    cue_for(mut s, charge, "formula", 20.82, 3.5, -13.0, fire)
+    cue_for(mut s, charge, "formula", clash, 0.86, -1.0, split)
+    cue_for(mut s, charge, "formula", clash, 28.99 - clash, -7.6, ray)
+    cue_for(mut s, ground, "formula", fight_time(651), 0.51, -8.0, scrape)
+    cue_for(mut s, ground, "formula", fight_time(658), 0.43, -3.5, splash)
+    cue_for(mut s, noises, "formula", fight_time(687), 0.31, -8.0, breath)
+    cue_for(mut s, ground, "formula", fight_time(776), 0.42, -6.5, splash)
+    cue_for(mut s, charge, "boom", 28.99, 1.4, -3.0, "")
+    cue_for(mut s, charge, "formula", 29.09, 1.5, -9.0, fire)
+    cue_for(mut s, noises, "whoosh", fight_time(729) - 0.23, 0.46, -5.0, "")
+    cue_for(mut s, blows, "formula", 30.723, 0.4, 2.0, blow)
+    cue_for(mut s, blows, "impact", 30.723, 1.3, 0.0, "")
+    cue_for(mut s, noises, "whoosh", 31.173, 0.6, -6.0, "")
+    cue_for(mut s, ground, "boom", 32.223, 3.0, 0.0, "")
+    cue_for(mut s, ground, "impact", 32.273, 1.4, -2.0, "")
+    cue_for(mut s, blows, "contact", 37.493, 0.3, -6.0, "")
+    cue_for(mut s, noises, "wind", 33.523, 7.900000000000003, -16.0, "")
+    cue_for(mut s, noises, "formula", 13.733, 0.35, -9.0, breath)
+    cue_for(mut s, noises, "formula", 16.4, 0.35, -14.0, breath)
+    cue_for(mut s, noises, "formula", 17.1, 0.35, -15.0, breath)
+    cue_for(mut s, noises, "formula", 30.25, 0.35, -9.0, breath)
+    cue_for(mut s, blows, "formula", 8.5, 0.3, -1.0, guard)
+    cue_for(mut s, noises, "formula", 8.64, 0.3, -9.0, cloth)
+    cue_for(mut s, noises, "formula", 8.78, 0.3, -10.0, cloth)
+    cue_for(mut s, noises, "formula", 8.94, 0.35, -8.0, breath)
+    cue_for(mut s, noises, "formula", 13.763, 0.3, -9.0, cloth)
+    cue_for(mut s, noises, "formula", 15.2, 0.35, -7.0, breath)
+    cue_for(mut s, noises, "formula", 31.743, 0.3, -9.0, cloth)
+    cue_for(mut s, noises, "formula", 33.873, 0.3, -13.0, cloth)
+    cue_for(mut s, noises, "formula", 35.173, 0.35, -11.0, breath)
+    cue_for(mut s, blows, "contact", 8.9, 0.3, -5.0, "")
+}

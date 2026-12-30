@@ -1,0 +1,159 @@
+/// A destructible obstacle is drawn intact until the actor touches it. Find that instant
+/// when assembling the shot, so scrubbing, reflected copies and the reel use the same event.
+namespace demos
+
+@derive(Copy)
+struct Fracture { scene: u64, at: f64, shake: f64, gain: f64 }
+
+/// The starter is assembled before its VRMs load. Use the same measured proportions as the
+/// board, with the actor's actual key curves, follow-through and root transforms.
+priv fn body_probes(sc: doc.Scene, l: doc.Layer, t: f64) -> Vec<(kit.V3, f64)> {
+    let .Some(pose) = parts.performed_stance(l, t) else { return [] }
+    let size = l.num("size", t, 5.0)
+    let j = joints(pose, parts.world(sc, l, t), size, doc.model_of(l.part) == HERO)
+    // The drawn skull stops short of the hair. Include the silhouette in the collision radius.
+    let out: Vec<(kit.V3, f64)> = [(j.skull.at, j.skull.r + size * 0.026), (j.hip, size * 0.065), (j.neck.lerp(j.hip, 0.35), size * 0.075)]
+    for i in 0..2 {
+        out.push((j.sh[i], size * 0.04))
+        out.push((j.el[i], size * 0.032))
+        out.push((j.ha[i], size * 0.04))
+        out.push((j.kn[i], size * 0.04))
+        out.push((j.an[i], size * 0.034))
+        out.push((j.tip[i], size * 0.025))
+    }
+    out
+}
+
+/// Chord the joint curves five times per drawing. Test the whole segment, including a
+/// fast limb that starts and ends clear. Use the first witness across all the body parts.
+priv fn first_touch(sc: doc.Scene, actor: u64, wall: u64) -> Option<(f64, geo.SweepHit)> {
+    let .Some(l) = sc.layer(actor) else { return .None }
+    let .Some(w) = sc.layer(wall) else { return .None }
+    let size = w.num("size", 0.0, 1.0)
+    // Shaft width 1 m before scaling. The capitals and plinth are wider, out of the flight path.
+    let half = 0.5 * size / (if doc.model_of(w.part) == STONES[0].0 { 6.37022 } else { 4.07577 })
+    let .Some(box) = geo.SweepBox.new(parts.world(sc, w, 0.0), kit.v3(half, size * 0.5, half)) else { return .None }
+    let t = std.f64.max(l.start, w.start)
+    let end = std.f64.min(l.end, w.end)
+    let prev = body_probes(sc, l, t)
+    while t < end {
+        let next = std.f64.min(t + 1.0 / 120.0, end)
+        let now = body_probes(sc, l, next)
+        let best: Option<geo.SweepHit> = .None
+        for i in 0..std.num.min(prev.len(), now.len()) {
+            let (a, r) = prev[i]
+            let (b, s) = now[i]
+            if box.cast(a, b, std.f64.max(r, s)) is .Some(hit) {
+                if best is .Some(h) { if hit.fraction >= h.fraction { continue } }
+                best = .Some(hit)
+            }
+        }
+        if best is .Some(h) { return .Some((kit.lerp(t, next, h.fraction), h)) }
+        prev = move now
+        t = next
+    }
+    .None
+}
+
+fn fracture(mut s: state.State, mut c: Cut, mut events: Vec<Fracture>, actor: u64, wall: u64, which: u64, hero: bool) {
+    let .Some((at, hit)) = first_touch(s.project.scenes[s.at()], actor, wall) else { return }
+    let .Some(l) = s.project.layer(wall) else { return }
+    let (x, z, ry) = (l.num("x", at, 0.0), l.num("z", at, 0.0), l.num("ry", at, 0.0))
+    let _gone = s.project.edit(wall) { mut whole, mut _n => whole.end = at }
+    // Keep the broken cap clear of the lowest passing ankle.
+    let stump = rock(mut s, mut c, 2, "size=2.2|x=$x|y=1|z=$z|ry=$ry")
+    let _then = s.project.edit(stump) { mut base, mut _n => base.start = at }
+    // The break starts at the surface. Push chips along the blow, keeping most behind the silhouette.
+    let p = hit.point
+    let colours = if hero { "color=FFFFFF|color2=FFE0D6|color3=C9A3B8|ink=5C4684" } else { "color=FFFFFF|color2=FFF3DE|color3=C9B3C8|ink=6A5A94" }
+    let stone = if hero { "color3=C9A3B8|ink=4A376E" } else { "color3=C9B3C8|ink=5A4A84" }
+    // The crown has mass. It separates as one segment, turns past the
+    // silhouette and falls behind the moving body. Its mirror shares the arc.
+    let sign = if hero { -1.0 } else { 1.0 }
+    let crown = stand(mut s, "${doc.model_part(STONES[1].0)}|name=Broken crown|size=4.7|x=$x|y=${p.y + 3.4}|z=${z - 1.55}|ry=$ry", 0)
+    let _start = s.project.edit(crown) { mut top, mut _n => top.start = at }
+    studio.keys(mut s, crown, "x $at $x linear; x ${at + 0.88} ${x - 2.6 * sign}; y $at ${p.y + 3.4} out; y ${at + 0.21} ${p.y + 4.1} in; y ${at + 0.95} -3.8; rz $at 0 linear; rz ${at + 0.94} ${sign * 154.0}; ry $at $ry linear; ry ${at + 0.94} ${ry + 140.0}; z $at ${z - 1.55} linear; z ${at + 0.95} ${z - 4.25}")
+    c.twice.push(crown)
+    let burst = effect(mut s, "Stone split", colours, "wait=$at|size=1.53|x=${p.x}|y=${p.y}|z=${p.z - 0.7}|seed=${which + 2}|holds=Ones")
+    let chips = effect(mut s, "Shards", stone, "wait=$at|size=2.28|x=${p.x}|y=${p.y}|z=${p.z - 1.6}|seed=${which + 3}|holds=Ones")
+    let bits = effect(mut s, "Shards", stone, "wait=$at|size=0.68|x=${p.x}|y=${p.y + 0.83}|z=${p.z + 0.2}|seed=${which + 8}|holds=Ones")
+    for (id, distance) in [(chips, 3.0f64), (bits, 1.8)] {
+        studio.keys(mut s, id, "x $at ${p.x} out; x ${at + 0.54} ${p.x - hit.normal.x * distance}")
+    }
+    for id in [burst, chips, bits] { c.twice.push(id) }
+    events.push(Fracture { scene: s.project.active, at, shake: if hero { 0.4 } else if which == 0 { 0.16 } else { 0.2 }, gain: if hero { -2.0 } else { 0.0 } })
+}
+
+/// The two flight shots run at normal speed. Use their actual edit points for the sound
+/// and camera, including the reel's rounding to sixtieths of a second.
+fn sound_of_stone(mut s: state.State, row: u64, stone: str, events: Vec<Fracture>) {
+    for i in 0..s.project.reel.shots.len() {
+        for e in events {
+            let shot = s.project.reel.shots[i]
+            if shot.scene != e.scene || e.at < shot.from || e.at >= shot.scene_time(shot.len) { continue }
+            let t = e.at - shot.from
+            let when = s.project.reel.start_of(i) + t
+            let id = s.project.fresh_id()
+            s.project.reel.shots[i].hits.push(doc.Hit { id, kind: "knock", t, len: e.shake, amount: 1.3 })
+            cue_for(mut s, row, "formula", when, 1.1, e.gain, stone)
+        }
+    }
+}
+
+test "fracture events sync the silhouette, reflection, debris, sound and camera on first contact" {
+    let p = starter("anime")
+    let count = 0u64
+    for i in 0..p.reel.shots.len() {
+        let shot = p.reel.shots[i]
+        let .Some(j) = p.scene_at(shot.scene) else { continue }
+        let sc = p.scenes[j]
+        if !sc.name.starts_with("12 ") && !sc.name.starts_with("22b ") { continue }
+        for w in sc.layers {
+            if w.name != "Stones" || w.start != 0.0 { continue }
+            let at = w.end
+            let x = w.num("x", 0.0, 0.0)
+            let frame = std.f64.ceil((p.reel.start_of(i) + at) * 24.0)
+            assert frame == (if x == 0.0 { 346.0 } else if x == 3.0 { 757.0 } else { 765.0 })
+            let (caps, reflections, bursts, debris) = (0u64, 0u64, 0u64, 0u64)
+            for a in sc.layers {
+                if a.num("x", 0.0, 0.0) == x {
+                    if doc.model_of(a.part) == STONES[2].0 && a.start == at { caps += 1 }
+                    if a.name == "Stones below" && a.end == at { reflections += 1 }
+                }
+                if std.f64.abs(a.num("wait", 0.0, 0.0) - at) < 0.000001 {
+                    if a.text("kind", 0.0) == "Stone split" { bursts += 1 }
+                    if a.text("kind", 0.0) == "Shards" { debris += 1 }
+                }
+            }
+            assert caps == 2 && reflections == 1 && bursts == 2 && debris == 4
+            let (sound, kick) = (false, false)
+            for c in p.reel.sound.cues { if c.make == "formula" && std.f64.abs(c.t - p.reel.start_of(i) - at) < 0.000001 { sound = true } }
+            for h in shot.hits { if h.kind == "knock" && h.t == at { kick = true } }
+            assert sound && kick
+            count += 1
+        }
+    }
+    assert count == 3
+}
+
+test "fracture events respond to a moved obstacle and do not fire on a miss" {
+    let p = starter("anime")
+    let at = 0u64
+    for i in 0..p.scenes.len() { if p.scenes[i].name.starts_with("12 ") { at = i } }
+    let sc = p.scenes[at].clone()
+    let (actor, wall, before) = (0u64, 0u64, 0.0f64)
+    for l in mut sc.layers {
+        if l.name == "Ren" { actor = l.id }
+        if l.name == "Stones" && l.start == 0.0 {
+            wall = l.id
+            before = l.end
+            l.end = 2.0
+            l.put_base("x", .Num(1.0))
+        }
+    }
+    let earlier = first_touch(sc, actor, wall)
+    assert earlier.is_some()
+    if earlier is .Some((at, _h)) { assert at < before - 0.01 }
+    for l in mut sc.layers { if l.id == wall { l.put_base("z", .Num(60.0)) } }
+    assert first_touch(sc, actor, wall).is_none()
+}

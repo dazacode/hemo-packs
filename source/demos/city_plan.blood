@@ -1,0 +1,996 @@
+/// The plan of the city (docs/guides/city.md): where its streets run, what goes along them, where houses stand. Data only, worked out from one seed; the same for the same seed.
+///
+/// let c = city_plan(CITY_SEED)
+/// Metres, x east, z south, y up. A turn is in degrees as a layer's ry has it: 0 looks along +z (south), 90 along +x (east).
+/// Lines are bent, with a point every 3 m or so. Ids count from 1 and are places in their list: c.ways[id - 1]. 0 is none.
+namespace demos
+
+pub const CITY_SEED: u64 = 7
+/// The city lies within this many metres of 0, 0 to each side. What is beyond is skyline.
+pub const CITY_HALF: f64 = 215.0
+/// How high the water in the canal stands. Boats go here, and under the bridges.
+pub const CITY_WATER: f64 = -4.6
+
+@derive(std.Json, Eq, Copy)
+pub enum WayKind { Road, Street, Alley, Stairs, Square, Quay, Footbridge, Elevated, Canal, Rail }
+/// A street of any kind. wide is from house to house at its beginning, end the same at its end, drive how much of the middle is for wheels: 0 when people have all of it.
+/// line is the middle of it at the height of the pavement; the road lies parts.KERB lower. An Elevated and a Rail way carry their line on a deck.
+@derive(std.Json, Eq)
+pub struct Way { pub id: u64, pub name: str, pub kind: WayKind, pub line: Vec<kit.V3>, pub wide: f64, pub end: f64, pub drive: f64 = 0.0 }
+
+@derive(std.Json, Eq, Copy)
+pub enum LaneKind { Wheels, Turn, Rail, Air }
+/// One line that vehicles follow, in the direction it is written. Turn: across a crossing, from the end of one lane to the beginning of another.
+/// next: what may follow. gives: the lanes one waits for before going in (only turns have them). light: the traffic light at its end, 0 for none, and phase which of its greens.
+/// speed is in metres a second. enters and leaves: it comes from, or goes to, outside of the city.
+@derive(std.Json, Eq)
+pub struct Lane { pub id: u64, pub way: u64, pub kind: LaneKind, pub line: Vec<kit.V3>, pub speed: f64, pub wide: f64 = 3.0, pub next: Vec<u64> = [], pub gives: Vec<u64> = [], pub light: u64 = 0, pub phase: u64 = 0, pub enters: bool = false, pub leaves: bool = false }
+/// Traffic lights of one crossing: they begin again every cycle seconds. greens: from and to, in seconds of the cycle, by phase; the last phase is for people.
+@derive(std.Json, Eq)
+pub struct Light { pub id: u64, pub at: kit.V3, pub cycle: f64, pub offset: f64, pub greens: Vec<Green> }
+/// From and to in seconds of the cycle.
+@derive(std.Json, Eq, Copy)
+pub struct Green { pub from: f64, pub to: f64 }
+
+@derive(std.Json, Eq, Copy)
+pub enum WalkKind { Pavement, Alley, Stairs, Crossing, Bridge, Corner }
+/// A strip people walk on, both ways, wide on the whole. from and to are places where strips meet: strips with the same number there are joined.
+/// A Crossing leads over a road; light is its traffic light (people have the last phase), 0 when cars simply give way.
+@derive(std.Json, Eq)
+pub struct Walk { pub id: u64, pub way: u64, pub kind: WalkKind, pub line: Vec<kit.V3>, pub wide: f64, pub from: u64 = 0, pub to: u64 = 0, pub light: u64 = 0 }
+@derive(std.Json, Eq, Copy)
+pub enum SpotKind { Stand, Lean, Sit, Eat, Wait, Sell }
+/// Where somebody may stay for a while, and which way they look.
+@derive(std.Json, Eq, Copy)
+pub struct CitySpot { pub at: kit.V3, pub turn: f64, pub kind: SpotKind, pub walk: u64 = 0 }
+
+@derive(std.Json, Eq, Copy)
+pub enum LotUse { Flats, Shop, Food, Workshop, Tower, Temple, Yard, Gap }
+/// A side of a lot, from outline[i] to outline[i + 1]. way: the street or canal in front of it, 0 where it touches a neighbour. door: people go in here.
+@derive(std.Json, Eq, Copy)
+pub struct Side { pub way: u64 = 0, pub door: bool = false }
+/// outline goes round clockwise as seen on a map: walking along a side, the lot is on the right and the street on the left.
+/// So the way out of a side from a to b is (b.z - a.z, a.x - b.x). It is hardly ever a rectangle and sometimes not convex.
+/// ground is how high the street is at its door, low the lowest ground around it: a base has to reach down there. tall is from ground to roof.
+/// Gap: too small for a house. Yard: open to the sky.
+@derive(std.Json, Eq)
+pub struct Lot { pub id: u64, pub outline: Vec<Place>, pub sides: Vec<Side>, pub ground: f64, pub low: f64, pub floors: u64, pub tall: f64, pub use_: LotUse, pub seed: u64 }
+/// A point on the map.
+@derive(std.Json, Eq, Copy)
+pub struct Place { pub x: f64 = 0.0, pub z: f64 = 0.0 }
+
+@derive(std.Json, Eq, Copy)
+pub enum LampKind { Post, Wall, String, Under }
+/// A street lamp: where its light is, a colour as 0xRRGGBBAA, how strong (1 is an ordinary one), how far it reaches, and the turn of the arm that holds it.
+@derive(std.Json, Eq, Copy)
+pub struct CityLamp { pub at: kit.V3, pub color: u32, pub strength: f64, pub reach: f64, pub kind: LampKind, pub turn: f64 = 0.0 }
+/// A lit sign on a house: its middle, the turn it is read from, its size. out: it sticks out into the street instead of lying flat on the wall.
+@derive(std.Json, Eq, Copy)
+pub struct Sign { pub at: kit.V3, pub turn: f64, pub wide: f64, pub tall: f64, pub color: u32, pub strength: f64, pub reach: f64, pub out: bool, pub lot: u64 }
+
+@derive(std.Json, Eq)
+pub struct City { pub seed: u64, pub ways: Vec<Way> = [], pub lanes: Vec<Lane> = [], pub lights: Vec<Light> = [], pub walks: Vec<Walk> = [], pub spots: Vec<CitySpot> = [], pub lots: Vec<Lot> = [], pub lamps: Vec<CityLamp> = [], pub signs: Vec<Sign> = [] }
+
+// ---- the ground before anybody built on it
+
+/// The old town lies on a shelf north-west of this line, the harbour side below it.
+fn scarp() -> Vec<Place> { [at_(-260.0, 62.0), at_(-190.0, 38.0), at_(-112.0, -6.0), at_(-66.0, -40.0), at_(-26.0, -92.0), at_(-8.0, -140.0), at_(2.0, -260.0)] }
+priv const SHELF: f64 = 11.0
+priv fn at_(x: f64, z: f64) -> Place { Place { x: x, z: z } }
+priv fn ease(from: f64, to: f64, x: f64) -> f64 { let k = kit.clamp((x - from) / (to - from), 0.0, 1.0); k * k * (3.0 - 2.0 * k) }
+priv fn luck(x: f64, z: f64, seed: u64) -> f64 { parts.dice((x + 5120.0).to_u64() * 16384 + (z + 5120.0).to_u64(), seed) }
+/// Smooth noise between -1 and 1.
+priv fn waver(x: f64, z: f64, seed: u64) -> f64 {
+    let (i, j) = (std.f64.floor(x), std.f64.floor(z))
+    let (u, v) = (ease(0.0, 1.0, x - i), ease(0.0, 1.0, z - j))
+    kit.lerp(kit.lerp(luck(i, j, seed), luck(i + 1.0, j, seed), u), kit.lerp(luck(i, j + 1.0, seed), luck(i + 1.0, j + 1.0, seed), u), v) * 2.0 - 1.0
+}
+/// How high the ground is anywhere: a shelf 11 m up in the north-west, steep between the old town and the market, gentle in the north where the road goes up.
+pub fn city_ground(x: f64, z: f64) -> f64 {
+    let line = scarp()
+    let (best, side) = (1000000.0f64, 1.0f64)
+    for i in 1..line.len() {
+        let (a, b) = (line[i - 1], line[i])
+        let (dx, dz) = (b.x - a.x, b.z - a.z)
+        let t = kit.clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0.0, 1.0)
+        let (ex, ez) = (x - a.x - dx * t, z - a.z - dz * t)
+        let d = ex * ex + ez * ez
+        if d < best { best = d; side = if dx * ez - dz * ex > 0.0 { -1.0 } else { 1.0 } }
+    }
+    let far = std.f64.sqrt(best) * side
+    let soft = kit.lerp(16.0, 84.0, ease(-45.0, -100.0, z) * ease(-120.0, -60.0, x))
+    let roll = waver(x / 95.0, z / 95.0, 71) * 0.9 + 0.9
+    let shelf = SHELF + waver(x / 70.0, z / 70.0, 72) * 1.3 + ease(20.0, 150.0, far) * 3.0
+    roll * (1.0 - ease(-60.0, 0.0, far)) * 0.6 + shelf * ease(soft * -0.5, soft * 0.5, far)
+}
+
+// ---- ways by hand: what was there first
+
+/// A smooth line through points, with a point about every so many metres.
+priv fn curve(p: Vec<kit.V3>, step: f64) -> Vec<kit.V3> {
+    let out: Vec<kit.V3> = []
+    let n = p.len()
+    for i in 0..n - 1 {
+        let (a, b, c, d) = (p[if i == 0 { 0 } else { i - 1 }], p[i], p[i + 1], p[if i + 2 < n { i + 2 } else { n - 1 }])
+        let many = std.num.max(std.f64.round(c.sub(b).length() / step).to_u64(), 1)
+        for k in 0..many {
+            let t = k.to_f64() / many.to_f64()
+            out.push(b.scale(2.0).add(c.sub(a).scale(t)).add(a.scale(2.0).sub(b.scale(5.0)).add(c.scale(4.0)).sub(d).scale(t * t)).add(b.scale(3.0).sub(a).sub(c.scale(3.0)).add(d).scale(t * t * t)).scale(0.5))
+        }
+    }
+    out.push(p[n - 1])
+    out
+}
+/// "x,z x,z" or "x,y,z x,y,z". Without heights they are those of the ground.
+priv fn drawn(line: str) -> Vec<kit.V3> {
+    let p: Vec<kit.V3> = []
+    let own = false
+    for w in line.split(" ") {
+        let n = w.split(",")
+        if n.len() == 3 { own = true; p.push(kit.v3(kit.read_num(n[0], 0.0), kit.read_num(n[1], 0.0), kit.read_num(n[2], 0.0))) }
+        else if n.len() == 2 { p.push(kit.v3(kit.read_num(n[0], 0.0), 0.0, kit.read_num(n[1], 0.0))) }
+    }
+    let out = curve(p, 3.0)
+    if !own { for q in mut out { q.y = city_ground(q.x, q.z) } }
+    out
+}
+priv fn City.way(mut c: City, kind: WayKind, name: str, wide: f64, end: f64, drive: f64, line: Vec<kit.V3>) { c.ways.push(Way { id: c.ways.len() + 1, name: name.clone(), kind: kind, line: line.clone(), wide: wide, end: end, drive: drive }) }
+
+priv const CANAL_LINE: str = "232,-104 188,-92 150,-80 118,-58 95,-34 76,-4 58,20 34,38 8,48 -22,55 -48,66 -72,86 -95,110 -114,140 -130,172 -141,200 -148,232"
+priv const EXPRESSWAY: str = "232,12.5,-158 190,12.5,-146 150,12.5,-130 116,12.5,-100 101,12.5,-60 108,12.5,-20 122,12.5,20 121,12.5,58 98,12.5,92 62,12.5,118 20,12.5,134 -30,12.5,144 -80,12.5,146 -128,12.5,134 -170,12.5,112 -232,12.5,98"
+priv const RING_RAIL: str = "76,19,-168 118,19,-132 146,19,-92 158,19,-44 150,19,4 140,19,46 124,19,82 92,19,104 54,19,102 18,19,92 -18,19,94 -52,19,108 -88,19,106 -122,19,82 -148,19,44 -162,19.5,0 -154,20,-46 -128,20,-90 -88,20,-126 -44,20,-152 4,20,-172 42,19.5,-178 76,19,-168"
+
+/// Lines at a distance to the right of a line (below 0: to the left).
+fn off_line(line: Vec<kit.V3>, off: f64) -> Vec<kit.V3> {
+    let out: Vec<kit.V3> = []
+    let n = line.len()
+    for i in 0..n {
+        // A closed one stays closed.
+        let round = n > 3 && line[0] == line[n - 1]
+        let d = line[if i + 1 < n { i + 1 } else if round { 1 } else { i }].sub(line[if i > 0 { i - 1 } else if round { n - 2 } else { 0 }])
+        let s = kit.v3(-d.z, 0.0, d.x).unit()
+        out.push(line[i].add(s.scale(off)))
+    }
+    out
+}
+priv fn on_ground(line: Vec<kit.V3>) -> Vec<kit.V3> { let out = line.clone(); for p in mut out { p.y = city_ground(p.x, p.z) }; out }
+
+priv fn City.main_ways(mut c: City) {
+    c.way(.Canal, "Old canal", 12.0, 14.0, 0.0, drawn(CANAL_LINE))
+    // Quays keep to the water. The north one ends where houses stand in it.
+    let water = drawn(CANAL_LINE)
+    c.way(.Quay, "Ropewalk", 4.6, 5.4, 0.0, on_ground(off_line(water, 8.7)))
+    c.way(.Quay, "Lime quay", 3.8, 3.4, 0.0, on_ground(off_line(water, -8.5)))
+    c.way(.Road, "Harbour road", 23.0, 21.0, 14.0, drawn("38,232 44,196 55,162 46,122 28,82 15,46 -1,8 7,-38 38,-82 57,-130 56,-172 44,-232"))
+    c.way(.Street, "Ridge road", 11.0, 10.0, 6.4, drawn("-232,-62 -190,-78 -160,-78 -126,-58 -98,-72 -66,-104 -34,-118 0,-106 26,-86 38,-82"))
+    c.way(.Street, "Bellmaker street", 9.5, 9.0, 6.0, drawn("-66,-104 -58,-140 -76,-178 -70,-232"))
+    c.way(.Street, "Dyers' street", 11.0, 10.0, 6.4, drawn("7,-38 34,-46 66,-60 98,-84 128,-112 168,-118 232,-140"))
+    c.way(.Street, "Ferry lane", 10.5, 11.0, 6.2, drawn("28,82 58,68 86,38 112,30 142,38 176,22 232,14"))
+    c.way(.Street, "Crooked bridge", 9.0, 9.5, 6.0, drawn("66,-60 72,-30 92,-2 90,22 86,38"))
+    c.way(.Street, "Tanner street", 11.0, 10.0, 6.4, drawn("55,162 22,170 -14,186 -52,182 -92,166 -132,176 -168,160 -232,168"))
+    c.way(.Street, "Long stay", 10.5, 9.5, 6.2, drawn("55,162 92,176 128,160 156,170 190,150 232,156"))
+    c.way(.Street, "Cooper street", 9.5, 9.5, 6.0, drawn("142,38 150,72 142,108 146,136 128,160"))
+    c.way(.Street, "Weighhouse street", 9.5, 9.0, 6.0, drawn("-52,182 -44,150 -56,116 -48,84 -52,48 -40,18"))
+    c.way(.Street, "Glass street", 9.5, 9.0, 6.0, drawn("57,-130 90,-148 122,-178 134,-232"))
+    // People only.
+    c.way(.Square, "Well square", 30.0, 22.0, 0.0, drawn("-20,-6 -10,2 -4,6"))
+    c.way(.Street, "Night market", 9.0, 8.0, 0.0, drawn("-12,0 -40,18 -70,16 -98,30 -128,58 -160,72 -232,64"))
+    c.way(.Stairs, "Temple steps", 5.6, 4.6, 0.0, drawn("-70,16 -78,-6 -72,-28 -84,-52 -98,-72"))
+    c.way(.Square, "Temple court", 20.0, 16.0, 0.0, drawn("-88,-56 -82,-48"))
+    c.way(.Stairs, "Hundred steps", 3.6, 3.0, 0.0, drawn("-128,58 -136,30 -128,6 -138,-22 -126,-58"))
+    c.way(.Stairs, "Goat stairs", 3.0, 2.6, 0.0, drawn("-22,-14 -30,-40 -44,-62 -42,-88 -34,-118"))
+    c.way(.Square, "Fish steps", 17.0, 13.0, 0.0, drawn("-46,78 -34,72"))
+    c.way(.Square, "Three corners", 18.0, 15.0, 0.0, drawn("146,128 140,136"))
+    // Overhead. What runs under them is open too.
+    c.way(.Elevated, "Expressway", 9.6, 9.6, 8.4, drawn(EXPRESSWAY))
+    c.way(.Rail, "Ring line", 8.2, 8.2, 0.0, drawn(RING_RAIL))
+    c.way(.Alley, "Under the expressway", 10.0, 10.0, 0.0, on_ground(drawn(EXPRESSWAY)))
+    c.way(.Alley, "Under the ring", 7.6, 7.6, 0.0, on_ground(drawn(RING_RAIL)))
+}
+/// A way on a ledge along the canal, low over the water: carried like a footbridge, but not over anything.
+pub const TOWPATH: str = "Towpath"
+/// The two platforms of the ring line. Trains stop where they are.
+pub const STATION: str = "Harbour station"
+/// What stands on or hangs over what is there already: the station, the path at the water, bridges for people over the wide road.
+priv fn City.overhead(mut c: City) {
+    let ring = drawn(RING_RAIL)
+    let (_a, _b, stop) = nearest_on(ring, 18.0, 92.0)
+    c.way(.Alley, "Under the station", 16.4, 16.4, 0.0, on_ground(line_between(ring, stop - 33.0, stop + 33.0)))
+    let base = line_between(ring, stop - 31.0, stop + 31.0)
+    for p in mut base { p.y += 1.0 }
+    c.way(.Footbridge, STATION, 3.0, 3.0, 0.0, off_line(base, 5.65))
+    c.way(.Footbridge, STATION, 3.0, 3.0, 0.0, backwards(off_line(base, -5.65)))
+    // The path at the water comes up in steps at both ends.
+    let water = drawn(CANAL_LINE)
+    let (_c, _d, from) = nearest_on(water, 62.0, 14.0)
+    let (_e, _f, to) = nearest_on(water, -66.0, 80.0)
+    let low = off_line(line_between(water, from, to), 5.45)
+    for p in mut low { p.y = CITY_WATER + 1.0 }
+    let path: Vec<kit.V3> = []
+    for end in 0..2 {
+        let side = if end == 0 { low.clone() } else { backwards(low) }
+        let (foot, d) = line_at(side, 0.0)
+        let out = kit.v3(-d.z, 0.0, d.x).scale(if end == 0 { 1.0 } else { -1.0 })
+        let head = foot.sub(d.scale(9.5))
+        let y = city_ground(head.x, head.z)
+        head.y = y
+        let land = head.sub(d.scale(1.4))
+        let off = land.add(out.scale(3.0))
+        let steps_: Vec<kit.V3> = [kit.v3(off.x, city_ground(off.x, off.z), off.z), land, head]
+        if end == 0 { for p in steps_ { path.push(p) }; for p in low { path.push(p) } } else { for i in 0..3 { path.push(steps_[2 - i]) } }
+    }
+    c.way(.Footbridge, TOWPATH, 1.7, 1.7, 0.0, path)
+    // Bridges over the wide road, as far from crossings as there is room.
+    let knots = c.knots()
+    for w in c.ways.clone() {
+        if w.kind != .Road { continue }
+        let long = line_length(w.line)
+        let taken: Vec<f64> = []
+        for k in knots { for (id, s) in k.arms { if id == w.id { taken.push(s) } } }
+        let far: f64 = 26.0
+        while far < long - 26.0 {
+            let free = true
+            for s in taken { if std.f64.abs(s - far) < 25.0 { free = false } }
+            let (p, _g) = line_at(w.line, far)
+            // Not where the ring or the expressway already is.
+            for o in c.ways { if (o.kind == .Canal || o.kind == .Rail || o.kind == .Elevated) && free { let (_q, d, _s) = nearest_on(o.line, p.x, p.z); if d < 17.0 { free = false } } }
+            if std.f64.abs(p.x) > 205.0 || std.f64.abs(p.z) > 205.0 { free = false }
+            if !free { far += 3.0; continue }
+            let off = w.drive * 0.5 + 1.25
+            let top = p.y + 5.5
+            let line: Vec<kit.V3> = []
+            for (s, side, up) in [(-13.0f64, 1.0f64, false), (-1.3, 1.0, true), (0.0, 1.0, true), (0.0, -1.0, true), (1.3, -1.0, true), (13.0, -1.0, false)] {
+                let (q, d) = line_at(w.line, far + s)
+                let (x, z) = (q.x - d.z * off * side, q.z + d.x * off * side)
+                line.push(kit.v3(x, if up { top } else { city_ground(x, z) }, z))
+            }
+            c.way(.Footbridge, "Footbridge", 1.9, 1.9, 0.0, line)
+            taken.push(far)
+            far += 70.0
+        }
+    }
+}
+priv fn backwards(line: Vec<kit.V3>) -> Vec<kit.V3> { let out: Vec<kit.V3> = []; for i in 0..line.len() { out.push(line[line.len() - 1 - i]) }; out }
+/// The nearest point on a line, how far it is and how many metres along it lies.
+fn nearest_on(line: Vec<kit.V3>, x: f64, z: f64) -> (kit.V3, f64, f64) {
+    let (best, at, along_, gone) = (1000000.0f64, line[0], 0.0f64, 0.0f64)
+    for i in 1..line.len() {
+        let (a, b) = (line[i - 1], line[i])
+        let (dx, dz) = (b.x - a.x, b.z - a.z)
+        let long = std.f64.hypot(dx, dz)
+        let t = kit.clamp(((x - a.x) * dx + (z - a.z) * dz) / std.f64.max(long * long, 0.000001), 0.0, 1.0)
+        let d = std.f64.hypot(x - a.x - dx * t, z - a.z - dz * t)
+        if d < best { best = d; at = a.lerp(b, t); along_ = gone + long * t }
+        gone += long
+    }
+    (at, best, along_)
+}
+pub fn Way.on_ground(w: Way) -> bool { match w.kind { .Footbridge => false, .Elevated => false, .Canal => false, .Rail => false, _ => true } }
+/// How wide it is so many metres from its beginning.
+pub fn Way.wide_at(w: Way, along_: f64) -> f64 { kit.lerp(w.wide, w.end, kit.clamp(along_ / std.f64.max(line_length(w.line), 0.001), 0.0, 1.0)) }
+pub fn line_length(line: Vec<kit.V3>) -> f64 { let n: f64 = 0.0; for i in 1..line.len() { n += line[i].sub(line[i - 1]).length() }; n }
+fn Way.strip(w: Way) -> parts.Strip {
+    let kind = if w.name == TOWPATH { parts.LEDGE } else if w.name == STATION { parts.PLATFORM } else { match w.kind { .Stairs => parts.STEPS_, .Canal => parts.CANAL, .Elevated => parts.DECK, .Rail => parts.RAILS, .Footbridge => parts.FOOTBRIDGE, _ => parts.ON_GROUND } }
+    parts.Strip { kind: kind, wide: w.wide, end: w.end, drive: w.drive, line: w.line.clone() }
+}
+/// Everything on the ground laid over one grid: distances to streets, roads and water.
+pub fn City.map(c: City) -> parts.StreetMap { let m = parts.StreetMap.new(440.0, 1.0); for w in c.ways { m.lay(w.strip(), w.id) }; m }
+
+// ---- alleys: what grew between
+
+/// Cuts alleys through whatever is too deep to be one row of houses on each side, from its deepest place to the streets around, until there is no such place.
+priv fn City.alleys(mut c: City, mut m: parts.StreetMap) {
+    let dull = Vec.filled<bool>(m.n * m.n, false)
+    let tries = Vec.filled<u8>(m.n * m.n, 0)
+    for turn in 0..460 {
+        let (deep, x, z, g) = (11.5f64, 0.0f64, 0.0f64, 0u64)
+        for j in 0..m.n / 2 { for i in 0..m.n / 2 {
+            let q = j * 2 * m.n + i * 2
+            if dull[q] { continue }
+            let room = std.f64.min(m.s[q].to_f64(), m.k[q].to_f64())
+            if room > deep && room < 900.0 && std.f64.abs(m.at(i * 2)) < CITY_HALF && std.f64.abs(m.at(j * 2)) < CITY_HALF { deep = room; x = m.at(i * 2); z = m.at(j * 2); g = q }
+        } }
+        if deep <= 11.5 { break }
+        // The nearest street, and away from it to the one behind, each a little askew.
+        let first: f64 = 0.0
+        let least: f64 = 1000.0
+        for k in 0..16 { let a = k.to_f64() * kit.TAU / 16.0; let r = m.room(x + std.f64.cos(a) * 7.0, z + std.f64.sin(a) * 7.0); if r < least { least = r; first = a } }
+        let one = c.wander(m, x, z, first + (parts.dice(turn, c.seed + 1) - 0.5) * 0.9, turn)
+        let two = c.wander(m, x, z, first + kit.PI + (parts.dice(turn, c.seed + 2) - 0.5) * 1.3, turn + 1000)
+        let line: Vec<kit.V3> = []
+        for i in 0..one.len() { line.push(one[one.len() - 1 - i]) }
+        let blind = parts.dice(turn, c.seed + 3) < 0.16 && one.len() > 4
+        for i in 1..(if blind { std.num.min(two.len(), 4) } else { two.len() }) { line.push(two[i]) }
+        if line.len() < 3 { dull[g] = true; continue }
+        let smooth = on_ground(curve(line, 3.0))
+        // One that runs along another street is of no use to anybody.
+        let close: u64 = 0
+        for p in smooth { if m.room(p.x, p.z) < 2.6 { close += 1 } }
+        if close * 5 > smooth.len() * 2 && close > 4 { tries[g] += 1; if tries[g] > 5 { dull[g] = true }; continue }
+        let steep = std.f64.abs(smooth[0].y - smooth[smooth.len() - 1].y) / line_length(smooth)
+        let wide = 2.0 + 2.2 * parts.dice(turn, c.seed + 4) * parts.dice(turn, c.seed + 5) + 0.3
+        let end = if blind { 2.0 } else { std.f64.max(1.9, wide * (0.75 + 0.6 * parts.dice(turn, c.seed + 6))) }
+        c.way(if steep > 0.13 { .Stairs } else { .Alley }, "", wide, end, 0.0, smooth)
+        m.lay(c.ways[c.ways.len() - 1].strip(), c.ways.len())
+        dull[g] = true
+    }
+}
+/// From a place in a direction until a street is reached, and on to the middle of it.
+priv fn City.wander(c: City, m: parts.StreetMap, x_: f64, z_: f64, way: f64, seed: u64) -> Vec<kit.V3> {
+    let out: Vec<kit.V3> = [kit.v3(x_, 0.0, z_)]
+    let (x, z, a) = (x_, z_, way)
+    let bend = (parts.dice(seed, c.seed + 7) - 0.5) * 0.2
+    for k in 0..14 {
+        a += bend + (parts.dice(seed * 20 + k, c.seed + 8) - 0.5) * 0.5
+        // Towards where there is less room, so that it arrives.
+        let (gx, gz) = (m.room(x + 2.0, z) - m.room(x - 2.0, z), m.room(x, z + 2.0) - m.room(x, z - 2.0))
+        let (dx, dz) = (std.f64.cos(a) - gx * 0.28, std.f64.sin(a) - gz * 0.28)
+        let long = std.f64.max(std.f64.hypot(dx, dz), 0.001)
+        x += dx / long * 4.0
+        z += dz / long * 4.0
+        a = std.f64.atan2(dz, dx)
+        out.push(kit.v3(x, 0.0, z))
+        if m.room(x, z) < 1.0 {
+            let who = m.who[(std.f64.round((z + m.half) / m.cell).to_u64()) * m.n + std.f64.round((x + m.half) / m.cell).to_u64()].to_u64()
+            if who > 0 { let (p, _d, _s) = nearest_on(c.ways[who - 1].line, x, z); out.push(kit.v3(p.x, 0.0, p.z)) }
+            break
+        }
+        if std.f64.abs(x) > 219.0 || std.f64.abs(z) > 219.0 { break }
+    }
+    out
+}
+
+// ---- lots: what is left, cut up
+
+priv fn side_of(q: geo.P2, p: geo.P2, dx: f64, dz: f64) -> f64 { let d = (q.x - p.x) * dz - (q.y - p.y) * dx; if std.f64.abs(d) < 0.0001 { 0.0001 } else { d } }
+/// Cuts any outline along a line through a point; what lies on either side may be in several pieces.
+priv fn cut_ring(ring: Vec<geo.P2>, p: geo.P2, dx: f64, dz: f64) -> Vec<Vec<geo.P2>> {
+    let all: Vec<(geo.P2, f64, u64)> = []
+    let hits: Vec<(f64, u64)> = []
+    let n = ring.len()
+    for i in 0..n {
+        let (a, b) = (ring[i], ring[(i + 1) % n])
+        let (u, v) = (side_of(a, p, dx, dz), side_of(b, p, dx, dz))
+        all.push((a, u, 0))
+        if (u > 0.0) != (v > 0.0) {
+            let t = u / (u - v)
+            let q = geo.p2(kit.lerp(a.x, b.x, t), kit.lerp(a.y, b.y, t))
+            hits.push(((q.x - p.x) * dx + (q.y - p.y) * dz, all.len()))
+            all.push((q, 0.0, 0))
+        }
+    }
+    if hits.len() < 2 || hits.len() % 2 != 0 { return [ring.clone()] }
+    hits.sort_by { a, b => if a.0 < b.0 { .Less } else if a.0 > b.0 { .Greater } else { .Equal } }
+    for i in 0..hits.len() / 2 { all[hits[i * 2].1].2 = hits[i * 2 + 1].1 + 1; all[hits[i * 2 + 1].1].2 = hits[i * 2].1 + 1 }
+    let done = Vec.filled<bool>(all.len(), false)
+    let out: Vec<Vec<geo.P2>> = []
+    for s in 0..all.len() {
+        if done[s] || all[s].2 != 0 { continue }
+        let part: Vec<geo.P2> = []
+        let at = s
+        while !done[at] {
+            done[at] = true
+            part.push(all[at].0)
+            if all[at].2 != 0 { at = all[at].2 - 1; part.push(all[at].0) }
+            at = (at + 1) % all.len()
+        }
+        if part.len() > 2 && geo.area_of(part) > 0.5 { out.push(move part) }
+    }
+    out
+}
+/// The box round an outline with the least area: the direction of its longer side, half its length and width, and its middle.
+priv fn snug(ring: Vec<geo.P2>) -> (f64, f64, f64, f64, geo.P2) {
+    let best = (1.0f64, 0.0f64, 0.0f64, 0.0f64, geo.p2(0.0, 0.0))
+    let least: f64 = 1000000000.0
+    for i in 0..ring.len() {
+        let (a, b) = (ring[i], ring[(i + 1) % ring.len()])
+        let long = std.f64.hypot(b.x - a.x, b.y - a.y)
+        if long < 0.5 { continue }
+        let (dx, dz) = ((b.x - a.x) / long, (b.y - a.y) / long)
+        let (u0, u1, v0, v1) = (1000000.0f64, -1000000.0f64, 1000000.0f64, -1000000.0f64)
+        for q in ring { let (u, v) = (q.x * dx + q.y * dz, q.y * dx - q.x * dz); u0 = std.f64.min(u0, u); u1 = std.f64.max(u1, u); v0 = std.f64.min(v0, v); v1 = std.f64.max(v1, v) }
+        let area = (u1 - u0) * (v1 - v0)
+        if area < least {
+            least = area
+            let (mu, mv) = ((u0 + u1) * 0.5, (v0 + v1) * 0.5)
+            let mid = geo.p2(mu * dx - mv * dz, mu * dz + mv * dx)
+            best = if u1 - u0 >= v1 - v0 { (dx, dz, (u1 - u0) * 0.5, (v1 - v0) * 0.5, mid) } else { (-dz, dx, (v1 - v0) * 0.5, (u1 - u0) * 0.5, mid) }
+        }
+    }
+    best
+}
+/// How near the middle of the city a place is, 1 there and 0 at its edge.
+priv fn central(x: f64, z: f64) -> f64 { 1.0 - ease(30.0, 190.0, std.f64.hypot(x - 20.0, z + 20.0)) }
+
+/// How many metres of an outline are on a street.
+priv fn fronts(m: parts.StreetMap, ring: Vec<geo.P2>) -> f64 {
+    let out: f64 = 0.0
+    for i in 0..ring.len() {
+        let (a, b) = (ring[i], ring[(i + 1) % ring.len()])
+        let long = std.f64.hypot(b.x - a.x, b.y - a.y)
+        if long < 0.05 { continue }
+        let many = std.num.max(std.f64.round(long / 2.0).to_u64(), 1)
+        for k in 0..many {
+            let t = (k.to_f64() + 0.5) / many.to_f64()
+            if m.look(m.s, kit.lerp(a.x, b.x, t) + (b.y - a.y) / long * 0.7, kit.lerp(a.y, b.y, t) - (b.x - a.x) / long * 0.7) < 0.0 { out += long / many.to_f64() }
+        }
+    }
+    out
+}
+priv fn City.cut_up(mut c: City, m: parts.StreetMap) {
+    let todo = m.blocks(0.0)
+    let n: u64 = 0
+    while !todo.is_empty() {
+        let ring = todo.pop() ?? []
+        n += 1
+        let (dx, dz, long, wide, mid) = snug(ring)
+        let area = geo.area_of(ring)
+        let want = 95.0 + 190.0 * parts.dice(n, c.seed + 11) * parts.dice(n, c.seed + 12) + (if parts.dice(n, c.seed + 13) < 0.09 { 420.0 } else { 0.0 })
+        if (area > want || long > 17.0) && long > 4.5 && area > 40.0 && n < 6000 {
+            // Of some ways to cut it the one after which every piece still has a side to a street and a good shape.
+            let best: Vec<Vec<geo.P2>> = []
+            let top: f64 = -1000.0
+            let whole = false
+            for k in 0..12 {
+                let die = n * 16 + k
+                let lean = (parts.dice(die, c.seed + 14) - 0.5) * 0.34
+                let across = k < 9 || wide < 6.0
+                let (ex, ez) = if across { (-dz + dx * lean, dx + dz * lean) } else { (dx - dz * lean, dz + dx * lean) }
+                let off = (parts.dice(die, c.seed + 15) - 0.5) * (if across { 0.7 * long } else { 0.5 * wide })
+                let (px, pz) = if across { (mid.x + dx * off, mid.y + dz * off) } else { (mid.x - dz * off, mid.y + dx * off) }
+                let pieces = cut_ring(ring, geo.p2(px, pz), ex, ez)
+                if pieces.len() < 2 { continue }
+                let score = -0.25 * pieces.len().to_f64()
+                let all = true
+                let least: f64 = 1000000.0
+                for p in pieces {
+                    let front = fronts(m, p)
+                    let size = geo.area_of(p)
+                    least = std.f64.min(least, size)
+                    score += (std.f64.min(front, 7.0) - 7.0) / 7.0 * 1.6
+                    if front < 2.0 { all = false }
+                    if size < 45.0 { score -= 1.2 }
+                    if p.len() < 30 { let (_x, _z, l, w, _m) = snug(p); score -= std.f64.max(l / std.f64.max(w, 0.1) - 2.6, 0.0) * 0.35 + (1.0 - size / std.f64.max(4.0 * l * w, 0.1)) * 0.8 }
+                }
+                score += least / area
+                if score > top { top = score; best = pieces.clone(); whole = all }
+            }
+            if best.len() > 1 && (whole || area > 330.0 || long > 15.0) { for p in best { todo.push(p.clone()) }; continue }
+        }
+        c.lot(m, geo.p2(mid.x, mid.y), parts.leaner(ring, 0.05), std.f64.min(long, wide), n)
+    }
+}
+priv fn City.lot(mut c: City, m: parts.StreetMap, mid: geo.P2, ring: Vec<geo.P2>, narrow: f64, seed: u64) {
+    if ring.len() < 3 { return }
+    let id = c.lots.len() + 1
+    let l = Lot { id: id, outline: [], sides: [], ground: 0.0, low: 1000.0, floors: 0, tall: 0.0, use_: .Flats, seed: seed }
+    let (door, best) = (ring.len(), 0.0f64)
+    for i in 0..ring.len() {
+        let (a, b) = (ring[i], ring[(i + 1) % ring.len()])
+        l.outline.push(at_(a.x, a.y))
+        l.low = std.f64.min(l.low, city_ground(a.x, a.y))
+        let long = std.f64.max(std.f64.hypot(b.x - a.x, b.y - a.y), 0.001)
+        // Half a metre outside of the middle of the side is either a street or a neighbour.
+        let (x, z) = ((a.x + b.x) * 0.5 + (b.y - a.y) / long * 0.6, (a.y + b.y) * 0.5 - (b.x - a.x) / long * 0.6)
+        let s = Side {}
+        if m.look(m.s, x, z) < 0.0 {
+            s.way = m.who[(std.f64.round((z + m.half) / m.cell).to_u64()) * m.n + std.f64.round((x + m.half) / m.cell).to_u64()].to_u64()
+            if s.way > 0 { let w = c.ways[s.way - 1].wide_at(0.0) * 0.6 + 4.0; if long > 1.6 && long * w > best { best = long * w; door = i } }
+        } else if m.look(m.k, x, z) < 0.0 { for w in c.ways { if w.kind == .Canal { s.way = w.id; break } } }
+        l.sides.push(s)
+    }
+    let area = geo.area_of(ring)
+    let near = central(mid.x, mid.y)
+    if door < ring.len() {
+        l.sides[door].door = true
+        let (a, b) = (ring[door], ring[(door + 1) % ring.len()])
+        l.ground = city_ground((a.x + b.x) * 0.5, (a.y + b.y) * 0.5)
+    } else { l.ground = city_ground(mid.x, mid.y) }
+    l.low = std.f64.min(l.low, l.ground)
+    let die = parts.dice(seed, c.seed + 21)
+    if area < 16.0 || narrow < 1.6 { l.use_ = .Gap; l.floors = 1; l.tall = 3.0 }
+    else if door == ring.len() && die < 0.4 { l.use_ = .Yard; l.floors = 0; l.tall = 0.0 }
+    else if area > 250.0 && narrow > 6.0 && die < 0.3 + near * 0.55 { l.use_ = .Tower; l.floors = (19.0 + 44.0 * near * (0.35 + 0.65 * parts.dice(seed, c.seed + 22)) + 8.0 * parts.dice(seed, c.seed + 23)).to_u64(); l.tall = l.floors.to_f64() * 3.3 + 2.0 }
+    else {
+        l.floors = std.num.max(3 + (4.0 * parts.dice(seed, c.seed + 24) + 13.0 * near * parts.dice(seed, c.seed + 25) * parts.dice(seed, c.seed + 25) + 1.5 * waver(mid.x / 40.0, mid.y / 40.0, 73)).to_u64(), 2)
+        // A narrow house is no tower.
+        l.floors = std.num.min(l.floors, (narrow * 1.6).to_u64() + 2)
+        l.tall = 1.0 + l.floors.to_f64() * (2.9 + 0.4 * parts.dice(seed, c.seed + 26))
+        if door < ring.len() { l.use_ = match c.ways[l.sides[door].way - 1].kind { .Street => if die < 0.35 { .Food } else { .Shop }, .Road => .Shop, .Square => .Food, .Quay => if die < 0.5 { .Workshop } else { .Food }, _ => if die < 0.2 { .Food } else if die < 0.34 { .Workshop } else { .Flats } } }
+    }
+    c.lots.push(move l)
+}
+
+// ---- lanes
+
+/// A crossing of ways with wheels: which, how many metres along each.
+struct Knot { at: kit.V3, arms: Vec<(u64, f64)> }
+/// Where a line is after so many metres, and which way it goes there.
+pub fn line_at(line: Vec<kit.V3>, far: f64) -> (kit.V3, kit.V3) {
+    let left = std.f64.max(far, 0.0)
+    for i in 1..line.len() {
+        let d = line[i].sub(line[i - 1])
+        let long = d.length()
+        if left <= long || i + 1 == line.len() { return (line[i - 1].lerp(line[i], kit.clamp(left / std.f64.max(long, 0.0001), 0.0, 1.0)), d.unit()) }
+        left -= long
+    }
+    (line[0], kit.v3(1.0, 0.0, 0.0))
+}
+/// The piece of a line between two distances from its beginning.
+pub fn line_between(line: Vec<kit.V3>, from: f64, to: f64) -> Vec<kit.V3> {
+    let out: Vec<kit.V3> = []
+    let (a, _d) = line_at(line, from)
+    out.push(a)
+    let gone: f64 = 0.0
+    for i in 1..line.len() { gone += line[i].sub(line[i - 1]).length(); if gone > from + 0.3 && gone < to - 0.3 { out.push(line[i]) } }
+    let (b, _e) = line_at(line, to)
+    out.push(b)
+    out
+}
+fn City.knots(c: City) -> Vec<Knot> {
+    let out: Vec<Knot> = []
+    let wheels: Vec<u64> = []
+    for w in c.ways { if w.drive > 0.0 && w.kind != .Elevated { wheels.push(w.id) } }
+    for a in wheels { for b in wheels {
+        if b <= a { continue }
+        let (la, lb) = (c.ways[a - 1].line.view_of(), c.ways[b - 1].line.view_of())
+        let (gone_a, last) = (0.0f64, -100.0f64)
+        for i in 1..la.len() {
+            let (p, q) = (la[i - 1], la[i])
+            let long = q.sub(p).length()
+            let gone_b: f64 = 0.0
+            for j in 1..lb.len() {
+                let (r, s) = (lb[j - 1], lb[j])
+                let far = s.sub(r).length()
+                let (px, pz, rx, rz) = (q.x - p.x, q.z - p.z, s.x - r.x, s.z - r.z)
+                let det = px * rz - pz * rx
+                if std.f64.abs(det) > 0.000001 {
+                    let t = ((r.x - p.x) * rz - (r.z - p.z) * rx) / det
+                    let u = ((r.x - p.x) * pz - (r.z - p.z) * px) / det
+                    // An end that lies on the other line counts even if it is a hair short.
+                    let (et, eu) = (0.05 / std.f64.max(long, 0.01), 0.05 / std.f64.max(far, 0.01))
+                    if t >= -et && t <= 1.0 + et && u >= -eu && u <= 1.0 + eu && gone_a + long * t > last + 8.0 {
+                        last = gone_a + long * t
+                        let at = p.lerp(q, kit.clamp(t, 0.0, 1.0))
+                        let (sa, sb) = (last, gone_b + far * u)
+                        let k = out.len()
+                        for n in 0..out.len() { if out[n].at.sub(at).length() < 11.0 { k = n } }
+                        if k == out.len() { out.push(Knot { at: at, arms: [] }) }
+                        for (id, far_) in [(a, sa), (b, sb)] { let known = false; for x in out[k].arms { if x.0 == id { known = true } }; if !known { out[k].arms.push((id, far_)) } }
+                    }
+                }
+                gone_b += far
+            }
+            gone_a += long
+        }
+    } }
+    out
+}
+/// A lane that begins or ends at a crossing: which one, which way of it, and its direction there.
+@derive(Copy)
+struct Mouth { lane: u64, knot: u64, way: u64, goes: kit.V3, at: kit.V3, rank: u64, plus: bool }
+/// The higher, the more others give way to it.
+priv fn City.worth(c: City, lane: u64) -> f64 { c.lanes[lane].speed * 10.0 + c.ways[c.lanes[lane].way - 1].drive }
+/// Where people cross an arm of a crossing: as near to it as the road is as wide as elsewhere. s: where the crossing is, side: 1 for the arm after it, -1 before.
+priv fn zebra_at(m: parts.StreetMap, w: Way, s: f64, side: f64) -> Option<f64> {
+    let long = line_length(w.line)
+    for k in 0..12 {
+        let far = s + side * (6.0 + k.to_f64() * 1.5)
+        if far < 4.0 || far > long - 4.0 { break }
+        let (p, d) = line_at(w.line, far)
+        let r = w.drive * 0.5 + 0.7
+        if m.look(m.c, p.x - d.z * r, p.z + d.x * r) > 0.2 && m.look(m.c, p.x + d.z * r, p.z - d.x * r) > 0.2 { return .Some(far) }
+    }
+    .None
+}
+priv fn City.make_lanes(mut c: City, m: parts.StreetMap) {
+    let knots = c.knots()
+    let ins: Vec<Mouth> = []
+    let outs: Vec<Mouth> = []
+    for i in 0..knots.len() {
+        // Two directions take turns, people come last. A small crossing has no lights.
+        let big = false
+        for (w, _s) in knots[i].arms { if c.ways[w - 1].kind == .Road { big = true } }
+        if big { c.lights.push(Light { id: c.lights.len() + 1, at: knots[i].at, cycle: 44.0, offset: std.f64.floor(parts.dice(i, c.seed + 31) * 44.0), greens: [Green { from: 0.0, to: 15.0 }, Green { from: 18.0, to: 29.0 }, Green { from: 32.0, to: 41.0 }] }) }
+    }
+    for w in c.ways.clone() {
+        if w.drive <= 0.0 { continue }
+        let long = line_length(w.line)
+        // Where it is cut: how far along, how far away from the middle of the crossing cars stop.
+        let cuts: Vec<(f64, f64, u64)> = []
+        if w.kind != .Elevated { for i in 0..knots.len() { for (id, s) in knots[i].arms { if id == w.id {
+            let gap: f64 = 5.0
+            let (_p, d) = line_at(w.line, s)
+            for (other, so) in knots[i].arms { if other != w.id {
+                let (_q, e) = line_at(c.ways[other - 1].line, so)
+                let cross_ = std.f64.max(std.f64.abs(d.x * e.z - d.z * e.x), 0.35)
+                gap = std.f64.max(gap, std.f64.min((c.ways[other - 1].drive * 0.5 + 4.2) / cross_, 20.0))
+            } }
+            // Cars stop before the stripes where people cross.
+            for side in [-1.0f64, 1.0] { if zebra_at(m, w, s, side) is .Some(far) { gap = std.f64.max(gap, std.f64.abs(far - s) + (if w.kind == .Road { 3.6 } else { 2.8 })) } }
+            cuts.push((s, gap, i + 1))
+        } } } }
+        cuts.sort_by { a, b => if a.0 < b.0 { .Less } else if a.0 > b.0 { .Greater } else { .Equal } }
+        let many: u64 = if w.drive > 11.0 { 2 } else { 1 }
+        let one = w.drive / (many * 2).to_f64()
+        let from: f64 = 0.0
+        let knot: u64 = 0
+        for k in 0..=cuts.len() {
+            let (to, next) = if k < cuts.len() { (cuts[k].0 - cuts[k].1, cuts[k].2) } else { (long, 0u64) }
+            if to - from > 3.0 {
+                let piece = line_between(w.line, from, to)
+                for p in mut piece { p.y -= if w.kind == .Elevated { 0.0 } else { parts.KERB } }
+                // People drive on the right here: to the right of the line when going along it.
+                for rank in 0..many { for plus in [true, false] {
+                    let line = off_line(piece, (one * (rank.to_f64() + 0.5)) * (if plus { 1.0 } else { -1.0 }))
+                    if !plus { let back: Vec<kit.V3> = []; for q in 0..line.len() { back.push(line[line.len() - 1 - q]) }; line = move back }
+                    let (a, b) = if plus { (knot, next) } else { (next, knot) }
+                    let id = c.lanes.len() + 1
+                    let l = Lane { id: id, way: w.id, kind: .Wheels, line: line.clone(), speed: if w.kind == .Elevated { 19.0 } else if w.kind == .Road { 11.5 } else { 7.5 }, wide: one, enters: a == 0, leaves: b == 0 }
+                    if b != 0 { ins.push(Mouth { lane: id, knot: b, way: w.id, goes: line[line.len() - 1].sub(line[line.len() - 2]).unit(), at: line[line.len() - 1], rank: rank, plus: plus }) }
+                    if a != 0 { outs.push(Mouth { lane: id, knot: a, way: w.id, goes: line[1].sub(line[0]).unit(), at: line[0], rank: rank, plus: plus }) }
+                    c.lanes.push(move l)
+                } }
+            }
+            if k < cuts.len() { from = cuts[k].0 + cuts[k].1; knot = cuts[k].2 }
+        }
+    }
+    // Ways across: from every lane that ends at a crossing into every one that begins there, but not back where one came from.
+    let first_turn = c.lanes.len()
+    for a in ins { for b in outs {
+        if a.knot != b.knot || a.way == b.way && a.plus != b.plus { continue }
+        let turn = a.goes.x * b.goes.z - a.goes.z * b.goes.x
+        let ahead = a.goes.dot(b.goes)
+        let many = if c.ways[a.way - 1].drive > 11.0 { 1u64 } else { 0 }
+        // Right from the outer lane, left from the inner one, straight on in the same.
+        if ahead > 0.8 { if a.rank != b.rank && many == (if c.ways[b.way - 1].drive > 11.0 { 1u64 } else { 0 }) { continue } }
+        else if turn > 0.0 { if a.rank != many || b.rank != (if c.ways[b.way - 1].drive > 11.0 { 1u64 } else { 0 }) { continue } }
+        else if a.rank != 0 || b.rank != 0 { continue }
+        let far = b.at.sub(a.at).length() * 0.42
+        let (p, q) = (a.at.add(a.goes.scale(far)), b.at.sub(b.goes.scale(far)))
+        let line: Vec<kit.V3> = []
+        for k in 0..=8 { let t = k.to_f64() / 8.0; let u = 1.0 - t; line.push(a.at.scale(u * u * u).add(p.scale(3.0 * u * u * t)).add(q.scale(3.0 * u * t * t)).add(b.at.scale(t * t * t))) }
+        let id = c.lanes.len() + 1
+        c.lanes.push(Lane { id: id, way: a.way, kind: .Turn, line: move line, speed: if ahead > 0.8 { c.lanes[a.lane - 1].speed * 0.85 } else { 4.5 }, wide: 3.0, next: [b.lane] })
+        c.lanes[a.lane - 1].next.push(id)
+    } }
+    // Where a street ends inside of the city cars turn round.
+    for i in 0..first_turn {
+        let end = c.lanes[i].line[c.lanes[i].line.len() - 1]
+        if !c.lanes[i].leaves || std.f64.max(std.f64.abs(end.x), std.f64.abs(end.z)) > CITY_HALF - 2.0 { continue }
+        for j in 0..first_turn {
+            if c.lanes[j].way != c.lanes[i].way || !c.lanes[j].enters || c.lanes[j].line[0].sub(end).length() > 9.0 { continue }
+            let d = end.sub(c.lanes[i].line[c.lanes[i].line.len() - 2]).unit()
+            let to = c.lanes[j].line[0]
+            let mid = end.lerp(to, 0.5)
+            let r = to.sub(end).scale(0.5)
+            let line: Vec<kit.V3> = []
+            for k in 0..=8 { let a = k.to_f64() / 8.0 * kit.PI; line.push(mid.sub(r.scale(std.f64.cos(a))).add(d.scale(std.f64.sin(a) * r.length() * 1.3))) }
+            let id = c.lanes.len() + 1
+            c.lanes.push(Lane { id: id, way: c.lanes[i].way, kind: .Turn, line: move line, speed: 2.0, wide: 2.6, next: [j + 1] })
+            c.lanes[i].leaves = false
+            c.lanes[i].next.push(id)
+            c.lanes[j].enters = false
+        }
+    }
+    // Lights: the wide road in the first phase, whatever crosses it in the second.
+    for a in ins { for i in 0..c.lights.len() { if c.lights[i].at == knots[a.knot - 1].at {
+        c.lanes[a.lane - 1].light = i + 1
+        c.lanes[a.lane - 1].phase = if c.ways[a.way - 1].kind == .Road { 0 } else { 1 }
+    } } }
+    // Whose lines meet: the one that turns gives way to the one that goes straight on, the narrower street to the wider, else the later to the earlier.
+    for i in first_turn..c.lanes.len() { for j in i + 1..c.lanes.len() {
+        if c.lanes[i].line[0].sub(c.lanes[j].line[0]).length() < 0.1 || c.lanes[i].line[4].sub(c.lanes[j].line[4]).length() > 40.0 { continue }
+        let near: f64 = 1000.0
+        for p in c.lanes[i].line { for q in c.lanes[j].line { near = std.f64.min(near, std.f64.hypot(p.x - q.x, p.z - q.z)) } }
+        if near > 2.2 { continue }
+        if c.worth(i) >= c.worth(j) { c.lanes[j].gives.push(i + 1) } else { c.lanes[i].gives.push(j + 1) }
+    } }
+    for w in c.ways.clone() { if w.kind == .Rail { for off in [2.0f64, -2.0] {
+        let line = off_line(w.line, off)
+        if off < 0.0 { let back: Vec<kit.V3> = []; for q in 0..line.len() { back.push(line[line.len() - 1 - q]) }; line = move back }
+        let id = c.lanes.len() + 1
+        c.lanes.push(Lane { id: id, way: w.id, kind: .Rail, line: move line, speed: 14.0, wide: 3.2, next: [id] })
+    } } }
+    // In the air: two loops at different heights and one line across.
+    for (line, speed, round) in [("-150,58,-60 -60,52,-130 40,50,-96 92,46,-10 60,48,86 -36,56,120 -130,62,60 -150,58,-60", 17.0f64, true), ("170,84,120 60,78,30 -20,82,-40 -30,90,-150 80,96,-170 190,90,-60 170,84,120", 21.0, true), ("-240,70,150 -120,40,96 -40,34,54 30,36,30 110,44,-40 240,66,-120", 19.0, false)] {
+        let id = c.lanes.len() + 1
+        c.lanes.push(Lane { id: id, way: 0, kind: .Air, line: drawn(line), speed: speed, wide: 6.0, next: if round { [id] } else { [] }, enters: !round, leaves: !round })
+    }
+}
+
+// ---- where people walk
+
+priv fn City.make_walks(mut c: City, m: parts.StreetMap) {
+    // Pieces of a line that are pavement: off the road, not in a house.
+    for w in c.ways.clone() {
+        if !w.on_ground() { continue }
+        let kind: WalkKind = match w.kind { .Stairs => .Stairs, .Alley => .Alley, .Quay => .Alley, .Square => .Alley, _ => .Pavement }
+        let rows: Vec<(f64, f64)> = if w.drive > 0.0 { let one = (w.wide - w.drive) * 0.5; let kerb: f64 = if one > 3.0 { 1.8 } else { 0.0 }; [((w.drive + one + kerb) * 0.5, one - kerb), ((w.drive + one + kerb) * -0.5, one - kerb)] } else { [(0.0, w.wide)] }
+        for (off, wide) in rows {
+            let line = off_line(w.line, off)
+            let piece: Vec<kit.V3> = []
+            for i in 0..=line.len() {
+                let ok = i < line.len() && m.look(m.s, line[i].x, line[i].z) < -0.4 && m.look(m.c, line[i].x, line[i].z) > 0.35
+                if ok { piece.push(kit.v3(line[i].x, m.look(m.high, line[i].x, line[i].z), line[i].z)); continue }
+                if piece.len() > 1 { c.walks.push(Walk { id: c.walks.len() + 1, way: w.id, kind: kind, line: piece.clone(), wide: std.f64.max(std.f64.min(wide, w.end) - 0.5, 1.0) }) }
+                piece.clear()
+            }
+        }
+    }
+    for w in c.ways { if w.kind == .Footbridge && w.name != STATION { c.walks.push(Walk { id: c.walks.len() + 1, way: w.id, kind: .Bridge, line: w.line.clone(), wide: w.wide - 0.4 }) } }
+    let zebras: Vec<(kit.V3, u64)> = []
+    // Over the roads: on every arm of a crossing, and here and there between.
+    let knots = c.knots()
+    for w in c.ways.clone() {
+        if w.drive <= 0.0 || w.kind == .Elevated { continue }
+        let long = line_length(w.line)
+        let at: Vec<(f64, u64)> = []
+        for i in 0..knots.len() { for (id, s) in knots[i].arms { if id == w.id {
+            let light: u64 = 0
+            for l in c.lights { if l.at == knots[i].at { light = l.id } }
+            for side in [-1.0f64, 1.0] {
+                if zebra_at(m, w, s, side) is .Some(far) { at.push((far, light)) }
+            }
+        } } }
+        let far: f64 = 30.0
+        while far < long - 20.0 { let free = true; for (s, _l) in at { if std.f64.abs(s - far) < 34.0 { free = false } }; if free { at.push((far, 0)) }; far += 12.0 }
+        for (s, light) in at {
+            let (p, d) = line_at(w.line, s)
+            let near = false
+            for (z, id) in zebras { let d = z.sub(p).length(); if d < 7.5 || id == w.id && d < 10.0 { near = true } }
+            if near { continue }
+            zebras.push((p, w.id))
+            let r = w.drive * 0.5 + 0.9
+            c.walks.push(Walk { id: c.walks.len() + 1, way: w.id, kind: .Crossing, line: [kit.v3(p.x - d.z * r, p.y, p.z + d.x * r), kit.v3(p.x + d.z * r, p.y, p.z - d.x * r)], wide: if w.kind == .Road { 4.5 } else { 3.0 }, light: light })
+        }
+    }
+    c.join_walks(m)
+}
+/// Cuts strips where the end of another one touches them, and joins ends that lie near each other with nothing between.
+priv fn City.join_walks(mut c: City, m: parts.StreetMap) {
+    // Where the ends of the others come down on a strip.
+    let marks: Vec<Vec<f64>> = []
+    for _ in c.walks { marks.push([]) }
+    let links: Vec<(kit.V3, u64)> = []
+    for i in 0..c.walks.len() { for e in [0u64, c.walks[i].line.len() - 1] {
+        let p = c.walks[i].line[e]
+        let (best, at, far) = (9.0f64, c.walks.len(), 0.0f64)
+        for j in 0..c.walks.len() {
+            if j == i || c.walks[j].kind == .Crossing { continue }
+            let a = c.walks[j].line[c.walks[j].line.len() / 2]
+            if std.f64.hypot(a.x - p.x, a.z - p.z) > line_length(c.walks[j].line) + 10.0 { continue }
+            let (q, d, s) = nearest_on(c.walks[j].line, p.x, p.z)
+            if d < best && open_way(m, p, q) { best = d; at = j; far = s }
+        }
+        if at < c.walks.len() { marks[at].push(far); links.push((p, at)) }
+    } }
+    let old = std.mem.replace(mut c.walks, [])
+    for i in 0..old.len() {
+        let long = line_length(old[i].line)
+        let cuts: Vec<f64> = [0.0]
+        marks[i].sort_by { a, b => if a < b { .Less } else if a > b { .Greater } else { .Equal } }
+        for s in marks[i] { if s > cuts[cuts.len() - 1] + 1.5 && s < long - 1.5 { cuts.push(s) } }
+        cuts.push(long)
+        for k in 1..cuts.len() { c.walks.push(Walk { id: c.walks.len() + 1, line: line_between(old[i].line, cuts[k - 1], cuts[k]), ..old[i].clone() }) }
+    }
+    // Ends within a step of each other are one place.
+    let places: Vec<kit.V3> = []
+    for i in 0..c.walks.len() { for e in 0..2 {
+        let p = c.walks[i].line[if e == 0 { 0 } else { c.walks[i].line.len() - 1 }]
+        let at = places.len()
+        for k in 0..places.len() { if places[k].sub(p).length() < 1.2 { at = k; break } }
+        if at == places.len() { places.push(p) }
+        if e == 0 { c.walks[i].from = at + 1 } else { c.walks[i].to = at + 1 }
+    } }
+    let seen: Set<u64> = Set.new()
+    for a in 0..places.len() { for b in a + 1..places.len() {
+        let p = places[a]
+        let q = places[b]
+        let d = std.f64.hypot(p.x - q.x, p.z - q.z)
+        if d > 8.5 || std.f64.abs(p.y - q.y) > 1.6 || !open_way(m, p, q) || seen.contains(a * 100000 + b) { continue }
+        seen.insert(a * 100000 + b)
+        c.walks.push(Walk { id: c.walks.len() + 1, way: 0, kind: .Corner, line: [p, q], wide: 1.6, from: a + 1, to: b + 1 })
+    } }
+}
+/// Whether one can walk straight from p to q without stepping on a road or into a house.
+priv fn open_way(m: parts.StreetMap, p: kit.V3, q: kit.V3) -> bool {
+    let n = std.f64.ceil(q.sub(p).length() / 0.6).to_u64() + 1
+    for i in 0..=n { let a = p.lerp(q, i.to_f64() / n.to_f64()); if m.look(m.s, a.x, a.z) > -0.1 || m.look(m.c, a.x, a.z) < 0.05 { return false } }
+    true
+}
+priv fn turn_of_way(dx: f64, dz: f64) -> f64 { kit.deg(std.f64.atan2(dx, dz)) }
+
+/// Where lanterns hang on a line from house to house: over the market, and here and there over an alley.
+pub fn City.strings(c: City) -> Vec<(kit.V3, kit.V3)> {
+    let out: Vec<(kit.V3, kit.V3)> = []
+    for w in c.ways {
+        let market = w.name == "Night market"
+        if !market && (w.kind != .Alley || w.name.starts_with("Under") || parts.dice(w.id, c.seed + 81) > 0.16) { continue }
+        let far: f64 = 5.0
+        let long = line_length(w.line)
+        while far < std.f64.min(long - 4.0, if market { 190.0 } else { 60.0 }) {
+            let (p, d) = line_at(w.line, far)
+            let (l, r) = (w.wide_at(far) * 0.5 + 0.1, 1.2 * (parts.dice(far.to_u64(), w.id + 82) - 0.5))
+            let high = p.y + (if market { 5.0 } else { 3.9 }) + 0.6 * parts.dice(far.to_u64(), w.id + 83)
+            out.push((kit.v3(p.x - d.z * l + d.x * r, high, p.z + d.x * l + d.z * r), kit.v3(p.x + d.z * l - d.x * r, high + 0.3 * r, p.z - d.x * l - d.z * r)))
+            far += if market { 6.5 } else { 9.0 }
+        }
+    }
+    out
+}
+/// How high a line passes there.
+priv fn deck_at(line: Vec<kit.V3>, x: f64, z: f64) -> f64 { let (best, y) = (1000000.0f64, 0.0f64); for p in line { let d = std.f64.hypot(p.x - x, p.z - z); if d < best { best = d; y = p.y } }; y }
+priv fn City.dress(mut c: City, m: parts.StreetMap) {
+    let warm: Vec<u32> = [0xFFB56BFF, 0xFFD9A0FF, 0xD8F0FFFF, 0xFFC27AFF]
+    for w in c.ways.clone() {
+        if !w.on_ground() || w.name.starts_with("Under") && w.wide < 1.0 { continue }
+        let under = w.name.starts_with("Under")
+        let long = line_length(w.line)
+        let step: f64 = if w.drive > 11.0 { 26.0 } else if w.drive > 0.0 { 21.0 } else { 15.0 }
+        let far = 5.0 + parts.dice(w.id, c.seed + 41) * 6.0
+        let n: u64 = 0
+        while far < long - 2.0 {
+            let (p, d) = line_at(w.line, far)
+            let side: f64 = if n % 2 == 0 { 1.0 } else { -1.0 }
+            let off = if w.drive > 0.0 { w.drive * 0.5 + 0.5 } else { w.wide_at(far) * 0.5 - 0.25 }
+            let (x, z) = (p.x - d.z * off * side, p.z + d.x * off * side)
+            // Not in the middle of a crossing.
+            if m.look(m.c, x, z) > 0.2 && m.look(m.s, x, z) < 0.05 {
+                let color = warm[(parts.dice(w.id, c.seed + 42) * 3.99).to_u64()]
+                let high: f64 = if w.drive > 11.0 { 8.0 } else if w.drive > 0.0 { 6.0 } else if under { 5.0 } else { 3.6 }
+                // A post stands at the kerb and holds its lamp over the road.
+                let arm: f64 = if w.drive > 11.0 { 1.7 } else if w.drive > 0.0 { 1.2 } else { 0.0 }
+                c.lamps.push(CityLamp { at: kit.v3(x + d.z * side * arm, p.y + high, z - d.x * side * arm), color: color, strength: if w.drive > 11.0 { 1.6 } else if w.drive > 0.0 { 1.0 } else { 0.55 }, reach: if w.drive > 11.0 { 20.0 } else if w.drive > 0.0 { 15.0 } else { 9.0 }, kind: if w.drive > 0.0 { .Post } else if under { .Under } else { .Wall }, turn: turn_of_way(d.z * side, -d.x * side) })
+            }
+            n += 1
+            far += step * (0.8 + 0.4 * parts.dice(n, w.id + 900))
+        }
+    }
+    // Over the elevated road, on its rim.
+    for w in c.ways.clone() {
+        if w.kind != .Elevated { continue }
+        let long = line_length(w.line)
+        let far: f64 = 9.0
+        let side: f64 = 1.0
+        while far < long - 4.0 {
+            let (p, d) = line_at(w.line, far)
+            let off = side * (w.wide * 0.5 - 0.14)
+            // Not where the rails pass low over it.
+            let low = false
+            for o in c.ways { if o.kind == .Rail { let (_q, gone, _s) = nearest_on(o.line, p.x, p.z); if gone < 11.0 && deck_at(o.line, p.x, p.z) < p.y + 9.0 { low = true } } }
+            if !low { c.lamps.push(CityLamp { at: kit.v3(p.x - d.z * (off - side * 1.2), p.y + 5.98, p.z + d.x * (off - side * 1.2)), color: 0xFFC27AFF, strength: 1.1, reach: 16.0, kind: .Post, turn: turn_of_way(d.z * side, -d.x * side) }) }
+            far += 25.0
+            side = -side
+        }
+    }
+    // Along the towpath, at the foot of the wall of the canal, where no lamp of the streets reaches.
+    for w in c.ways.clone() {
+        if w.name != TOWPATH { continue }
+        let far: f64 = 17.0
+        while far < line_length(w.line) - 14.0 {
+            let (p, d) = line_at(w.line, far)
+            c.lamps.push(CityLamp { at: kit.v3(p.x - d.z * 0.3, p.y + 2.2, p.z + d.x * 0.3), color: 0xFFBE78FF, strength: 0.9, reach: 11.0, kind: .Wall, turn: turn_of_way(d.z, -d.x) })
+            far += 13.0 + 6.0 * parts.dice(far.to_u64(), c.seed + 48)
+        }
+    }
+    for (a, b) in c.strings() { c.lamps.push(CityLamp { at: a.lerp(b, 0.5).sub(kit.v3(0.0, 1.0, 0.0)), color: 0xFF6A3AFF, strength: 0.7, reach: 8.0, kind: .String, turn: turn_of_way(b.x - a.x, b.z - a.z) }) }
+    let neon: Vec<u32> = [0xFF3B5CFF, 0x35E0D0FF, 0xFFB02EFF, 0x4C7DFFFF, 0xF5F0E0FF, 0xFF6A2AFF, 0x57E07AFF, 0xD65CFFFF]
+    for l in c.lots.clone() { for i in 0..l.sides.len() {
+        if l.sides[i].way == 0 || l.use_ == .Gap || l.use_ == .Yard { continue }
+        let w = c.ways[l.sides[i].way - 1].clone()
+        let (a, b) = (l.outline[i], l.outline[(i + 1) % l.outline.len()])
+        let long = std.f64.hypot(b.x - a.x, b.z - a.z)
+        let chance: f64 = match w.kind { .Road => 0.8, .Street => 0.75, .Square => 0.85, .Alley => 0.22, .Quay => 0.3, _ => 0.12 }
+        for k in 0..2 {
+            let die = l.seed * 40 + i * 2 + k
+            if long < 2.4 || parts.dice(die, c.seed + 51) > chance { continue }
+            let t = 0.2 + 0.6 * parts.dice(die, c.seed + 52)
+            let (nx, nz) = ((b.z - a.z) / long, (a.x - b.x) / long)
+            let out = k == 1 && w.wide > 3.4
+            let tall = if out { 1.6 + 4.0 * parts.dice(die, c.seed + 53) } else { 0.7 + 0.7 * parts.dice(die, c.seed + 53) }
+            let wide = if out { 0.8 + 0.7 * parts.dice(die, c.seed + 54) } else { std.f64.min(long * 0.7, 2.0 + 3.0 * parts.dice(die, c.seed + 54)) }
+            let up = if out { 4.4 + tall * 0.5 + 5.0 * parts.dice(die, c.seed + 55) } else { 3.3 }
+            let off = if out { wide * 0.5 + 0.35 } else { 0.18 }
+            let face = turn_of_way(nx, nz)
+            // Nor through a road or rails overhead.
+            let (sx, sy, sz) = (kit.lerp(a.x, b.x, t) + nx * off, l.ground + up, kit.lerp(a.z, b.z, t) + nz * off)
+            let clear = true
+            for o in c.ways { if o.kind == .Elevated || o.kind == .Rail { let (q, gone, _s) = nearest_on(o.line, sx, sz); let _ = q; if gone < o.wide * 0.5 + (if out { wide * 0.5 } else { 0.2 }) && sy + tall * 0.5 > deck_at(o.line, sx, sz) - 1.6 { clear = false } } }
+            if !clear { continue }
+            c.signs.push(Sign { at: kit.v3(kit.lerp(a.x, b.x, t) + nx * off, l.ground + up, kit.lerp(a.z, b.z, t) + nz * off), turn: if out { face + 90.0 } else { face }, wide: wide, tall: tall, color: neon[(parts.dice(die, c.seed + 56) * 7.99).to_u64()], strength: 0.4 + 0.8 * parts.dice(die, c.seed + 57), reach: 5.0 + wide * tall * 0.8, out: out, lot: l.id })
+        }
+    } }
+    for w in c.ways.clone() {
+        if w.name != STATION { continue }
+        let far: f64 = 1.5
+        while far < line_length(w.line) - 1.0 {
+            let (p, d) = line_at(w.line, far)
+            let off = 0.9 - 1.6 * parts.dice(far.to_u64(), w.id + 77)
+            c.spots.push(CitySpot { at: kit.v3(p.x - d.z * off, p.y, p.z + d.x * off), turn: turn_of_way(d.z, -d.x) + (parts.dice(far.to_u64(), w.id + 78) - 0.5) * 60.0, kind: .Wait })
+            far += 1.4 + 4.0 * parts.dice(far.to_u64(), w.id + 79)
+        }
+    }
+    for w in c.walks.clone() {
+        if w.kind == .Bridge || w.kind == .Crossing || w.kind == .Corner || w.kind == .Stairs { continue }
+        let long = line_length(w.line)
+        let far: f64 = 3.0 + parts.dice(w.id, c.seed + 61) * 6.0
+        let n: u64 = 0
+        while far < long - 2.0 {
+            let die = w.id * 200 + n
+            let (p, d) = line_at(w.line, far)
+            let side: f64 = if parts.dice(die, c.seed + 62) < 0.5 { 1.0 } else { -1.0 }
+            let off = std.f64.max(w.wide * 0.5 - 0.3, 0.0) * side
+            let (x, z) = (p.x - d.z * off, p.z + d.x * off)
+            let r = parts.dice(die, c.seed + 63)
+            if m.look(m.s, x, z) < -0.2 && m.look(m.c, x, z) > 0.3 && m.look(m.k, x, z) > 0.4 {
+                let kind: SpotKind = if r < 0.34 { .Stand } else if r < 0.5 { .Lean } else if r < 0.64 { .Sit } else if r < 0.82 { .Eat } else if r < 0.9 { .Wait } else { .Sell }
+                // To the middle of the street, or along it.
+                c.spots.push(CitySpot { at: kit.v3(x, p.y, z), turn: turn_of_way(d.z * side, -d.x * side) + (parts.dice(die, c.seed + 64) - 0.5) * 80.0, kind: kind, walk: w.id })
+            }
+            n += 1
+            far += 2.5 + 9.0 * parts.dice(die, c.seed + 65)
+        }
+    }
+}
+
+/// What lies on the roads: crossings, lines to stop at, drains at the kerb, covers.
+pub fn City.marks(c: City) -> Vec<parts.Mark> {
+    let out: Vec<parts.Mark> = []
+    for w in c.walks {
+        if w.kind != .Crossing { continue }
+        let (a, b) = (w.line[0], w.line[w.line.len() - 1])
+        let long = std.f64.hypot(b.x - a.x, b.z - a.z)
+        let (ux, uz) = ((b.x - a.x) / long, (b.z - a.z) / long)
+        let turn = std.f64.atan2(ux, -uz)
+        let at: f64 = 1.45
+        while at < long - 1.2 { out.push(parts.Mark { kind: parts.WHITE, x: a.x + ux * at, z: a.z + uz * at, turn: turn, long: w.wide, wide: 0.48 }); at += 0.96 }
+    }
+    for l in c.lanes {
+        if l.light == 0 || l.kind != .Wheels || l.line.len() < 2 { continue }
+        // Before the crossing for people on this arm.
+        let end = l.line[l.line.len() - 1]
+        let (_p, d) = line_at(l.line, line_length(l.line))
+        out.push(parts.Mark { kind: parts.WHITE, x: end.x + d.x * 0.6, z: end.z + d.z * 0.6, turn: std.f64.atan2(d.x, -d.z), long: l.wide - 0.4, wide: 0.4 })
+    }
+    for w in c.ways {
+        if w.drive <= 0.0 || w.kind == .Elevated { continue }
+        let long = line_length(w.line)
+        let far = 4.0 + 6.0 * parts.dice(w.id, 71)
+        let n: u64 = 0
+        while far < long - 2.0 {
+            let (p, d) = line_at(w.line, far)
+            let turn = std.f64.atan2(d.z, d.x)
+            for side in [-1.0f64, 1.0] { let off = side * (w.drive * 0.5 - 0.24); out.push(parts.Mark { kind: parts.DRAIN, x: p.x - d.z * off, z: p.z + d.x * off, turn: turn, long: 0.56, wide: 0.36 }) }
+            if n % 2 == 1 { let off = (parts.dice(n, w.id + 40) - 0.5) * w.drive * 0.6; let on = far + 3.0; let (q, e) = line_at(w.line, on); out.push(parts.Mark { kind: parts.COVER, x: q.x - e.z * off, z: q.z + e.x * off, turn: turn, long: 0.68, wide: 0.68 }) }
+            n += 1
+            far += 15.0 + 8.0 * parts.dice(n, w.id + 41)
+        }
+    }
+    out
+}
+
+/// The whole city. It takes a second or so: ask once and keep it.
+pub fn city_plan(seed: u64) -> City {
+    let c = City { seed: seed }
+    c.main_ways()
+    // Whatever ends near another street ends on its middle line.
+    for i in 0..c.ways.len() {
+        if !c.ways[i].on_ground() || c.ways[i].kind == .Square { continue }
+        for end in 0..2 {
+            let at = if end == 0 { 0 } else { c.ways[i].line.len() - 1 }
+            let p = c.ways[i].line[at]
+            let (best, to) = (9.0f64, p)
+            for w in c.ways { if w.id != i + 1 && w.on_ground() && (w.drive > 0.0 || c.ways[i].drive <= 0.0) && !w.name.starts_with("Under") { let (q, d, _s) = nearest_on(w.line, p.x, p.z); if d < best { best = d; to = q } } }
+            c.ways[i].line[at] = kit.v3(to.x, city_ground(to.x, to.z), to.z)
+        }
+    }
+    c.overhead()
+    let m = c.map()
+    c.alleys(mut m)
+    c.cut_up(m)
+    c.make_lanes(m)
+    c.make_walks(m)
+    c.dress(m)
+    c
+}

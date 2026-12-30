@@ -1,0 +1,147 @@
+namespace demos
+
+// Sample exposed reel frames, including the source slips and held poses at each cut.
+priv fn at_blow(p: doc.Project, frame: u64, who: str) -> model.Stance {
+    let .Some((i, elapsed)) = p.reel.at(frame.to_f64() / 24.0) else { return model.Stance {} }
+    let sh = p.reel.shots[i]
+    let .Some(ix) = p.scene_at(sh.scene) else { return model.Stance {} }
+    for l in p.scenes[ix].layers {
+        if l.name == who { return parts.stance_now(l, fx.held(l, l.fx, sh.scene_time(elapsed))) }
+    }
+    model.Stance {}
+}
+
+test "Mirror Tide guard, misses, body and lift survive the edit with the effects off" {
+    let p = starter("anime")
+    // Ren meets the guard and pushes through it for four more frames before recovery.
+    assert at_blow(p, 232, "Ren").hand[1].x > 0.95
+    assert at_blow(p, 236, "Ren").hand[1].x > 0.9
+    assert at_blow(p, 236, "Yoru").hip.y < at_blow(p, 232, "Yoru").hip.y - 0.08
+    assert at_blow(p, 241, "Ren").hand[1].x < 0.5
+    // Overreach and weight catch, recovered into a kick above the ducking head.
+    assert at_blow(p, 250, "Ren").hand[0].y > 0.25 && at_blow(p, 250, "Yoru").body.y < -20.0
+    assert at_blow(p, 256, "Ren").hip.y < -0.28 && at_blow(p, 259, "Ren").foot[1].y < 0.01
+    assert at_blow(p, 270, "Ren").foot[1].y > 1.3 && at_blow(p, 270, "Yoru").hip.y < -0.5
+    // Her guard is still high on contact. The tuck follows and opens a path for the other arm.
+    assert at_blow(p, 283, "Ren").hand[0].x > 0.95 && at_blow(p, 283, "Yoru").hand[1].y > 0.32
+    assert at_blow(p, 287, "Yoru").head.y > 24.0 && at_blow(p, 287, "Yoru").hand[1].y < -0.38
+    assert at_blow(p, 290, "Ren").hand[1].y < -0.08 && at_blow(p, 291, "Ren").hand[1].y > 0.12
+    for f in [292u64, 293] {
+        assert at_blow(p, f, "Ren").hand[1].sub(at_blow(p, 291, "Ren").hand[1]).length() < 0.01
+        assert at_blow(p, f, "Yoru").body.sub(at_blow(p, 291, "Yoru").body).length() < 0.1
+    }
+    assert at_blow(p, 295, "Yoru").head.y < -45.0 && at_blow(p, 295, "Yoru").hip.y < -0.1
+    // The smoke and frontal cut share a coiled shoulder, then one extension.
+    assert at_blow(p, 723, "Ren").hand[1].sub(at_blow(p, 724, "Ren").hand[1]).length() < 0.01
+    for f in [712u64, 718, 723, 724] { assert at_blow(p, f, "Ren").hand[1].x < -0.25 }
+    for f in [730u64, 733, 735] { assert at_blow(p, f, "Ren").hand[1].x > 0.95 }
+    assert at_blow(p, 738, "Ren").hand[1].x > 0.95
+}
+
+test "Mirror Tide only shakes on the three contacts and each has its own sound" {
+    let p = starter("anime")
+    let frames: Vec<u64> = []
+    let start = 0.0
+    for sh in p.reel.shots {
+        for h in sh.hits {
+            let t = start + h.t
+            if h.kind == "knock" && t >= 9.38 && t < 12.74 { frames.push(std.f64.round(t * 24.0).to_u64()) }
+        }
+        start += sh.len
+    }
+    assert frames == [232, 283, 291]
+    let sounds: Vec<str> = []
+    for f in frames {
+        for c in p.reel.sound.cues {
+            if c.make != "formula" || std.f64.abs(c.t * 24.0 - f.to_f64()) > 0.0001 { continue }
+            assert !c.code.is_empty() && sound.formula_error(c.code, false).is_empty()
+            sounds.push(c.code.clone())
+        }
+    }
+    assert sounds.len() == 3 && sounds[0] != sounds[1] && sounds[1] != sounds[2] && sounds[0] != sounds[2]
+}
+
+test "the last punch holds the same contact for six pictures then releases head, shoulders and hips" {
+    let p = starter("anime")
+    let struck = at_blow(p, 738, "Yoru")
+    for f in 738..744 {
+        let .Some((i, offset)) = p.reel.at(f.to_f64() / 24.0) else { assert false; continue }
+        let shot = p.reel.shots[i]
+        let .Some(ix) = p.scene_at(shot.scene) else { assert false; continue }
+        let sc = p.scenes[ix]
+        let t = shot.scene_time(offset)
+        assert sc.name.starts_with("22 ") && sc.cam.num("z", t, 0.0) == 13.4
+        for l in sc.layers {
+            if l.name == "Ren" || l.name == "Yoru" {
+                let .Some(held) = parts.performed_stance(l, t) else { assert false; continue }
+                assert l.num("breath", t, 40.0) == 0.0
+                if l.name == "Yoru" {
+                    assert held.head.sub(struck.head).length() < 0.0001
+                    assert l.num("cheek", t, 0.0) < -95.0 && l.num("sway", t, 100.0) == 0.0
+                } else { assert held.hand[1].sub(at_blow(p, 738, "Ren").hand[1]).length() < 0.0001 }
+            }
+        }
+    }
+    let jaw = at_blow(p, 744, "Yoru")
+    let shoulders = at_blow(p, 746, "Yoru")
+    let hips = at_blow(p, 749, "Yoru")
+    assert jaw.head.y < struck.head.y - 12.0 && jaw.body == struck.body
+    assert shoulders.body.y < jaw.body.y - 12.0 && shoulders.turn.y > hips.turn.y + 12.0
+    assert at_blow(p, 748, "Ren").body.x > at_blow(p, 743, "Ren").body.x + 10.0
+}
+
+test "Mirror tide projects from palms under pressure, arrests the slide and shows Yoru through the blast" {
+    let p = starter("anime")
+    assert at_blow(p, 648, "Ren").hand[1].x < 0.78
+    assert at_blow(p, 664, "Ren").hip.y < -0.38
+    assert at_blow(p, 680, "Ren").hand[1].x > 0.91 && at_blow(p, 680, "Yoru").hand[1].x < 0.71
+    assert at_blow(p, 653, "Ren").foot[1].y > 0.035 && at_blow(p, 661, "Ren").foot[1].y < 0.01
+    assert at_blow(p, 338, "Yoru").foot[1].x < at_blow(p, 334, "Yoru").foot[1].x - 0.2
+    let (rays, caps, lights) = (0u64, 0u64, 0u64)
+    for sc in p.scenes {
+        if !sc.name.starts_with("18 ") { continue }
+        for l in sc.layers {
+            if l.name == "Water light" { lights += 1 }
+            if l.name == "Palm light" { assert l.joint == "@palms"; caps += 1 }
+            if l.name != "Beam" && l.name != "Beam below" { continue }
+            rays += 1
+            assert l.joint == "@palms"
+            for t in [0.25f64, 1.46, 1.89, 2.4, 2.59] { assert parts.beam_target(sc, l, t).is_some() }
+        }
+    }
+    assert rays == 4 && caps == 2 && lights == 3
+    for f in 774..808 {
+        let .Some((i, t)) = p.reel.at(f.to_f64() / 24.0) else { assert false; continue }
+        let sh = p.reel.shots[i]
+        let .Some(j) = p.scene_at(sh.scene) else { assert false; continue }
+        let sc = p.scenes[j]
+        let .Some(actor) = tide_layer(sc, "Yoru") else { assert false; continue }
+        let yoru = sc.layers[actor]
+        assert parts.exposed(yoru, sc, sh.scene_time(t)) && yoru.num("z", sh.scene_time(t), 0.0) > 4.0
+    }
+}
+
+test "Mirror tide sounds render five distinct attacks over smooth percussion envelopes" {
+    let p = starter("anime")
+    assert p.reel.sound.rows.len() == 5
+    let seen: Set<str> = Set.new()
+    let (envelopes, final) = (0u64, 0u64)
+    for c in p.reel.sound.cues {
+        if c.t == 30.723 && (c.make == "impact" || c.make == "formula") { final += 1 }
+        if c.make != "formula" { continue }
+        assert c.code.len() <= doc.FORMULA && sound.formula_error(c.code, false).is_empty()
+        if c.code.contains("drums *") && c.code.contains("smoothstep") { envelopes += 1 }
+        if !(c.code.starts_with("snap =") || c.code.starts_with("gut =") || c.code.starts_with("jaw =") || c.code.starts_with("crack =") || c.code.starts_with("arc =")) { continue }
+        let audio = sound.formula(c.code, c.seed, c.len)
+        let (attack, tail) = (0.0f64, 0.0f64)
+        for i in 0..audio.left.len() {
+            let x = std.f64.abs(audio.left[i].to_f64())
+            assert x.is_finite() && x <= 1.0
+            if i < 960 { attack = std.f64.max(attack, x) }
+            if i > 1248 { tail = std.f64.max(tail, x) }
+        }
+        assert attack > 0.18 && tail > 0.012
+        seen.insert(c.code.clone())
+    }
+    assert envelopes == 2 && final == 2 && seen.len() == 5
+}

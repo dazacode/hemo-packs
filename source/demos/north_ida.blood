@@ -1,0 +1,10 @@
+/// North · Ida. Numbers on the drawings are local pictures at 24 fps.
+/// All contours are on 1280 × 720 paper. The desk only changes the units.
+/// A cel on one level can be replaced without touching any other exposure.
+namespace demos
+
+fn north_ida(mut d:desk.Desk,level:str,picture:f64,last:bool) {
+    let f = picture.to_u64()
+    if last { ida_bearing(mut d,level,f) }
+    else { ida_doubt(mut d,level,f) }
+}

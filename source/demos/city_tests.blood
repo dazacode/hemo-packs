@@ -1,0 +1,151 @@
+/// What the plan of the city promises to those who build on it. See docs/guides/city.md.
+namespace demos
+
+priv fn in_ring(ring: Vec<Place>, x: f64, z: f64) -> bool {
+    let in_ = false
+    for i in 0..ring.len() {
+        let (a, b) = (ring[i], ring[(i + 1) % ring.len()])
+        if (a.z > z) != (b.z > z) && x < a.x + (b.x - a.x) * (z - a.z) / (b.z - a.z) { in_ = !in_ }
+    }
+    in_
+}
+/// How the metres of all streets spread over the directions a map has, in 12 parts of half a circle: 1 when all are alike, 0 when all streets run the same way.
+priv fn spread(c: City) -> (f64, f64) {
+    let part = Vec.filled<f64>(12, 0.0)
+    let all: f64 = 0.0
+    for w in c.ways {
+        if !w.on_ground() || w.name.starts_with("Under") { continue }
+        for i in 1..w.line.len() {
+            let (dx, dz) = (w.line[i].x - w.line[i - 1].x, w.line[i].z - w.line[i - 1].z)
+            let long = std.f64.hypot(dx, dz)
+            let a = std.f64.atan2(dz, dx) / kit.PI
+            part[((a - std.f64.floor(a)) * 11.9999).to_u64()] += long
+            all += long
+        }
+    }
+    let (sum, most) = (0.0f64, 0.0f64)
+    for p in part { let k = p / all; most = std.f64.max(most, k); if k > 0.0 { sum -= k * std.f64.ln(k) } }
+    (sum / std.f64.ln(12.0), most)
+}
+
+test "the city has no grid: its streets run every way there is, and hardly two meet at a right angle" {
+    let c = city_plan(CITY_SEED)
+    let (even, most) = spread(c)
+    let _ = dbg("directions: ${kit.num(even, 3)} even, the fullest twelfth has ${kit.num(most, 3)}")
+    // A plain grid has 0.28 and 0.5. Measured like this (Boeing 2019, "Urban spatial order") the cities without a plan come out near 1.
+    assert even > 0.97 && most < 0.13
+}
+
+test "every house of the city stands on its own ground: not in a street, not in the canal, not in another" {
+    let c = city_plan(CITY_SEED)
+    let m = c.map()
+    let own = Vec.filled<u32>(m.n * m.n, 0)
+    let (deep, twice, front) = (0.0f64, 0u64, 0u64)
+    for l in c.lots {
+        let (x0, x1, z0, z1) = (1000.0f64, -1000.0f64, 1000.0f64, -1000.0f64)
+        for p in l.outline {
+            x0 = std.f64.min(x0, p.x); x1 = std.f64.max(x1, p.x); z0 = std.f64.min(z0, p.z); z1 = std.f64.max(z1, p.z)
+            deep = std.f64.min(deep, m.room(p.x, p.z))
+        }
+        for j in (z0 + m.half).to_u64()..std.num.min((z1 + m.half).to_u64() + 2, m.n) { for i in (x0 + m.half).to_u64()..std.num.min((x1 + m.half).to_u64() + 2, m.n) {
+            if !in_ring(l.outline, m.at(i), m.at(j)) { continue }
+            deep = std.f64.min(deep, m.room(m.at(i), m.at(j)))
+            if own[j * m.n + i] != 0 { twice += 1 }
+            own[j * m.n + i] = l.id.to_u32()
+        } }
+        assert l.sides.len() == l.outline.len() && l.outline.len() > 2 && l.low <= l.ground + 0.01
+        for s in l.sides { if s.door { front += 1 } }
+    }
+    let _ = dbg("lots ${c.lots.len()}, with a door ${front}, deepest in a street ${kit.num(deep, 2)}, squares with two owners ${twice}")
+    assert deep > -0.3 && twice == 0
+    assert front >= 250 && front * 100 > c.lots.len() * 90
+}
+
+test "vehicles in the city get on from everywhere, and what follows a lane begins where it ends" {
+    let c = city_plan(CITY_SEED)
+    let seen = Vec.filled<bool>(c.lanes.len(), false)
+    let todo: Vec<u64> = []
+    let gap: f64 = 0.0
+    for l in c.lanes {
+        assert !l.next.is_empty() || l.leaves
+        for n in l.next { gap = std.f64.max(gap, l.line[l.line.len() - 1].sub(c.lanes[n - 1].line[0]).length()) }
+        if l.enters || l.kind == .Rail || l.kind == .Air { todo.push(l.id) }
+        if l.light > 0 { assert l.phase + 1 < c.lights[l.light - 1].greens.len() }
+    }
+    while !todo.is_empty() { let i = todo.pop() ?? 1; if seen[i - 1] { continue }; seen[i - 1] = true; for n in c.lanes[i - 1].next { todo.push(n) } }
+    let lost: u64 = 0
+    for s in seen { if !s { lost += 1 } }
+    let _ = dbg("lanes ${c.lanes.len()}, never reached ${lost}, widest gap ${kit.num(gap, 2)}")
+    // A ring is closed over the last of its steps.
+    assert lost == 0 && gap < 0.6
+}
+
+test "one can walk from anywhere to anywhere in the city without stepping on a road" {
+    let c = city_plan(CITY_SEED)
+    let m = c.map()
+    let most: u64 = 0
+    for w in c.walks { most = std.num.max(most, std.num.max(w.from, w.to)) }
+    let head: Vec<u64> = []
+    for i in 0..=most { head.push(i) }
+    for _ in 0..40 { for w in c.walks { let k = std.num.min(head[w.from], head[w.to]); head[w.from] = k; head[w.to] = k } }
+    let size = Vec.filled<f64>(most + 1, 0.0)
+    let (all, on_road) = (0.0f64, 0.0f64)
+    for w in c.walks {
+        let long = line_length(w.line)
+        size[head[w.from]] += long
+        all += long
+        if w.kind == .Crossing || w.kind == .Bridge { continue }
+        for p in w.line { if m.look(m.c, p.x, p.z) < -0.05 { on_road += 1.0 } }
+    }
+    let best: f64 = 0.0
+    for s in size { best = std.f64.max(best, s) }
+    let _ = dbg("walks ${c.walks.len()}, ${kit.num(all, 0)} m, joined ${kit.num(best / all, 3)}, points on a road ${on_road}")
+    assert best / all > 0.95 && on_road == 0.0
+}
+test "the city is never silent, and every sound of it is one hemo knows" {
+    let s = studio.blank_state()
+    build_city(mut s)
+    let all = s.project.scenes[0].sound.cues.clone()
+    assert all.len() > 25
+    for q in all { assert studio.made_known(q.make) && q.len > 0.0 && q.t >= 0.0 && q.t + q.len <= CITY_FILM + 0.01 }
+    for k in 0..59 { let t = k.to_f64() + 0.5; let many: u64 = 0; for q in all { if q.make == "rain" && q.t <= t && q.t + q.len >= t { many += 1 } }; assert many >= 1 }
+}
+
+test "no camera of the city goes through a car, a train or a house" {
+    let s = studio.blank_state()
+    build_city(mut s)
+    let c = city_plan(CITY_SEED)
+    // Without the layers and their long lists: a camera is asked 240 times.
+    let at = s.at()
+    s.project.scenes[at].layers = []
+    let sc = s.project.scenes[at].clone()
+    assert sc.more.len() >= 5
+    for k in 0..240 {
+        let t = k.to_f64() * 0.25
+        let e = stage.camera_pose(sc, t).eye
+        for l in c.lanes {
+            let (q, d, _s) = nearest_on(l.line, e.x, e.z)
+            if d < 1.6 && e.y > q.y - 0.5 && e.y < q.y + 4.5 { let _ = dbg("at ${t}: lane ${l.id} of ${l.way}, ${kit.num(d, 2)}, eye ${kit.num(e.x, 1)} ${kit.num(e.y, 1)} ${kit.num(e.z, 1)}") }
+            assert !(d < 1.6 && e.y > q.y - 0.5 && e.y < q.y + 4.5)
+        }
+        for l in c.lots {
+            if e.y > l.ground + l.tall || l.use_ == .Gap { continue }
+            let hit = false
+            let j = l.outline.len() - 1
+            for i in 0..l.outline.len() {
+                let (a, b) = (l.outline[i], l.outline[j])
+                if (a.z > e.z) != (b.z > e.z) && e.x < (b.x - a.x) * (e.z - a.z) / (b.z - a.z) + a.x { hit = !hit }
+                j = i
+            }
+            assert !hit
+        }
+    }
+}
+
+test "no two files of the city share a number" {
+    let seen: Set<u64> = Set.new()
+    let s = studio.blank_state()
+    build_city(mut s)
+    let _ = dbg("files ${s.project.assets.len()}")
+    for a in s.project.assets { assert !seen.contains(a.id); seen.insert(a.id) }
+}

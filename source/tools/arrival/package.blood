@@ -1,0 +1,10 @@
+Package {
+    name: "proof"
+    version: "0.1.0"
+    entry: "proof.main"
+    deps: [
+        Dep { name: "demos", source: .Path { path: "../../demos" } }
+        Dep { name: "arrival", source: .Path { path: "../../demos/arrival" } }
+        Dep { name: "doc", source: .Path { path: "../../core/doc" } }
+    ]
+}

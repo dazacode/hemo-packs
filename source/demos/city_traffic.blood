@@ -1,0 +1,127 @@
+/// What the plan of the city says about traffic, as the text a `traffic` layer reads (visual/parts/traffic.blood).
+namespace demos
+
+pub fn City.traffic(c: City) -> parts.TrafficNet {
+    let n = parts.TrafficNet {}
+    for l in c.lanes {
+        n.lanes.push(parts.TrafficLane { kind: match l.kind { .Wheels => 0u64, .Turn => 1, .Rail => 2, .Air => 3 }, speed: l.speed, wide: l.wide, light: l.light, phase: l.phase, enters: l.enters, leaves: l.leaves, next: l.next.clone(), gives: l.gives.clone(), line: l.line.clone() })
+    }
+    for l in c.lights {
+        let g: Vec<(f64, f64)> = []
+        for x in l.greens { g.push((x.from, x.to)) }
+        n.lights.push(parts.TrafficLight { cycle: l.cycle, offset: l.offset, greens: move g })
+    }
+    for w in c.walks { if w.kind == .Crossing && w.line.len() > 1 { n.crossings.push(parts.TrafficCrossing { a: w.line[0], b: w.line[w.line.len() - 1], wide: w.wide, light: w.light, number: w.id }) } }
+    c.beside_lanes(mut n)
+    n
+}
+/// The files of all vehicles, for a project that has traffic.
+/// Which vehicles these are in parts.vehicles().
+priv const SCOOTER: u64 = 7
+priv const TUK: u64 = 8
+priv const PORTER: u64 = 9
+priv const SAMPAN: u64 = 15
+
+/// What the plan does not say: boats on the canal both ways and along its wall, robots on the pavement of the wide road, and what is parked there and on the squares.
+priv fn City.beside_lanes(c: City, mut n: parts.TrafficNet) {
+    let m = c.map()
+    // What stands at the kerb already.
+    let taken: Vec<(f64, f64, f64)> = []
+    for list in c.furniture() { for p in list { if p[1] < city_ground(p[0], p[2]) + 1.5 { taken.push((p[0], p[2], 0.45)) } } }
+    for s in c.spots { taken.push((s.at.x, s.at.z, 0.6)) }
+    for w in c.walks { if w.kind == .Bridge || w.kind == .Crossing { for p in w.line { taken.push((p.x, p.z, w.wide * 0.5 + 0.6)) } } }
+    for w in c.ways {
+        if w.kind == .Canal {
+            for side in [2.0f64, -2.0] {
+                let l = off_line(w.line, side)
+                if side < 0.0 { l = backwards(l) }
+                for p in mut l { p.y = CITY_WATER }
+                n.lanes.push(parts.TrafficLane { kind: 4, speed: 1.6, wide: 3.0, line: move l })
+            }
+            // The path at the water is on the other side.
+            let far: f64 = 12.0
+            while far < line_length(w.line) - 12.0 {
+                let die = far.to_u64()
+                let (p, d) = line_at(w.line, far)
+                let (x, z) = (p.x + d.z * 4.85, p.z - d.x * 4.85)
+                if parts.dice(die, c.seed + 301) < 0.55 { n.parked.push(parts.TrafficParked { kind: SAMPAN, turn: turn_of_way(d.x, d.z) + (if parts.dice(die, c.seed + 302) < 0.5 { 180.0 } else { 0.0 }), at: kit.v3(x, CITY_WATER, z) }) }
+                far += 8.0 + 10.0 * parts.dice(die, c.seed + 303)
+            }
+        }
+        if w.kind == .Road {
+            // The strip at the kerb people leave free: in stretches of some 30 m it is for scooters, or for a robot that goes up and down.
+            let long = line_length(w.line)
+            for side in [-1.0f64, 1.0] {
+                let far: f64 = 6.0
+                let last = kit.V3 {}
+                while far < long - 6.0 {
+                    let stretch = (far / 30.0).to_u64() * 2 + (if side > 0.0 { 1u64 } else { 0 })
+                    if parts.dice(stretch, c.seed + 304) < 0.32 {
+                        let line: Vec<kit.V3> = []
+                        let end = std.f64.min((std.f64.floor(far / 30.0) + 1.0) * 30.0, long - 6.0)
+                        far += 1.8
+                        while far < end - 1.8 {
+                            let (p, d) = line_at(w.line, far)
+                            let off = side * (w.drive * 0.5 + 1.25)
+                            let (x, z) = (p.x - d.z * off, p.z + d.x * off)
+                            far += 1.0
+                            if m.look(m.c, x, z) > 0.75 && m.look(m.s, x, z) < -0.9 && free_of(taken, x, z, 0.34) { line.push(kit.v3(x, m.look(m.high, x, z), z)) }
+                            else if line.len() < 8 { line.clear() } else { break }
+                        }
+                        far = end
+                        if line.len() >= 8 { for q in line { taken.push((q.x, q.z, 0.4)) }; n.lanes.push(parts.TrafficLane { kind: 5, speed: 0.9, wide: 0.8, line: move line }) }
+                        continue
+                    }
+                    let (p, d) = line_at(w.line, far)
+                    let off = side * (w.drive * 0.5 + 1.0)
+                    let (x, z) = (p.x - d.z * off, p.z + d.x * off)
+                    let row = parts.dice((far / 7.5).to_u64() * 2 + (if side > 0.0 { 1u64 } else { 0 }), c.seed + 305) < 0.72
+                    // Nose to the road, all at the same slant. Both ends have to be clear.
+                    let turn = turn_of_way(d.z * side, -d.x * side) + 32.0
+                    let (s, k) = std.f64.sin_cos(kit.rad(turn))
+                    let ok = row && std.f64.hypot(x - last.x, z - last.z) > 0.92 && m.look(m.c, x, z) > 0.6 && m.look(m.c, x, z) < 1.4 && m.look(m.s, x, z) < -1.4
+                    if ok && free_of(taken, x, z, 0.35) && free_of(taken, x + s * 0.7, z + k * 0.7, 0.3) && free_of(taken, x - s * 0.7, z - k * 0.7, 0.3) {
+                        n.parked.push(parts.TrafficParked { kind: SCOOTER, turn: turn + (parts.dice((far * 4.0).to_u64(), c.seed + 306) - 0.5) * 7.0, at: kit.v3(x, m.look(m.high, x, z), z) })
+                        last = kit.v3(x, 0.0, z)
+                    }
+                    far += 0.98
+                }
+            }
+        }
+        if w.kind == .Square {
+            // Along the edges of squares three-wheelers wait, and carts.
+            let long = line_length(w.line)
+            for side in [-1.0f64, 1.0] { for k in 0..4 {
+                let die = w.id * 16 + k * 2 + (if side > 0.0 { 1u64 } else { 0 })
+                let (p, d) = line_at(w.line, long * (0.12 + 0.25 * k.to_f64()))
+                let off = side * (w.wide * 0.5 - 2.2)
+                let (x, z) = (p.x - d.z * off, p.z + d.x * off)
+                if parts.dice(die, c.seed + 307) < 0.6 && m.look(m.s, x, z) < -1.2 && m.look(m.c, x, z) > 1.5 && m.look(m.k, x, z) > 2.0 && free_of(taken, x, z, 1.3) {
+                    taken.push((x, z, 1.6))
+                    n.parked.push(parts.TrafficParked { kind: if parts.dice(die, c.seed + 308) < 0.5 { TUK } else { PORTER }, turn: turn_of_way(d.x, d.z) + parts.dice(die, c.seed + 309) * 30.0, at: kit.v3(x, m.look(m.high, x, z), z) })
+                }
+            } }
+        }
+        if w.name == STATION { let (p, _d) = line_at(w.line, line_length(w.line) * 0.5); n.stations.push(p) }
+    }
+}
+priv fn free_of(taken: Vec<(f64, f64, f64)>, x: f64, z: f64, r: f64) -> bool {
+    for (a, b, far) in taken { if std.f64.hypot(a - x, b - z) < far + r { return false } }
+    true
+}
+/// How many drive. More would stand more than they drive.
+pub const CITY_DRIVERS: u64 = 210
+/// The layer line of it: stand(mut s, city_traffic_line(c), 0).
+pub fn city_traffic_line(c: City) -> str { "traffic|name=Traffic|count=$CITY_DRIVERS|net=${parts.traffic_text(c.traffic())}" }
+
+test "in the city nobody drives through anybody, and it keeps moving" {
+    let c = city_plan(CITY_SEED)
+    let tr = parts.traffic_for(parts.traffic_of(parts.traffic_text(c.traffic())), CITY_DRIVERS, 1)
+    let speed: f64 = 0.0
+    for k in 0..90 {
+        let (bad, n, v) = parts.traffic_knots(mut tr, k.to_f64() * 5.3)
+        assert bad == 0 && n > 190
+        speed += v
+    }
+    assert speed / 90.0 > 1.2
+}

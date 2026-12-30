@@ -1,0 +1,115 @@
+/// Arrival, a short illustrated walk through one finished shot. The boards
+/// are ordinary editable marks. Only the storyboard owns shot links.
+namespace demos
+
+const ARRIVAL_APRICOT:u32 = 0xFFC68BFF
+const ARRIVAL_MIST:u32 = 0xC5CADBFF
+const ARRIVAL_LILAC:u32 = 0xB6B4F5FF
+
+fn arrival_boards(p:doc.Project,take:Option<arrival.Take>) -> Vec<doc.Board> {
+    let sc = p.scenes[0]
+    let next=take.is_some()
+    let time=if take is .Some(opt) {reconsider(sc,opt)} else {arrival_timing(sc)}
+    let pages:Vec<(str,str,Vec<doc.Mark>)> = [
+        ("01  The idea","",arrival_idea(sc,next)),
+        ("02  Storyboard","board",arrival_story(sc,p.reel.shots[0].id)),
+        ("03  Layout and camera","",arrival_space(sc)),
+        ("04  Walk and weight","cast",arrival_steps(sc)),
+        (if next {"05  The hand turn"} else {"05  Timing and smears"},"",time),
+        ("06  Face and acting","cast",arrival_acting(sc)),
+        ("07  Cloth and shadow","look",arrival_cloth(sc)),
+        ("08  Paint and light","look",arrival_light(sc,next)),
+        ("09  Review and export","",arrival_finish(sc))
+    ]
+    let out:Vec<doc.Board> = []
+    for (name,kind,marks) in pages {
+        out.push(doc.Board {id:studio.mark_id(81000,out.len()+1),name:name.clone(),kind:kind.clone(),marks:marks.clone()})
+    }
+    out
+}
+
+fn Maker.heading(mut k:Maker,number:str,subject:str,title:str) {
+    k.lettered(0.0,0.0,870.0,18.0,ARRIVAL_APRICOT,"ARRIVAL     /     $number     $subject")
+    k.lettered(904.0,0.0,216.0,18.0,ARRIVAL_MIST,"PLATFORM 2   ·   24 FPS")
+    k.text(0.0,36.0,1120.0,43.0,title)
+}
+
+fn Maker.endnote(mut k:Maker,y:f64,text:str) {
+    let _rule = k.shape("swatch",0.0,y,1120.0,2.0,0x424355FF,"")
+    k.lettered(0.0,y+18.0,1120.0,19.0,ARRIVAL_APRICOT,text)
+}
+
+fn Maker.lesson(mut k:Maker,x:f64,y:f64,w:f64,title:str,body:str) {
+    k.lettered(x,y,w,24.0,ARRIVAL_LILAC,title)
+    k.lettered(x,y+40.0,w,20.0,ARRIVAL_MIST,body)
+}
+
+priv fn arrival_idea(sc:doc.Scene,next:bool) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81001}
+    k.lettered(0.0,0.0,600.0,18.0,ARRIVAL_APRICOT,"PLATFORM  2     /     A SILENT SHORT")
+    k.text(0.0,36.0,650.0,80.0,if next {"Arrival II"} else {"Arrival"})
+    k.lettered(719.0,16.0,401.0,20.0,ARRIVAL_MIST,"One shot    /    9 seconds    /    216 frames")
+    k.lettered(719.0,54.0,401.0,20.0,ARRIVAL_LILAC,if next {"A second take in twelve boards"} else {"A guide in nine Sketch boards"})
+    k.study(sc,137,"B2","The open hand","night",0.0,151.0,680.0,410.0,662.0,338.0,1040.0)
+    k.lesson(719.0,151.0,401.0,"The last train has gone","Yoru walks toward an empty bench. A firefly veers toward her. She flinches, then offers it her hand.")
+    k.lesson(719.0,332.0,401.0,"What changes?","The platform is empty again. This time she smiles. Hold that last look so we feel what the visit meant.")
+    k.lettered(719.0,515.0,401.0,18.0,ARRIVAL_APRICOT,"Use Open in Scene to inspect the art.")
+    k.endnote(600.0,"Read the boards in order. Scene holds the drawings and timing. Play the whole shot in Reel.")
+    k.list
+}
+
+priv fn arrival_story(sc:doc.Scene,shot:u64) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81002}
+    let beats:[(u64,str,str,str);6] = [
+        (1,"E5","The empty platform","F1   Walk toward the bench."),
+        (27,"A2","First glint","F27   Her eyes move first."),
+        (61,"B2","The flinch","F61   Pull the hand close."),
+        (86,"B","The invitation","F86   Turn the palm up."),
+        (119,"C","Landing","F119   The wings fold."),
+        (152,"A1","Release","F152   Let go. Follow it with a look.")
+    ]
+    for i in 0..beats.len() {
+        let (f,_source,_label,words) = beats[i]
+        let next = if i+1==beats.len() {sc.pictures()+1} else {beats[i+1].0}
+        let x = (i%3).to_f64()*380.0
+        let y = 132.0+(i/3).to_f64()*276.0
+        let _frame = k.add(doc.Mark {id:0,kind:"frame",x,y,w:360.0,h:202.5,scene:sc.id,shot,at_frame:f,
+            len:(next-f).to_f64()*sc.frame(),text:words.clone(),look:if f==61 || f==86 {"push"} else if f==152 {"up"} else {""}})
+    }
+    k.heading("02","STORYBOARD","Six beats in one continuous shot")
+    for i in 0..beats.len() {
+        let (f,source,label,_words) = beats[i]
+        k.study(sc,f,source,label,"night",(i%3).to_f64()*380.0,132.0+(i/3).to_f64()*276.0,360.0,202.5,640.0,360.0,1280.0)
+    }
+    k.endnote(664.0,"These colour sketches trace the finished poses. Try Beside in Scene to compare the plan with the film.")
+    k.list
+}
+
+priv fn arrival_space(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81003}
+    k.heading("03","LAYOUT","Leave room for the visitor")
+    k.study(sc,27,"Platform tiles","Wide layout","night",0.0,120.0,544.0,306.0,640.0,360.0,1280.0)
+    k.study(sc,119,"Camera","Close layout","night",576.0,120.0,544.0,306.0,640.0,360.0,1280.0)
+    k.lesson(0.0,454.0,538.0,"F27   Establish the floor","A 3D figure set the scale against the bench. Paint the hills, station and tiles on separate planes. Keep space on the right for the light.")
+    k.lesson(576.0,454.0,544.0,"F119   Move in with the light","Bring the lens closer after she stops. Keep her face and palm clear of the skyline. The chest sets the scale of the head through the move.")
+    k.endnote(644.0,"The station has depth. Yoru is drawn on camera paper. The separate A Small Visitor demo shows the 3D study.")
+    k.list
+}
+
+priv fn arrival_steps(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81004}
+    k.heading("04","WALK","Pass the weight from foot to foot")
+    let strip:[(u64,f64,str,str);5] = [
+        (3,390.0,"E5","Toe rolls"), (10,432.0,"E1","Foot clears"), (17,493.0,"E5","Heel lands"),
+        (28,520.0,"E4","Far leg passes"), (37,550.0,"S","Settle")
+    ]
+    for i in 0..strip.len() {
+        let (f,cx,level,title) = strip[i]
+        let x = i.to_f64()*228.0
+        k.study(sc,f,level,title,"walk",x,116.0,208.0,344.0,cx,353.0,389.0)
+        k.lettered(x,476.0,208.0,19.0,ARRIVAL_LILAC,"F$f   $title")
+    }
+    k.lettered(0.0,533.0,1120.0,21.0,ARRIVAL_MIST,"Watch the supporting foot against a tile. The heel lifts around the toe. The other leg bends to clear the floor. The hips rise over the planted leg while the arms swing the other way.")
+    k.endnote(633.0,"The poses are centred for comparison. Check the moving floor and the shadow on S in Scene.")
+    k.list
+}

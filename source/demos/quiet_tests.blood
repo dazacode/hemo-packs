@@ -1,0 +1,70 @@
+namespace demos
+
+test "quiet bridge reopens with hand-drawn layers and independent acting directions" {
+    let p = doc.load(doc.save(quiet())) catch { _ => { assert false; return } }
+    assert p.scenes.len() == 1 && p.assets.is_empty() && p.reel.shots.len() == 1
+    let sc = p.scenes[0]
+    assert sc.id == p.active && p.reel.shots[0].scene == sc.id
+    assert sc.fps == 24 && sc.pictures() == 192 && p.reel.shots[0].len == sc.duration
+    assert !sc.brief.intent.is_empty() && !sc.brief.light.is_empty()
+    let pip = sc.layers[0]
+    let poppy = sc.layers[1]
+    assert pip.name == "Pip" && poppy.name == "Poppy"
+    assert pip.part == "actor" && poppy.part == "actor"
+    assert pip.text("doing", sc.seconds(1)) == "Walk" && pip.text("doing", sc.seconds(55)) == "Idle"
+    assert parts.cadence(pip, sc.seconds(1)) == "3/24" && parts.cadence(pip, sc.seconds(31)) == "2/24"
+    for (f, gesture) in [(43u64,"Notice"), (69,"Hesitate"), (91,"Decide"), (105,"Wave"), (154,"Relief"), (184,"Rest")] {
+        let t = sc.seconds(f)
+        assert pip.text("gesture", t) == gesture
+        assert !parts.sheet_role(pip, t).is_empty() && !parts.sheet_note(pip, t).is_empty()
+    }
+    assert poppy.text("gesture", sc.seconds(105)) == "Rest"
+    assert poppy.text("gesture", sc.seconds(131)) == "Wave"
+    assert pip.sheet_value("dialogue", sc.seconds(105)) == "Hi…"
+    assert poppy.sheet_value("dialogue", sc.seconds(131)) == "Hi!"
+    for i in 2..sc.layers.len() {
+        let l = sc.layers[i]
+        assert l.draws() && l.cel_at(sc.seconds(192)).is_some()
+        for cel in l.cels { assert !doc.cel_marks(cel.ink).is_empty() }
+        if l.name == "Lights on" || l.name == "Warm boards" {
+            assert l.num("opacity", sc.seconds(131), 100.0) == 0.0
+            assert l.num("opacity", sc.seconds(140), 0.0) == 100.0
+        }
+    }
+}
+
+test "quiet bridge holds the body while the mouth changes and keeps the shadow registered" {
+    let p = quiet()
+    let sc = p.scenes[0]
+    let actor = sc.layers[0]
+    let c = parts.Ctx {}
+    let expressions: Vec<u64> = []
+    for frame in [105u64,106,108,111,113,115,108] {
+        c.now = sc.seconds(frame)
+        c.t = parts.sheet_time(actor, c.now)
+        assert c.t == sc.seconds(105)
+        c.draws.clear()
+        parts.build(mut c, sc, actor)
+        assert c.draws.len() == 1 && c.draws[0].mat.shade == .Drawn
+        expressions.push(c.draws[0].mesh)
+    }
+    assert expressions[0] != expressions[1] && expressions[1] != expressions[2]
+    assert expressions[1] == expressions[3] && expressions[0] == expressions[4]
+    assert expressions[4] != expressions[5] && expressions[6] == expressions[2]
+    let checked = 0u64
+    let origin = 0.0
+    for shadow in sc.layers { if shadow.name == "Pip shadow" {
+        for frame in 1..=sc.pictures() {
+            c.now = sc.seconds(frame)
+            c.t = parts.sheet_time(actor, c.now)
+            c.draws.clear()
+            parts.build(mut c, sc, actor)
+            let pos = c.draws[0].model.point(kit.V3 {})
+            if frame == 1 { origin = pos.x }
+            assert std.f64.abs(shadow.num("x", c.now, 0.0) - pos.x) < 0.00001
+            if frame >= 55 { assert pos.x > origin + 2.0 }
+            checked += 1
+        }
+    } }
+    assert checked == sc.pictures()
+}

@@ -1,0 +1,172 @@
+/// The drawn parts of the examples: real drawings, one after the other, as somebody would make them in the drawing mode (docs/guides/flip.md).
+/// Poses are baked from Pip once; everything else is strokes, squares and cut paper made here.
+namespace demos
+
+priv const INKED: u32 = 0x15172CFF
+
+/// What becomes of one line for `put` with a Pip or a Blot in it, as drawings.
+priv fn baked(line: str, long: f64) -> parts.Frames {
+    let x = state.State {}
+    let _cam = studio.scene(mut x, "Bake", 0xFFFFFFFF, long)
+    studio.put(mut x, line)
+    let .Some(l) = x.project.layer(studio.last(x)) else { return parts.Frames { why: "Nothing to bake" } }
+    parts.frames_of(l)
+}
+priv fn sheet_cut(line: Vec<(f64, f64)>, c: u32) -> doc.Trace { doc.Trace { kind: "k", color: c, dots: studio.way_of(line) } }
+/// A drawing smaller and somewhere else, with only the points that size still shows.
+priv fn small(ink: str, k: f64, dx: f64, dy: f64) -> Vec<doc.Trace> {
+    let out = doc.cel_marks(ink)
+    for m in mut out {
+        for q in mut m.dots { q.x = q.x * k + dx; q.y = q.y * k + dy }
+        m.size *= k
+    }
+    out
+}
+
+/// One jump in eight drawings, three times over: rough, then the clean line, then the colour under it.
+fn jump_component(mut s: state.State) -> u64 {
+    let pose = "actor|doing=Jump|mood=Happy|turn=52|size=2.5|speed=1.12|holds=Threes|alive=false"
+    let rough = baked("$pose|look=Rough|guides=true|boil=60", 1.0)
+    let line = baked("$pose|look=Line", 1.0)
+    let color = baked("$pose|look=Flat", 1.0)
+    let id = studio.begin(mut s, "Pip jumps, 8 drawings", 1920, 1080, 1.0)
+    if s.project.scene_at(id) is .Some(i) { s.project.scenes[i].fps = 24 }
+    let c = studio.drawings(mut s, "name=Colour|medium=Ink|z=0|y=-3.2", color.cels)
+    let r = studio.drawings(mut s, "name=Rough|medium=Ink|z=0.01|y=-3.2|opacity=30", rough.cels)
+    // The puppet's line is painted over white. A layer of its own must let the colour below through.
+    for c in mut line.cels { c.ink = doc.cel_pack(parts.cel_lines(doc.cel_marks(c.ink), INKED)) }
+    let l = studio.drawings(mut s, "name=Line|medium=Ink|z=0.02|y=-3.2", line.cels)
+    studio.hand(mut s, "Rough", [(r, "opacity")])
+    studio.hand(mut s, "Line", [(l, "opacity")])
+    studio.hand(mut s, "Color", [(c, "opacity")])
+    id
+}
+/// The desk of somebody who draws: the jump on the left, its eight drawings on the right, and a light that goes from one to the next.
+fn frames_scene(mut s: state.State) {
+    let jump = jump_component(mut s)
+    let cam = studio.scene(mut s, "Frame by frame", 0xF4F1EAFF, 2.0)
+    let made = doc.made_part(jump)
+    let ink: str = ""
+    let small_ones: Vec<doc.Trace> = []
+    if s.project.scene_at(jump) is .Some(i) { for l in s.project.scenes[i].layers { if l.name == "Line" { for k in 0..l.cels.len() { let (x, y) = desk_at(k); small_ones.append_move(small(l.cels[k].ink, 0.29, x * 100.0, y * 100.0 - 100.0)) } } } }
+    ink = doc.cel_pack(small_ones)
+    studio.put(mut s, "rect|name=Light|w=2.16|h=2.66|radius=0.18|color=FFCB3D|z=-0.3")
+    let light = studio.last(s)
+    let plan: str = ""
+    for k in 0..16 { let (x, y) = desk_at(k % 8); let t = kit.num(k.to_f64() * 0.125, 3); plan.push("x $t ${kit.num(x, 3)} hold; y $t ${kit.num(y, 3)} hold; ") }
+    studio.keys(mut s, light, plan)
+    for k in 0..8 { let (x, y) = desk_at(k); studio.fresh(mut s, 0.0); studio.put(mut s, "rect|name=Drawing ${k + 1}|w=1.94|h=2.44|radius=0.1|color=FFFFFF|x=$x|y=$y|z=-0.2") }
+    let _all = studio.drawings(mut s, "name=All eight, small|medium=Ink|z=-0.1", [doc.Cel { id: 0, hold: 48, ink: ink }])
+    studio.fresh(mut s, 0.0)
+    studio.put(mut s, "$made|name=Pip jumps|play=Loop|x=-4.5|y=0")
+    let pip = studio.last(s)
+    // Rough first; the line comes on the second beat, the colour on the third.
+    studio.keys(mut s, pip, "rough 0 100 hold; rough 0.5 30 hold; rough 1 0 hold; line 0 0 hold; line 0.5 100 hold; color 0 0 hold; color 1 100 hold")
+    let says: [(str, f64, f64); 3] = [("rough", 0.0, 0.5), ("line", 0.5, 1.0), ("color", 1.0, 2.0)]
+    for (word_, a, b) in says { studio.fresh(mut s, a); caption(mut s, word_, -7.9, -4.1, "15172C"); studio.span(mut s, a, b) }
+    studio.fresh(mut s, 0.0)
+    caption(mut s, "eight drawings, one second", 0.12, -4.1, "15172C")
+    studio.keys(mut s, cam, "z 0 20.4 linear; z 2 19.6")
+}
+priv fn desk_at(k: u64) -> (f64, f64) { (1.1 + (k % 4).to_f64() * 2.2, if k < 4 { 1.95 } else { -1.05 }) }
+
+/// Four ways to draw in one picture: watercolour, cut paper, pixels and ink. Each is a layer, all lie in the same strip.
+fn media_scene(mut s: state.State) {
+    let cam = studio.scene(mut s, "Four media", 0xFBFAF6FF, 3.0)
+    let _sky = studio.drawings(mut s, "name=Sky, watercolor|medium=Paint|fps=24|z=-1.4|y=0.4", sky_cels())
+    let _paper = studio.drawings(mut s, "name=Sun and hills, paper|medium=Cut-out|fps=12|z=-0.9", paper_cels())
+    let _birds = studio.drawings(mut s, "name=Birds, ink|medium=Ink|fps=24|z=-0.4|x=-3.6|y=2.6", bird_cels())
+    let bird = studio.last(s)
+    studio.keys(mut s, bird, "x 0 -4.6 linear; x 3 -1.6")
+    let run = baked("actor|doing=Run|look=Pixel|pixels=48|palette=Arcade|mood=Determined|turn=78|size=2.6|holds=Twos", 3.0)
+    if run.grid is .Some(g) {
+        let (w, h, cell, up) = g
+        let y = -3.75 + up
+        let _pip = studio.drawings(mut s, "name=Pip, pixels|medium=Pixel|fps=24|cells=$w|cells_h=$h|cell=${kit.num(cell, 5)}|x=-1.4|y=${kit.num(y, 4)}|z=0", run.cels)
+        studio.keys(mut s, studio.last(s), "x 0 -5.6 linear; x 3 4.6")
+    }
+    studio.fresh(mut s, 0.0)
+    caption(mut s, "paint, paper, pixels, ink", -7.9, 4.0, "15172C")
+    studio.keys(mut s, cam, "z 0 20.2 linear; z 3 19.2")
+}
+/// Three washes that are the same sky and never the same picture.
+priv fn sky_cels() -> Vec<doc.Cel> {
+    let out: Vec<doc.Cel> = []
+    for k in 0..3 {
+        let m: Vec<doc.Trace> = []
+        for i in 0..4 {
+            let y = 360.0 - i.to_f64() * 150.0
+            let line: Vec<(f64, f64)> = []
+            for n in 0..7 { line.push((-1050.0 + n.to_f64() * 350.0, y + (toon.grit(n.to_i64(), (i * 3 + k).to_i64(), 21) - 0.5) * 46.0)) }
+            m.push(studio.stroke_with("water", line, 190.0, [0x6FA8E8FFu32, 0x8CC4F0FF, 0xB9DDF2FF, 0xF6D9B0FF][i]))
+        }
+        out.push(doc.Cel { id: 0, hold: 6, ink: doc.cel_pack(m) })
+    }
+    out
+}
+priv fn paper_cels() -> Vec<doc.Cel> {
+    let out: Vec<doc.Cel> = []
+    for k in 0..6 {
+        let m: Vec<doc.Trace> = []
+        // The sun is pushed on by hand, a little each time.
+        let rays: Vec<(f64, f64)> = []
+        let turn = k.to_f64() * kit.TAU / 72.0
+        for n in 0..24 { let a = n.to_f64() * kit.TAU / 24.0 + turn; let r = if n % 2 == 0 { 205.0 } else { 142.0 }; rays.push((480.0 + std.f64.cos(a) * r, 150.0 + std.f64.sin(a) * r)) }
+        m.push(sheet_cut(rays, 0xFF9A3DFF))
+        let disc: Vec<(f64, f64)> = []
+        for n in 0..20 { let a = n.to_f64() * kit.TAU / 20.0; disc.push((480.0 + std.f64.cos(a) * 112.0, 150.0 + std.f64.sin(a) * 112.0)) }
+        m.push(sheet_cut(disc, 0xFFCB3DFF))
+        let slip = (toon.grit(k.to_i64(), 2, 31) - 0.5) * 9.0
+        m.push(sheet_cut([(-1300.0, -700.0), (-1300.0, -190.0 + slip), (-900.0, -40.0), (-560.0, -150.0 + slip), (-240.0, -60.0), (120.0, -200.0), (520.0, -70.0 + slip), (900.0, -170.0), (1300.0, -60.0), (1300.0, -700.0)], 0x4FB286FF))
+        m.push(sheet_cut([(-1300.0, -700.0), (-1300.0, -330.0), (-700.0, -270.0 - slip), (0.0, -330.0), (700.0, -265.0 - slip), (1300.0, -335.0), (1300.0, -700.0)], 0x2F8F6BFF))
+        out.push(doc.Cel { id: 0, hold: 2, ink: doc.cel_pack(m) })
+    }
+    out
+}
+priv fn bird_cels() -> Vec<doc.Cel> {
+    let out: Vec<doc.Cel> = []
+    for k in 0..8 {
+        let m: Vec<doc.Trace> = []
+        let birds: [(f64, f64, f64); 3] = [(0.0, 0.0, 1.0), (210.0, 95.0, 0.72), (-170.0, 120.0, 0.6)]
+        for i in 0..3 {
+            let (x, y, z) = birds[i]
+            let up = std.f64.sin((k.to_f64() / 8.0 + i.to_f64() * 0.27) * kit.TAU)
+            let by = y - up * 14.0 * z
+            for side in [-1.0f64, 1.0] { m.push(studio.stroke_with("brush", [(x, by), (x + side * 46.0 * z, by + (26.0 + 30.0 * up) * z), (x + side * 104.0 * z, by + (12.0 + 66.0 * up) * z)], 15.0 * z, INKED)) }
+        }
+        out.push(doc.Cel { id: 0, hold: 2, ink: doc.cel_pack(m) })
+    }
+    out
+}
+
+/// The Pip or Blot that was just put in, as drawings from now on.
+fn opened(mut s: state.State) {
+    let (at, id) = (s.at(), studio.last(s))
+    let .Some(made) = studio.frames_in(mut s.project, at, id) else { return }
+    let .Some(i) = s.project.scene_at(made) else { return }
+    for l in mut s.project.scenes[i].layers { for c in mut l.cels { c.ink = studio.lighter(c.ink, 0.6) } }
+}
+
+test "the jump is eight drawings in three layers, and shows its steps from outside" {
+    let s = state.State {}
+    frames_scene(mut s)
+    let at = s.project.scene_at(s.project.active) ?? 0
+    let n: u64 = 0
+    for sc in s.project.scenes { if sc.made {
+        assert sc.layers.len() == 3 && sc.knobs.len() == 3 && sc.duration == 1.0
+        for l in sc.layers { assert l.draws() && l.cels.len() == 8 && l.cel_frames() == 24; for c in l.cels { assert !doc.cel_marks(c.ink).is_empty() } }
+        n += 1
+    } }
+    assert n == 1
+    // The line lets the colour below through: nothing in it is white.
+    for sc in s.project.scenes { if sc.made { for l in sc.layers { if l.name == "Line" { for c in l.cels { for m in doc.cel_marks(c.ink) { assert m.kind == "f" && m.color == INKED } } } } } }
+    for l in s.project.scenes[at].layers { if l.name == "Pip jumps" { assert l.tracks.len() == 3 } }
+}
+test "four media lie in one scene" {
+    let s = state.State {}
+    media_scene(mut s)
+    let seen: Vec<str> = []
+    for l in s.project.scenes[s.at()].layers { if l.draws() { seen.push(l.medium()); assert l.cels.len() > 2; for c in l.cels { assert !c.ink.is_empty() } } }
+    // Art drawings are painted by hand in the art studio, so the demo has none.
+    for m in doc.media() { if m != "Art" { assert seen.contains(m) } }
+}

@@ -1,0 +1,52 @@
+/// The houses of the open city: files of tools/world/town.py, about four neighbours in each, and what hangs on them and stands before their shops, a herd of copies for each
+/// piece. Where everything is comes from city_data.blood; it is made from the plan, so after the plan has changed the tool has to run again (its test here says so).
+namespace demos
+
+/// The letters of town.py: - 0-9 A-Z _ a-z are 0 to 63.
+priv fn town_letter(b: u8) -> i64 { (if b >= 'a' { b - 59 } else if b == '_' { 37 } else if b >= 'A' { b - 54 } else if b >= '0' { b - 47 } else { 0 }).to_i64() }
+priv fn number_in(s: str, at: u64, n: u64) -> i64 {
+    let v: i64 = 0
+    for k in 0..n { v = v * 64 + town_letter(s.byte(at + n - 1 - k)) }
+    v
+}
+/// Twelve letters for each place: x, y, z, turn and size.
+priv fn unpacked(s: str) -> Vec<[f64; 7]> {
+    let out: Vec<[f64; 7]> = []
+    for i in 0..s.len() / 12 {
+        let at = i * 12
+        out.push([(number_in(s, at, 3) - 131072).to_f64() / 100.0, (number_in(s, at + 3, 3) - 2000).to_f64() / 100.0, (number_in(s, at + 6, 3) - 131072).to_f64() / 100.0, number_in(s, at + 9, 2).to_f64() / 10.0, number_in(s, at + 11, 1).to_f64() / 20.0, 0.0, 0.0])
+    }
+    out
+}
+/// The lamps of all signs and shops, for the list of a layer "lamps".
+pub fn houses_lamps() -> str { TOWN_LAMPS.clone() }
+/// Puts the houses and everything on them into the scene, in two groups that are shut.
+pub fn city_houses(mut s: state.State) {
+    let names: Vec<str> = []
+    for (n, _x, _y, _z) in town_houses() { names.push(n.clone()) }
+    for (n, _p) in town_places() { names.push(n.clone()) }
+    city_assets(mut s, names)
+    let houses: Vec<u64> = []
+    for (n, x, y, z) in town_houses() {
+        let p = city_piece(n)
+        let id = stand(mut s, "${doc.model_part(p.id)}|name=$n|x=$x|y=${y + (p.box[4] - p.box[1]) * 0.5}|z=$z|ry=0", 0)
+        let _ok = s.project.edit(id) { mut l, mut _n =>
+            // Farther out than the sliders go.
+            l.put_base("size", .Num(p.size))
+            l.put_base("x", .Num(x))
+            l.put_base("y", .Num(y + (p.box[4] - p.box[1]) * 0.5))
+            l.put_base("z", .Num(z))
+        }
+        houses.push(id)
+    }
+    let pieces: Vec<u64> = []
+    for (n, places) in town_places() {
+        let p = city_piece(n)
+        let id = stand(mut s, "clone-places|name=$n|model=${doc.model_part(p.id)}|places=${parts.places_text(unpacked(places))}", 0)
+        let _ok = s.project.edit(id) { mut l, mut _n => l.put_base("size", .Num(p.size)) }
+        pieces.push(id)
+    }
+    let a = s.project.make_group(houses, "Houses")
+    let b = s.project.make_group(pieces, "On the houses and before them")
+    for sc in mut s.project.scenes { for x in mut sc.groups { if x.id == a || x.id == b { x.label = 1; x.shut = true } } }
+}

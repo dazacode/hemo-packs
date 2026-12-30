@@ -1,0 +1,16 @@
+/// Shot 02. The keeper looks down to speak, then reaches back toward Ida.
+/// Each level has 54 separate page drawings, exposed one per frame at 24 fps.
+/// Head and beard share the Keeper level. The jaw moves through the vowels
+/// even after his cap and shoulders settle.
+namespace demos
+
+fn north_keeper(mut d:desk.Desk,level:str,picture:f64) {
+    let f = picture.to_u64()
+    if level == "Keeper" {
+        keeper_head(mut d,f)
+        keeper_beard(mut d,f)
+    } else if level == "Brow and eye" { keeper_look(mut d,f) }
+    else if level == "Speech" { keeper_speech(mut d,f) }
+    else if level == "Oilskin" { keeper_oilskin(mut d,f) }
+    else if level == "Ida · near" { keeper_ida(mut d,f) }
+}

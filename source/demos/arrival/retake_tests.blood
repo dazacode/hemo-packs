@@ -1,0 +1,120 @@
+namespace arrival
+
+test "The boots keep the same world mark through loading and stay on the platform" {
+    let rows=blocking()
+    let v=stage.View.new(stage.Pose {eye:kit.v3(0.0,3.0,11.0),target:kit.v3(0.0,2.5,0.0)},0.0,0.0,1280.0,720.0)
+    let plants:[doc.Dot;2]=[doc.Dot {},doc.Dot {}]
+    for r in mut rows {
+        let f=r.f
+        let contacts=0u64
+        for i in 0..2 {
+            let first=if i==0 {17u64} else {35u64}
+            let near=i==0
+            plant(mut r,v,near)
+            let b=shoe(r,near)
+            let gap=std.f64.min(b.gap(-8.0),b.gap(39.0))
+            assert gap> -0.00001
+            if gap<0.00001 {contacts+=1}
+            if f==first {
+                assert b.gap(39.0)>0.2
+                plants[i]=b.point(-8.0,41.0)
+            }
+            if f>=first {
+                assert b.point(-8.0,41.0).far(plants[i])<0.00001
+                assert tile(f,near)==tile(first,near)
+            }
+            if f==first-14 {assert b.gap(-8.0)>1.0 && gap<0.00001}
+        }
+        assert contacts>=1
+    }
+}
+
+test "The sleeve keeps its shoulder, foreshortens in front and never moves the head with the wrist" {
+    let rows=blocking()
+    for r in mut rows {
+        r.second=true
+        r.size=0.72
+        r.hip=doc.dot(545.0,514.0)
+        gesture(mut r,8.0)
+        let a=yard(r,r.f,cloth(r.f))
+        assert a.socket.far(on_coat(r,r.upper))<0.0001
+        assert a.len>190.0 && a.len<216.0
+        assert r.neck.far(r.hip)/r.size>395.0 && r.neck.far(r.hip)/r.size<410.0
+        assert r.head.far(r.neck)/r.size>72.0 && r.head.far(r.neck)/r.size<85.0
+        if r.f>=3 && r.f<=37 {assert std.f64.abs(r.head.x-r.hip.x)<r.size*50.0}
+        let upper=r.arm
+        let head=r.head
+        r.sparse=true
+        gesture(mut r,8.0)
+        assert r.head==head
+        if r.f<58 || r.f>=86 {assert r.arm==upper}
+    }
+}
+
+test "The clean recoil and unfurl are independent cels, with a new notch at each crossing" {
+    let previous=""
+    for f in 58..=86 {
+        let d=desk.Desk {}
+        d.place(760.0,503.0,640.0,360.0,1.0,0.0)
+        unfurl(mut d,f)
+        let packed=doc.cel_pack(d.ink)
+        assert doc.valid_ink(packed,false)
+        if f<=65 || f>=75 {assert packed!=previous}
+        previous=packed.clone()
+        if f==61 {
+            d.ink.clear()
+            quick_hand(mut d)
+            assert packed!=doc.cel_pack(d.ink)
+        }
+        if f==76 {assert d.ink[0].color==0xD4867BFF}
+        if f==77 {assert d.ink[0].color==0xD78273FF}
+        if f==78 {assert d.ink[0].color==0xE49279FF}
+    }
+}
+
+test "The farewell opens three new hand drawings after the visitor has left" {
+    let previous=""
+    for f in [137u64,152,165,167,169] {
+        let first=desk.Desk {}
+        first.place(760.0,503.0,640.0,360.0,1.0,0.0)
+        hand_acting(mut first,f)
+        let d=desk.Desk {}
+        d.place(760.0,503.0,640.0,360.0,1.0,0.0)
+        unfurl(mut d,f)
+        let packed=doc.cel_pack(d.ink)
+        assert doc.valid_ink(packed,false)
+        if f<=152 {
+            assert packed==doc.cel_pack(first.ink)
+            continue
+        }
+        assert packed!=doc.cel_pack(first.ink) && packed!=previous
+        previous=packed.clone()
+        // In wrist space the four tips stay ordered. The middle finger
+        // reaches highest and the index leaves the clearest notch at F167.
+        let tips:Vec<doc.Dot>=[]
+        for i in [0u64,2,4,6] {
+            assert d.ink[i].kind=="f"
+            let tip=d.ink[i].dots[0]
+            for q in d.ink[i].dots {if q.y>tip.y {tip=q}}
+            tips.push(tip)
+        }
+        assert tips[0].x<tips[1].x && tips[1].x<tips[2].x && tips[2].x<tips[3].x
+        assert tips[2].y>tips[1].y && tips[2].y>tips[3].y
+        if f==167 {assert tips[3].x-tips[2].x>30.0}
+    }
+}
+
+test "The dart is eased only after departure and reconnects with the station guide" {
+    let rows=blocking()
+    let before=rows.clone()
+    ease_departure(mut rows)
+    for i in 0..rows.len() {
+        let f=rows[i].f
+        if f<161 || f>168 {
+            assert rows[i].light==before[i].light
+        } else {
+            assert rows[i].light.far(rows[i-1].light)<70.0
+        }
+        assert rows[i].palm==before[i].palm
+    }
+}

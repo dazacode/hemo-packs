@@ -1,0 +1,357 @@
+/// Mirror tide's exposure sheets. These are annotations on the actual camera
+/// and pose tracks. The six Sketch boards remain a record of the planning.
+namespace demos
+
+/// Cut, dramatic intention, staging, light, point to check, camera direction.
+/// Leave the artist field free for a real assignment.
+priv fn tide_briefs() -> Vec<(str, str, str, str, str, str)> {
+    [
+        ("01", "Two strangers measure the distance between them.", "Ren left, Yoru right. Leave the moon and open water between them.", "Peach water under violet clouds. Keep both silhouettes dark.", "Match the horizon and moon to 24. Compare how far apart they stand.", "Rise and creep right, closing the distance to the pair.")
+        ("02", "Ren makes the first move with his right fist.", "Give the knuckles a clear patch of sky beyond the orange sleeve.", "Keep the warm cheek distinct from the cuff and moon.", "Compare the challenge here with the same arm offered in 23c.", "Ease closer along the arm and keep both eyes visible.")
+        ("03", "Yoru sizes him up before she lets herself smile.", "Stage the turn against sky, with looking room to the left.", "Pink light on pale hair. Keep the eye darker than the cheek.", "The blink finishes before the look changes. Save the colder reply for 10b.", "Narrow portrait. Rise a little as the head turns.")
+        ("02b", "A separate insert studies the effort of making a fist.", "Crop to Ren’s right wrist. Keep the thumb clear of the palm.", "Separate the sleeve shadow from the darker knuckles.", "Alternate for 02. The current edit keeps the face and hand together.", "Close in along the wrist without losing the cuff.")
+        ("04a", "Ren sets his back foot before the rush.", "Show both soles and leave room for the heel to turn.", "Two pale rings against the dusk reflection.", "Check the pivot before the rings expand. Match the wide stance in 04.", "Stay at water height and drift left across the stance.")
+        ("04", "The first step spends the tension held in the heel.", "Lower the hips before the body leaves screen right.", "Keep orange above the waterline and spray behind the legs.", "The launch comes from the loaded leg. Let the spray trail it.", "Wide low angle. Let the target chase the launch to the right.")
+        ("05", "Ren commits to the charge while Yoru waits.", "Drive the shoulders toward us. The distant figure gives his run scale.", "Separate the dark shins from their reflections with pale spray.", "Check the alternate reaches against the passing poses.", "Back the run with a low frontal view and a slight left drift.")
+        ("06", "A single gesture gives Yoru control of the sky.", "Raise the casting arm clear of the hair before pointing.", "Turn from dusk to blue. Reserve white for the bolt cores.", "Read her wrist cue before the first strike in 07.", "Pull back and left as the raised arm comes down.")
+        ("07", "Ren escapes three strikes and uses the last gap to jump.", "Keep an open route on the right through crouch, dive and takeoff.", "Keep the blue sky between the white bolts and his orange body.", "Track the feet past each strike. Preserve the leap into 08.", "Track right with the run and lead the last jump.")
+        ("08", "Ren turns the jump into a descending punch.", "Read the raised fist above the shoulder before it comes down.", "Use the moon to separate the descending silhouette.", "Carry the same attacking arm into 08b.", "Hold the high eye and tilt down with the descent.")
+        ("08b", "Yoru sends him past her. He has to land before he can hit again.", "Keep the forearm and the landing foot clear of her coat.", "Blue sky behind the arm. Spray belongs below the skid.", "Follow the redirection into a new base for 09.", "Slide left and lower the aim as Ren skids.")
+        ("09", "Yoru stops the rush. His weight still drives into her guard.", "Keep the knuckles on the forearms, with her face visible behind them.", "Separate the dark guard from the cold sky. Keep the spark behind the hands.", "Mute the effects. Read the catch, sinking stance and recoil in that order.", "Move in to the guard and ease back as the pressure comes off.")
+        ("09b", "An alternate graphic insert studies how the forearms give.", "Hold the blocked fist between two raised arms.", "Reverse paper and ink, then let the field turn orange.", "Alternate for 09. The edit stays in colour to show resistance.", "Push into the brace and release before the reset.")
+        ("10", "Two high misses teach Ren to attack the ribs. The fold opens her chin.", "Keep sky below the kicking heel. Move closer when he changes level.", "Reserve white accents for the rib hit and lift. Keep both misses clean.", "Compare the last colour pose with 10c. Return on the launch, with no second windup.", "Widen for the missed kick. Cut in low for the ribs and follow the chin up.")
+        ("10c", "Suspend the instant of contact under the chin.", "Match both bodies to the end of the first section of 10.", "Two exposed pictures of pale ink against a dark field.", "Keep the same right fist and folded chin through the insert.", "Hold the close profile on the underside of her jaw.")
+        ("10b", "A small smile tells Ren she still has an answer.", "Settle the head before the mouth changes. Keep one hand in frame.", "Pale hair against deep blue. Hold detail around the eyes.", "Leave enough time to read the smile before the knee rises.", "Creep into the face on a narrow lens.")
+        ("11", "Yoru counters while Ren is still coming out of the lift.", "Chamber on the right. Leave an exit on the left for his flight.", "Cold violet edge on the heel against open sky.", "Check that the foot enters 11b and his body leaves it in the same direction.", "Push to the kick, then pull back and follow Ren left.")
+        ("11b", "The kick folds Ren over the heel before he travels.", "Keep the boot against the stomach throughout the four-picture hold.", "Two light pictures and two dark. Keep the folded body legible in both.", "Hand back to 11 with his spine still curved.", "Move toward the contact in profile.")
+        ("12", "One kick carries Ren through stone and down onto a knee.", "Keep his path right to left, above the broken base and into the skid.", "Warm stone chips against the night sky. Keep the water spray cooler.", "The break, sound and shake share the first surface crossing. Check the ankle over the stump.", "Follow left through the pillar and lower the aim toward the knee.")
+        ("13", "Yoru believes the fight is over. Ren can barely raise his head.", "Hold Ren large on the left. Leave clear water under Yoru’s steps on the right.", "Blue moon behind the bent back. Keep a rim on her dark hem and heels.", "Watch the head lead the turn, the arms unfold and each foot carry weight. Check the reflection too.", "Use the low two-shot. Drift right slowly enough to see her foot plants.")
+        ("13b", "His right hand closes before he decides to get up.", "Keep the loose hand below the knee, with space between the fingers.", "A thin warm edge returns along the sleeve against blue.", "Match this closing hand to the raised fist in the memory cut.", "Frame the knee and wrist together and move closer.")
+        ("14", "Ren stops looking down and finds her again.", "Leave the cheek cuts beside the opening eye.", "Cool shadow over the face. Let the eye catch the first light.", "The brow sets as the lid opens. Hold the look before 15.", "Move into the eye and slow down as the lid opens.")
+        ("15", "Let the effort of standing come before the burst of power.", "Kneel, gather low, then drive the chest up through the flame.", "Amber from below against a red sky. Preserve the dark sleeve contour.", "Confirm that the body rises with the aura hidden. Let the shoulders settle after the peak.", "Drop the eye and raise the aim through the rise. Widen the lens for the flare.")
+        ("15b", "Yoru turns back. For the first time she has to take him seriously.", "Catch the head first, then let the eyes widen and the brow tighten.", "Orange edge on her hair from the fire behind her.", "Compare the mouth to 03 and 10b. The smile has gone.", "Close on her face as she turns toward the fire.")
+        ("16", "Yoru gathers a cold charge between her hands.", "Keep both palms around a single centre on screen right.", "Violet light on the cuffs. Keep the core white.", "The charge follows the palms through the tighter second use.", "Move in from the left. Preserve room around the cupped hands.")
+        ("17", "Ren answers with the same preparation from the opposite side.", "Bend into the charge and keep the hands separated around its centre.", "Amber palms against a darker red sky. Preserve the line of the jaw.", "Compare the hand spacing to 16. Keep the elbow clear of the glow.", "Mirror the move from the right and hold the hands on the opposite third.")
+        ("18", "Yoru forces the clash toward Ren. He braces and drives it back.", "Two pairs of palms feed one travelling core. Keep both origins visible in the wide.", "Amber from the left, violet from the right, white only where they meet.", "Scrub the reversal past 18b. Keep both beam ends attached through the change of advantage.", "Track across both fighters and pull back as the beams meet.")
+        ("18b", "His heels show the cost of keeping the beam up.", "Crop low enough to read the soles against their reflections.", "Pale spray outlines the dark feet under the firelight.", "Return to the wide only after the resisting leg takes the load.", "Lock the eye just above the surface.")
+        ("19", "An alternate portrait gives Ren the last word in the clash.", "Carry the lean from the beam pose into the close-up.", "Amber streaks direct the eye to the mouth.", "Alternate for the second use of 18. The edit stays on the moving core.", "Close along the line of his stare.")
+        ("19b", "Yoru feels the reversal a beat before the smoke breaks.", "Pull the head back against the direction of the beam.", "Violet streaks and a warm line along the face.", "Let surprise interrupt the strain before the cut to smoke.", "Press in against her recoil.")
+        ("20a", "Ren uses the smoke to close the distance with his fist still back.", "Keep Yoru in the foreground and his loaded shoulder visible through the opening.", "Read the orange outline through the dark smoke.", "Carry the same chambered fist into 20. Save extension for the frontal shot.", "Move toward the opening beside Yoru’s guard.")
+        ("20", "Finish the one punch begun in the smoke.", "The shoulder turns, the elbow opens and the hand fills the lens.", "Warm fist against violet speed lines, then two black pictures.", "Keep the black interval in the Reel. Start 22 directly on the cheek.", "Hold the eye fixed. Ren travels toward it.")
+        ("22", "Show the result of the punch before either body separates.", "Profile the fist and cheek. Send the head, shoulders and hips in sequence.", "Paper, reversed ink, then red. Keep the point of contact clear.", "Enter on contact after black. Continue Yoru’s flight into 22b.", "Hold the profile, press in briefly, then widen for the separation.")
+        ("22b", "Two columns mark how far Yoru flies before she drops.", "Follow left to right above the broken caps. Leave room for the second collision.", "Morning sky behind dark fragments. Keep her silhouette in front.", "Check each fracture against its own sound and shake. Cut to the sea while she is moving.", "Track right past both columns and tip the aim down.")
+        ("23", "The sea takes the force left over from the punch.", "Track Yoru’s low skid to the right of Ren’s foreground silhouette.", "Fade orange light off the water into the morning palette.", "Follow her through the spray into the kneel. Let his arm fall before he walks.", "Back away just enough to keep the expanding ring in frame.")
+        ("23a", "Ren approaches slowly. Yoru has time to wonder what he intends.", "His feet cross the foreground toward her bent head and stop short.", "Open morning light separates the feet from their reflections.", "Check the final foot closes before he looks down. Let her lift her head after the stop.", "Track a little right and hold the space between them.")
+        ("23b", "Yoru looks up to see whether another blow is coming.", "Keep the broken stone below the eyes and turn her gaze up and left.", "Soft peach sky beside the bruised cheek.", "Give the eyelids time to open before the head reaches its high point.", "Look down from Ren’s side and close on her eyes.")
+        ("23c", "The opening challenge becomes an invitation.", "Over Yoru’s shoulder, leave a pocket of light around the offered right fist.", "The warm sleeve carries the eye across the pale sky.", "Compare 02. This time Ren slows down and waits for her.", "Move gently over the shoulder toward his extended hand.")
+        ("23d", "Yoru chooses to meet him halfway.", "Both fists meet in profile at the centre. Neither body recoils.", "Soft edge light keeps both cuffs distinct against the moon.", "Hold the shared contact. Compare the quiet hands to the recoil in 22.", "Frame both wrists against the moon. Let the hands settle together.")
+        ("24", "They can share the view now.", "Place the two backs side by side beneath the moon, with room above for the title.", "Morning replaces the opening dusk. Keep the title clear of the silhouettes.", "Compare 01. Their spacing carries the ending before the title appears.", "Pull back, rise and lift the aim as the title comes in.")
+    ]
+}
+
+/// One-based 24 fps picture in the finished edit, layer, drawing role, note.
+/// Only story poses and transitions are marked. In-betweens remain editable.
+priv fn tide_beats() -> Vec<(u64, str, str, str)> {
+    [
+        (1, "Ren", "Key", "Look across the empty water before raising the fist.")
+        (1, "Yoru", "Key", "Float opposite him. Make him move first.")
+        (37, "Ren", "Key", "Start at the shoulder. Keep the eyes on Yoru.")
+        (44, "Ren", "Breakdown", "Turn the knuckles toward her as the arm extends.")
+        (49, "Ren", "Settle", "Leave the fist up. Echo this outline in 23c.")
+        (58, "Yoru", "Key", "Finish the blink before tracking his hand.")
+        (68, "Yoru", "Breakdown", "Turn the head against the shoulders.")
+        (75, "Yoru", "Settle", "A small smile. Hold her gaze past his fist.")
+        (83, "Ren", "Contact", "Load the heel. The two rings spread separately.")
+        (90, "Ren", "Settle", "Keep the front sole down as the rear heel turns.")
+        (95, "Ren", "Key", "Lower the guard into the wide stance.")
+        (102, "Ren", "Breakdown", "Compress over the forward leg before the dash.")
+        (106, "Ren", "Release", "Push out of the back foot. Leave spray behind.")
+        (111, "Ren", "Key", "Carry the dash low between the reaches.")
+        (111, "Yoru", "Key", "Remain suspended behind the run.")
+        (114, "Ren", "Breakdown", "Right reach. Opposite arm cuts forward.")
+        (120, "Ren", "Breakdown", "Exchange shoulders on the left reach.")
+        (133, "Yoru", "Key", "Keep the casting fist high.")
+        (139, "Yoru", "Breakdown", "Lean back before bringing the hand through.")
+        (142, "Yoru", "Release", "Point the cast at Ren. The bolt follows.")
+        (161, "Ren", "Key", "Duck the first bolt without losing the forward lean.")
+        (165, "Ren", "Release", "Turn out of the crouch into the jump.")
+        (171, "Ren", "Breakdown", "Dive through the opening between strikes.")
+        (182, "Ren", "Contact", "Catch the landing low enough to spring again.")
+        (186, "Ren", "Release", "Drive upward into the moon shot.")
+        (194, "Ren", "Key", "Keep the attacking hand behind the shoulder.")
+        (199, "Yoru", "Breakdown", "Read his descent and raise the forearm.")
+        (201, "Ren", "Release", "Send the fist down into her block.")
+        (205, "Yoru", "Contact", "Catch and redirect with the forearm.")
+        (205, "Ren", "Contact", "Let her block take the hand off line.")
+        (208, "Yoru", "Release", "Finish the turn as he travels past.")
+        (215, "Ren", "Contact", "Skid into a low landing. Catch the weight.")
+        (225, "Ren", "Key", "Recover the shoulder behind the new attack.")
+        (227, "Ren", "Key", "Stay coiled until the front foot commits.")
+        (230, "Yoru", "Key", "Close the forearms before the punch arrives.")
+        (233, "Ren", "Contact", "Right fist meets the guard. Keep driving.")
+        (233, "Yoru", "Contact", "Meet the fist with the forearms. Resist.")
+        (237, "Yoru", "Breakdown", "Sink at the knees under pressure. Keep the chin back.")
+        (237, "Ren", "Breakdown", "The shoulder follows into the brace.")
+        (242, "Ren", "Release", "Pull the fist back into guard.")
+        (244, "Yoru", "Settle", "Recover height without dropping the hands.")
+        (247, "Yoru", "Key", "Slip the head back as his left arm loads.")
+        (251, "Ren", "Release", "High jab misses. Carry the elbow through empty air.")
+        (251, "Yoru", "Breakdown", "Keep the chin outside the fist. No recoil.")
+        (254, "Ren", "Breakdown", "Overreach. Let the rear foot come through.")
+        (257, "Ren", "Contact", "Catch his weight low before chambering.")
+        (264, "Ren", "Key", "Raise the knee over the planted left foot.")
+        (267, "Yoru", "Key", "Duck before the heel comes across.")
+        (269, "Ren", "Breakdown", "Lift the boot clear of the hair before extending.")
+        (271, "Ren", "Release", "Kick above her with the rear arm counterbalancing.")
+        (271, "Yoru", "Breakdown", "Leave sky visible above the crown.")
+        (276, "Ren", "Breakdown", "Retract high. Keep the heel clear on the way back.")
+        (276, "Yoru", "Breakdown", "Stay below the returning boot.")
+        (279, "Ren", "Settle", "Catch the leg and lower the shoulder.")
+        (281, "Yoru", "Key", "Expect a third high strike. Expose the ribs.")
+        (282, "Camera", "Key", "Come in low for the body shot. Preserve the screen direction.")
+        (284, "Ren", "Contact", "Drive the left knuckles into the open ribs.")
+        (284, "Yoru", "Contact", "Take the pressure below the forearms.")
+        (286, "Yoru", "Breakdown", "Fold through the middle before the head drops.")
+        (288, "Yoru", "Key", "Bring the chin into the rising fist’s path.")
+        (290, "Ren", "Key", "Load the right side below her lowered guard.")
+        (292, "Ren", "Contact", "Catch the chin with the right fist. Match 10c.")
+        (292, "Yoru", "Contact", "Keep the neck folded into the ink insert.")
+        (293, "Ren", "Contact", "Hold the same knuckles under the chin.")
+        (293, "Yoru", "Contact", "Keep the low chin for both ink pictures.")
+        (295, "Ren", "Release", "Return in colour and finish the lift.")
+        (295, "Yoru", "Release", "The head leaves the fist. The torso follows.")
+        (298, "Yoru", "Breakdown", "Let the feet leave the water last.")
+        (303, "Ren", "Settle", "Finish high. Leave the ribs open to her reply.")
+        (307, "Yoru", "Key", "Collect the head after the launch.")
+        (315, "Yoru", "Settle", "Let the mouth turn up while the eyes stay sharp.")
+        (321, "Ren", "Key", "Bring the uppercut hand back too late.")
+        (321, "Yoru", "Key", "Show the loaded knee before opening the leg.")
+        (328, "Yoru", "Release", "Snap the heel toward the exposed middle.")
+        (331, "Yoru", "Contact", "Heel against the stomach. Hold through the ink change.")
+        (331, "Ren", "Contact", "Fold around her foot before travelling.")
+        (333, "Camera", "Breakdown", "Reverse paper and ink. Stay on the same contact.")
+        (335, "Ren", "Breakdown", "Carry the folded spine back into colour.")
+        (335, "Yoru", "Breakdown", "Hold the heel for one beat as he leaves.")
+        (338, "Yoru", "Release", "Fold the shin under the knee before the thigh lowers.")
+        (343, "Yoru", "Settle", "Set down the striking foot to finish the counter.")
+        (341, "Ren", "Release", "Let the hips follow the shoulders out to the left.")
+        (345, "Ren", "Key", "Travel left towards the unbroken pillar.")
+        (355, "Ren", "Breakdown", "Fold back in after clearing the stone.")
+        (365, "Ren", "Contact", "Catch the water low. Send spray past the feet.")
+        (382, "Ren", "Settle", "Let the skid resolve onto one knee.")
+        (385, "Ren", "Key", "Bow the head. Keep weight on the knee and front sole.")
+        (385, "Yoru", "Key", "Hold the folded arms until the glance.")
+        (393, "Yoru", "Breakdown", "Dismiss him with a glance before turning.")
+        (399, "Yoru", "Key", "Lead with the head. Let the shoulders follow.")
+        (405, "Yoru", "Release", "Unfold both arms and let the wrists drop.")
+        (407, "Yoru", "Contact", "Transfer onto the left foot. Keep the sole planted.")
+        (409, "Ren", "Breakdown", "Sink again as she walks away.")
+        (413, "Yoru", "Breakdown", "Swing the right foot past the left. Counter with the arms.")
+        (419, "Yoru", "Contact", "Take weight on the right heel. Check the reflection.")
+        (423, "Ren", "Settle", "Lift the head just enough to lead into the hand.")
+        (426, "Ren", "Key", "Let the right hand hang loose beside the knee.")
+        (430, "Ren", "Breakdown", "Curl the fingers before the ripple spreads.")
+        (434, "Ren", "Settle", "Close the hand. Bring back the opening gesture.")
+        (439, "Ren", "Key", "Memory insert. The raised fist still means a challenge.")
+        (447, "Yoru", "Key", "Memory insert. Return to the end of her glance.")
+        (459, "Ren", "Key", "Keep the lid closed until the head lifts.")
+        (462, "Ren", "Release", "Open the eye and set the brow.")
+        (475, "Ren", "Key", "Hold the low kneel with both hands closed.")
+        (492, "Ren", "Breakdown", "Get both feet underneath the crouch.")
+        (496, "Ren", "Key", "Compress once more before standing.")
+        (500, "Ren", "Release", "Drive the chest up. Open the mouth at the flare.")
+        (500, "Camera", "Key", "Widen from 44° to 52° as his head rises.")
+        (527, "Ren", "Settle", "Sustain the stance after the first surge.")
+        (540, "Yoru", "Key", "Whip the face back toward his light.")
+        (547, "Yoru", "Breakdown", "Widen the eyes first.")
+        (553, "Yoru", "Settle", "Tighten the mouth and brow into the new guard.")
+        (559, "Yoru", "Key", "Cup the hands around a single cold centre.")
+        (569, "Charge", "Breakdown", "Grow between the moving palms. Leave the fingers visible.")
+        (578, "Ren", "Key", "Gather at the opposite side of the body.")
+        (588, "Charge", "Breakdown", "Keep the core between both palms through the lean.")
+        (599, "Yoru", "Breakdown", "Tight crop. Sink against the pressure in the hands.")
+        (609, "Ren", "Breakdown", "Draw the elbows in before the release.")
+        (614, "Yoru", "Release", "Open both palms into the violet beam.")
+        (614, "Ren", "Release", "Plant and send the warm beam from both hands.")
+        (620, "Clash", "Contact", "Both rays meet this centre. The ring starts below it.")
+        (621, "Ren", "Breakdown", "Yield at the hips as the core comes toward him.")
+        (645, "Clash", "Breakdown", "Slide left toward Ren. Keep both ends joined.")
+        (650, "Ren", "Key", "Catch the pressure on the rear toe.")
+        (655, "Ren", "Breakdown", "Slip back on the toe. The front sole moves less.")
+        (659, "Ren", "Contact", "Drive the heel down into the spray.")
+        (663, "Ren", "Breakdown", "Bend into the load before driving back.")
+        (668, "Clash", "Key", "Leftmost pressure. Reverse towards Yoru.")
+        (677, "Ren", "Release", "Send the shoulders forward into the reversal.")
+        (677, "Yoru", "Breakdown", "Give through the arms before the face cut.")
+        (680, "Clash", "Release", "Cross to Yoru’s side of centre.")
+        (683, "Yoru", "Key", "Keep the strain in the mouth as the eyes widen.")
+        (692, "Yoru", "Breakdown", "Draw the head away from the advancing light.")
+        (697, "Yoru", "Key", "Lose sight of him in the smoke.")
+        (700, "Yoru", "Breakdown", "Bring up the block as the smoke opens.")
+        (714, "Ren", "Key", "Hold the fist behind the shoulder through the cut.")
+        (725, "Ren", "Key", "Match the loaded shoulder from 20a. No new windup.")
+        (728, "Ren", "Breakdown", "Drive the elbow forward into the lens.")
+        (735, "Ren", "Release", "Complete the extension. Two black pictures follow.")
+        (739, "Ren", "Contact", "Enter on the cheek. Keep the profile contact legible.")
+        (739, "Yoru", "Contact", "Take the force at the cheek before the body travels.")
+        (745, "Yoru", "Release", "Release the cheek. The jaw turns first.")
+        (746, "Ren", "Breakdown", "Carry the shoulder past the fist’s first position.")
+        (747, "Yoru", "Breakdown", "The shoulders follow. Keep the cuff trailing.")
+        (749, "Ren", "Settle", "Finish through the target as the faces separate.")
+        (751, "Yoru", "Breakdown", "Let the hips catch up with the shoulders.")
+        (755, "Yoru", "Key", "Keep the rightward flight from the profile.")
+        (771, "Yoru", "Breakdown", "Curl in after the second break.")
+        (775, "Ren", "Key", "Keep the punch silhouette in front of the blast.")
+        (775, "Yoru", "Breakdown", "Complete the turn from the broken column.")
+        (777, "Yoru", "Contact", "Catch the water, facing left. Keep moving right.")
+        (781, "Yoru", "Release", "The leading hand drags past the splash.")
+        (791, "Ren", "Settle", "Lower the arm as the ring spreads.")
+        (797, "Yoru", "Settle", "Kneel with the head down and wait for his approach.")
+        (809, "Ren", "Key", "Walk toward her with the arms loose.")
+        (809, "Yoru", "Key", "Stay bowed until his steps slow.")
+        (819, "Ren", "Contact", "Right foot takes weight. Let the left pass.")
+        (829, "Ren", "Contact", "Set the left foot and slow the final step.")
+        (839, "Ren", "Settle", "Close the stance before the look down.")
+        (840, "Yoru", "Breakdown", "Raise the head toward the approaching sleeve.")
+        (843, "Yoru", "Key", "Start with the eyes down and the head heavy.")
+        (848, "Yoru", "Breakdown", "Open the lids before lifting the chin fully.")
+        (855, "Yoru", "Settle", "Find his eyes. Hold for the offered hand.")
+        (869, "Ren", "Key", "Lean forward without winding up.")
+        (874, "Ren", "Breakdown", "Extend the right fist slowly. Match the shape in 02.")
+        (884, "Ren", "Settle", "Stop short and let her choose.")
+        (886, "Yoru", "Key", "Look from his face to the offered fist.")
+        (891, "Ren", "Key", "Hold the offer steady.")
+        (891, "Yoru", "Key", "Raise the right hand from below his.")
+        (899, "Ren", "Contact", "Let her close the remaining gap.")
+        (899, "Yoru", "Contact", "Meet his knuckles softly. No snap or recoil.")
+        (905, "Ren", "Settle", "Keep both hands joined as the wrists relax.")
+        (905, "Yoru", "Settle", "Ease into the shared hold.")
+        (935, "Ren", "Key", "Lower the shoulders beside her.")
+        (959, "Yoru", "Settle", "Incline the head toward him.")
+        (969, "Ren", "Settle", "Return the small tilt as the title resolves.")
+    ]
+}
+
+priv fn tide_picture(p: doc.Project, n: u64) -> Option<(u64, u64)> {
+    if n == 0 { return .None }
+    let .Some((at, elapsed)) = p.reel.at((n - 1).to_f64() / 24.0) else { return .None }
+    let shot = p.reel.shots[at]
+    let .Some(i) = p.scene_at(shot.scene) else { return .None }
+    .Some((i, p.scenes[i].picture(shot.scene_time(elapsed))))
+}
+
+priv fn tide_layer(sc: doc.Scene, name: str) -> Option<u64> {
+    for i in 0..sc.layers.len() {
+        let l = sc.layers[i]
+        if name == "Clash" {
+            if l.name == "Charge" && l.parent == 0 && l.text("beam_link", 0.0) == "Clash" { return .Some(i) }
+        } else if l.name == name { return .Some(i) }
+    }
+    .None
+}
+
+priv fn tide_mark(mut sc: doc.Scene, mut next: u64, frame: u64, name: str, role: str, note: str) {
+    let t = sc.seconds(frame)
+    if name == "Camera" {
+        sc.cam.sheet_key("role", t, role, mut next)
+        sc.cam.sheet_key("note", t, note, mut next)
+    } else if tide_layer(sc, name) is .Some(i) {
+        sc.layers[i].sheet_key("role", t, role, mut next)
+        sc.layers[i].sheet_key("note", t, note, mut next)
+    }
+}
+
+/// First exposed picture and the exclusive end, both in zero-based edit time.
+/// The cut list is on sixtieths. A panel's first sample needn't be its in point.
+priv fn tide_span(r: doc.Reel, j: u64) -> (u64, u64) {
+    let start = r.start_of(j)
+    let end = start + r.shots[j].len
+    (std.f64.ceil(start * 24.0 - 0.00001).to_u64(), std.f64.ceil(end * 24.0 - 0.00001).to_u64())
+}
+
+priv fn tide_lens(j: u64, camera: str) -> str {
+    match j + 1 {
+        14 => "Resume in colour. Widen and raise the aim with Yoru’s flight."
+        18 => "Back out and follow Ren left after the heel insert."
+        22 => "Recall the raised fist from panel 2 with a flash cut."
+        23 => "Pick up the end of the look from panel 3."
+        29 => "Reel crop ×1.9, roll −6°. Keep the palms inside the frame."
+        30 => "Reel crop ×1.9, roll +6°. Match the opposing charge."
+        33 => "Reel crop ×1.5 and push. Let the reversal carry us right."
+        _ => camera.clone()
+    }
+}
+
+priv fn tide_cut(mut sc: doc.Scene, mut next: u64, r: doc.Reel, breaks: Vec<Fracture>, camera: str) {
+    let refs: Vec<str> = []
+    for j in 0..r.shots.len() {
+        let shot = r.shots[j]
+        if shot.scene != sc.id { continue }
+        let start = r.start_of(j)
+        let (first, end) = tide_span(r, j)
+        if first >= end { continue }
+        let a = sc.picture(tide_sample(r, j, 0.0))
+        let b = sc.picture(tide_sample(r, j, 1.0))
+        refs.push("panel ${j + 1} · F$a–$b")
+        let lens = tide_lens(j, camera)
+        tide_mark(mut sc, mut next, a, "Camera", "Key", "$lens · ${end - first}f to F$b")
+        // The first displayed frame past a swept impact can be a different row
+        // from the mathematical crossing. Read the cut's actual source clock.
+        let count: u64 = 0
+        for event in breaks {
+            if event.scene != sc.id { continue }
+            count += 1
+            for frame in first..end {
+                let t = shot.scene_time(frame.to_f64() / 24.0 - start)
+                if t + 0.000001 < event.at { continue }
+                let row = sc.picture(t)
+                let who = if sc.brief.cut == "12" { "Ren" } else { "Yoru" }
+                let label = if who == "Ren" { "the pillar" } else if count == 1 { "the first column" } else { "the second column" }
+                tide_mark(mut sc, mut next, row, who, "Contact", "Break $label at the surface. Carry the body above the stump.")
+                tide_mark(mut sc, mut next, row, "Camera", "Contact", "Stone contact at ${kit.num(event.at, 3)} s. Match the crack and camera knock.")
+                break
+            }
+        }
+    }
+    if !refs.is_empty() { sc.brief.reference = "Sketch 3 · ${std.text.join(refs, " / ")}"; return }
+    sc.brief.reference = "Alternate source · outside the Reel"
+    tide_mark(mut sc, mut next, 1, "Camera", "Key", camera)
+    if sc.brief.cut == "02b" {
+        tide_mark(mut sc, mut next, 1, "Ren", "Key", "Leave the fingers loose at the start.")
+        tide_mark(mut sc, mut next, 7, "Ren", "Breakdown", "Tighten the grip past the resting curl.")
+        tide_mark(mut sc, mut next, 13, "Ren", "Settle", "Ease the closed wrist back down.")
+    } else if sc.brief.cut == "09b" {
+        tide_mark(mut sc, mut next, 1, "Ren", "Contact", "Drive into the centre of the guard.")
+        tide_mark(mut sc, mut next, 1, "Yoru", "Contact", "Keep both forearms between the fist and chin.")
+    } else if sc.brief.cut == "19" {
+        tide_mark(mut sc, mut next, 1, "Ren", "Key", "Keep the chin down against the beam.")
+        tide_mark(mut sc, mut next, 15, "Ren", "Release", "Open the mouth and lift the gaze.")
+    }
+}
+
+fn anime_notes(mut p: doc.Project, breaks: Vec<Fracture>) {
+    let next = p.next_id
+    let briefs = tide_briefs()
+    for sc in mut p.scenes {
+        let id = sc.name.split(" ")[0].clone()
+        for (cut, intent, layout, light, delivery, lens) in briefs {
+            if cut != id { continue }
+            sc.brief = doc.Brief { cut: cut.clone(), pass: "Review", intent: intent.clone(), layout: layout.clone(), light: light.clone(), delivery: delivery.clone() }
+            tide_cut(mut sc, mut next, p.reel, breaks, lens)
+            break
+        }
+    }
+    for (n, actor, role, note) in tide_beats() {
+        if tide_picture(p, n) is .Some((i, frame)) { tide_mark(mut p.scenes[i], mut next, frame, actor, role, note) }
+    }
+    p.next_id = next
+}
+
+/// Sketch thumbnails use a picture actually exposed by the Reel. A slip
+/// into the ink hold or a later reuse can start part way through the source.
+fn tide_sample(r: doc.Reel, j: u64, fraction: f64) -> f64 {
+    let (a, b) = tide_span(r, j)
+    let last = if b > a { b - 1 } else { a }
+    let frame = std.f64.round(kit.lerp(a.to_f64(), last.to_f64(), fraction))
+    r.shots[j].scene_time(std.f64.max(0.0, frame / 24.0 - r.start_of(j)))
+}

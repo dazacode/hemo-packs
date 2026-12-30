@@ -1,0 +1,147 @@
+/// Sketch studies made from the exposed camera-paper cels in Arrival.
+/// Each picture is a snapshot. Drawing on the board cannot modify the cut.
+/// Work on a 1280 x 720 layout, then crop the subject for each lesson.
+namespace demos
+
+struct Study {
+    x:f64
+    y:f64
+    w:f64
+    h:f64
+    art:Vec<doc.Trace> = []
+}
+
+priv fn Study.flat(mut d:Study,c:u32,move pts:Vec<doc.Dot>) {
+    if pts.len()<3 || (c&255)==0 {return}
+    let corners:Vec<doc.Dot> = [doc.dot(0.0,0.0),doc.dot(1000.0,0.0),doc.dot(1000.0,1000.0),doc.dot(0.0,1000.0)]
+    let ring = doc.clip_ink(move pts,corners)
+    if ring.len()>=3 {d.art.push(doc.Trace {kind:"f",color:c,dots:move ring})}
+}
+
+priv fn Study.poly(mut d:Study,c:u32,pairs:Vec<(f64,f64)>) {
+    let path:Vec<doc.Dot> = []
+    for (x,y) in pairs {path.push(doc.dot(x,y))}
+    d.flat(c,move path)
+}
+
+priv fn Study.rect(mut d:Study,c:u32,x:f64,y:f64,w:f64,h:f64) {
+    d.poly(c,[(x,y),(x+w,y),(x+w,y+h),(x,y+h)])
+}
+
+/// Three planes and a bench are enough to place the first drawings.
+/// This is a colour key. The detailed background belongs in Scene.
+priv fn Study.station(mut d:Study,wide:bool) {
+    d.rect(0x334A79FF,0.0,0.0,1000.0,1000.0)
+    for j in 0..16 {
+        let v = j.to_f64()/15.0
+        d.rect(kit.mix(0x294875FF,0xC38A9FFF,v),0.0,45.0*j.to_f64(),1000.0,47.0)
+    }
+    d.poly(0xFCA7A088,[(560.0,451.0),(781.0,443.0),(823.0,449.0),(958.0,429.0),(1000.0,438.0),(814.0,459.0)])
+    d.poly(0xF6C3B4AA,[(688.0,498.0),(978.0,476.0),(1000.0,482.0),(827.0,497.0)])
+    d.poly(0x706090FF,[(0.0,471.0),(138.0,531.0),(277.0,470.0),(460.0,583.0),(672.0,514.0),(833.0,563.0),(1000.0,491.0),(1000.0,1000.0),(0.0,1000.0)])
+    d.poly(0x4C4E80FF,[(0.0,525.0),(170.0,622.0),(301.0,539.0),(592.0,665.0),(832.0,604.0),(1000.0,639.0),(1000.0,1000.0),(0.0,1000.0)])
+    let random = toon.dice(809)
+    for i in 0..29 {
+        let x = i.to_f64()*35.0
+        let y = random.between(620.0,733.0)
+        d.rect(if i%2==0 {0x394773FF} else {0x34416FFF},x,y,36.0,395.0)
+        for j in 0..4 {d.rect(if j%3==0 {0xFFC58DCE} else {0x8ACCF2BF},x+random.between(3.0,26.0),y+random.between(14.0,163.0),5.0,7.0)}
+    }
+    for i in 0..28 {
+        let x = random.between(10.0,980.0)
+        let y = random.between(39.0,393.0)
+        let r = if i%7==0 {3.8f64} else {1.5}
+        d.poly(0xE6E6FFFF,[(x-r,y),(x,y-r*2.0),(x+r,y),(x,y+r*2.0)])
+    }
+    if !wide {return}
+    d.rect(0x172844FF,0.0,727.0,1000.0,273.0)
+    d.rect(0x657DA0FF,0.0,785.0,1000.0,215.0)
+    d.rect(0xFCD597FF,0.0,788.0,1000.0,9.0)
+    d.rect(0x263862FF,0.0,887.0,1000.0,3.0)
+    d.rect(0x1B294CFF,0.0,0.0,1000.0,55.0)
+    d.rect(0xCBF7FFFF,160.0,63.0,328.0,10.0)
+    for x in [37.0f64,889.0] {
+        d.rect(0x243059FF,x,2.0,23.0,806.0)
+        d.rect(0x798EBAFF,x,28.0,3.0,775.0)
+        d.rect(0xD8A379FF,x,441.0,23.0,24.0)
+    }
+    for x in [749.0f64,941.0] {d.rect(0x141F3EFF,x,586.0,11.0,254.0)}
+    for i in 0..3 {
+        let y = 556.0+i.to_f64()*39.0
+        d.rect(0x875B72FF,699.0,y,294.0,33.0)
+        d.rect(0xDC9C8AFF,699.0,y,294.0,5.0)
+    }
+    d.rect(0xC88479FF,691.0,704.0,308.0,18.0)
+    d.rect(0x312140FF,691.0,722.0,308.0,10.0)
+}
+
+/// Build a tapered outline around each line before cropping. Closing the
+/// centreline instead would draw a diagonal seam across a cropped face.
+priv fn study_line(m:doc.Trace) -> Vec<doc.Dot> {
+    let left:Vec<doc.Dot> = []
+    let right:Vec<doc.Dot> = []
+    for i in 0..m.dots.len() {
+        let a = m.dots[if i==0 {0} else {i-1}]
+        let b = m.dots[std.num.min(i+1,m.dots.len()-1)]
+        let p = m.dots[i]
+        let s = 0.5*m.size*p.p/std.f64.max(a.far(b),0.001)
+        let (x,y) = ((b.y-a.y)*s,(a.x-b.x)*s)
+        left.push(doc.dot(p.x+x,p.y+y))
+        right.push(doc.dot(p.x-x,p.y-y))
+    }
+    for i in 0..right.len() {left.push(right[right.len()-1-i])}
+    left
+}
+
+fn Study.trace(mut d:Study,t:doc.Trace,m:kit.M4) {
+    let color = if t.kind=="r" {kit.mix(t.color,t.color2,0.58)} else {t.color}
+    let path:Vec<doc.Dot> = []
+    if t.kind=="s" || t.kind=="h" {
+        // The soft outer edge becomes a flat pool of light in a study.
+        for i in 0..t.dots.len()/2 {path.push(t.dots[i*2+1])}
+        color = (color & 0xFFFFFF00) | ((color&255)/3)
+    } else if t.is_line() {path=study_line(t)} else {path=t.dots.clone()}
+    let (l,r,top,bottom) = (true,true,true,true)
+    for q in mut path {
+        let p = m.point(kit.v3(q.x/parts.CEL_PX,q.y/parts.CEL_PX,0.0))
+        q.x = (640.0+p.x*parts.CEL_PX/1.5-d.x)*1000.0/d.w
+        q.y = (360.0-p.y*parts.CEL_PX/1.5-d.y)*1000.0/d.h
+        if q.x>=0.0 {l=false}
+        if q.x<=1000.0 {r=false}
+        if q.y>=0.0 {top=false}
+        if q.y<=1000.0 {bottom=false}
+    }
+    if l || r || top || bottom {return}
+    d.flat(color,doc.ink_thin(path,0.64))
+}
+
+priv fn Study.expose(mut d:Study,sc:doc.Scene,f:u64,mode:str) {
+    if mode=="night" {d.station(f<89)}
+    else {d.rect(if mode=="light" {0x3A416AFF} else {0xECE8DCFF},0.0,0.0,1000.0,1000.0)}
+    let t = sc.seconds(f)
+    for j in 0..sc.layers.len() {
+        let l = sc.layers[sc.layers.len()-1-j]
+        if !l.registered() || !parts.exposed(l,sc,t) {continue}
+        let code = l.name.split(" ")[0]
+        if mode=="base" && code=="A7" {continue}
+        if (mode=="base" || mode=="cast") && code.starts_with("B") {continue}
+        if mode=="cloth" && code=="B3" {continue}
+        if mode!="light" && mode!="night" && code=="C" {continue}
+        let .Some(i) = parts.exposed_cel(l,t) else {continue}
+        let m = parts.transform(l,parts.sheet_time(l,t))
+        for tr in doc.cel_marks(l.cels[i].ink) {d.trace(tr,m)}
+    }
+}
+
+/// The width of the crop is in layout pixels. Height follows the paper.
+fn Maker.study(mut k:Maker,sc:doc.Scene,f:u64,source:str,name:str,mode:str,
+               x:f64,y:f64,w:f64,h:f64,cx:f64,cy:f64,wide:f64) {
+    let high = wide*h/w
+    let d = Study {x:cx-wide*0.5,y:cy-high*0.5,w:wide,h:high}
+    d.expose(sc,f,mode)
+    let id = if source=="Camera" {sc.cam.id} else {0u64}
+    for l in sc.layers {if l.name==source || l.name.starts_with("$source · ") {id=l.id;break}}
+    assert id!=0
+    let _art = k.add(doc.Mark {id:0,kind:"picture",look:"cel",ink:doc.cel_pack(d.art),
+        x,y,w,h,scene:sc.id,at_frame:f,at_layer:id,text:name.clone()})
+}

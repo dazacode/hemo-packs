@@ -1,0 +1,410 @@
+/// The First Hello. One unbroken look across a lantern bridge, drawn entirely in editable layers.
+/// Picture numbers match the exposure sheet. A gesture key is the picture on which the pose arrives.
+namespace demos
+
+priv fn hello_at(frame: u64) -> f64 { (frame - 1).to_f64() * (1.0 / 24.0) }
+
+priv fn hello_layer(mut p: doc.Project, kind: str, name: str) -> doc.Layer {
+    let id = p.fresh_id()
+    let l = parts.create(kind, id, 0.0, 8.0) ?? doc.Layer { id, name: name.clone(), part: kind.clone(), end: 8.0 }
+    l.name = name.clone()
+    l
+}
+priv fn hello_track(mut l: doc.Layer, mut next: u64, key: str, values: Vec<(u64, f64)>, ease: doc.Ease) {
+    for (frame, value) in values {
+        let _id = l.put_key(key, hello_at(frame), .Num(value), mut next)
+    }
+    if l.track_at(key) is .Some(i) { for k in mut l.tracks[i].keys { k.ease = ease } }
+}
+priv fn hello_words(mut l: doc.Layer, mut next: u64, key: str, values: Vec<(u64, str)>) {
+    for (frame, value) in values {
+        let _id = l.put_key(key, hello_at(frame), .Text(value.clone()), mut next)
+    }
+}
+priv fn hello_pose(mut l: doc.Layer, mut next: u64, frame: u64, pose: str, role: str, note: str) {
+    let t = hello_at(frame)
+    let _id = l.put_key("gesture", t, .Text(pose.clone()), mut next)
+    l.sheet_key("role", t, role, mut next)
+    l.sheet_key("note", t, note, mut next)
+}
+priv fn hello_line(mut l: doc.Layer, mut next: u64, frame: u64, text: str) {
+    l.sheet_key("dialogue", hello_at(frame), text, mut next)
+    for (offset, mouth) in [(0u64, "Closed"), (1, "Half"), (3, "Open"), (6, "Half"), (8, "Closed"), (10, "Native")] {
+        l.sheet_key("mouth", hello_at(frame + offset), mouth, mut next)
+    }
+}
+
+priv const PIP_X: f64 = -5.88
+priv const PIP_SIZE: f64 = 2.78
+priv const PIP_TURN: f64 = 43.0
+priv const POPPY_X: f64 = 3.85
+priv const BRIDGE_Y: f64 = -3.54
+
+priv fn hello_cast(mut p: doc.Project, pip: bool) {
+    let l = hello_layer(mut p, "actor", if pip { "Pip" } else { "Poppy" })
+    l.put_base("x", .Num(if pip { PIP_X } else { POPPY_X }))
+    l.put_base("y", .Num(BRIDGE_Y))
+    l.put_base("size", .Num(if pip { PIP_SIZE } else { 2.54 }))
+    l.put_base("turn", .Num(if pip { PIP_TURN } else { 38.0 }))
+    l.put_base("alive", .Flag(true))
+    l.put_base("light", .Num(55.0))
+    l.put_base("line", .Num(0.027))
+    l.put_base("ink", .Color(0x23183EFF))
+    l.put_base("overlap", .Num(if pip { 92.0 } else { 76.0 }))
+    let next = p.next_id
+    if pip {
+        l.put_base("hood", .Color(0x455DE1FF))
+        l.put_base("scarf", .Color(0xF4404CFF))
+        l.put_base("boots", .Color(0xFFBC44FF))
+        l.put_base("travel", .Flag(true))
+        l.put_base("step_frames", .Num(18.0))
+        hello_words(mut l, mut next, "doing", [(1, "Walk"), (55, "Idle")])
+        hello_words(mut l, mut next, "mood", [(1, "Calm"), (139, "Happy")])
+        hello_track(mut l, mut next, "look_x", [(1, 2.0), (34, 22.0), (66, -10.0), (76, 7.0), (79, 92.0), (90, 12.0), (149, 28.0), (180, 48.0)], .InOut)
+        hello_track(mut l, mut next, "look_y", [(1, -78.0), (28, -71.0), (38, -34.0), (77, -8.0), (100, -38.0), (160, -20.0), (188, -10.0)], .InOut)
+        hello_pose(mut l, mut next, 1, "Rest", "Contact", "Three easy steps. Look at the deck.")
+        hello_pose(mut l, mut next, 43, "Notice", "Key", "Catch sight of Poppy before the last step lands.")
+        hello_pose(mut l, mut next, 69, "Hesitate", "Key", "Look down at the scarf. Hands come together.")
+        hello_pose(mut l, mut next, 91, "Decide", "Breakdown", "Find her eyes first. Gather the courage to say it.")
+        hello_pose(mut l, mut next, 105, "Wave", "Key", "Raise one mitten. Keep it there until she answers.")
+        hello_pose(mut l, mut next, 154, "Relief", "Release", "Exhale into the shoulders.")
+        hello_pose(mut l, mut next, 184, "Rest", "Settle", "Let the smile stay.")
+        for (f, hold) in [(1u64, "3/24"), (31, "2/24"), (69, "3/24"), (79, "2/24"), (105, "Hold"), (139, "3/24")] {
+            l.sheet_key("exposure", hello_at(f), hold, mut next)
+        }
+        hello_line(mut l, mut next, 105, "Hi…")
+    } else {
+        l.put_base("sx", .Num(-1.0))
+        l.put_base("doing", .Text("Idle"))
+        l.put_base("hood", .Color(0xF05064FF))
+        l.put_base("scarf", .Color(0x26C3B7FF))
+        l.put_base("boots", .Color(0x34ADB6FF))
+        l.put_base("skin", .Color(0xF6B082FF))
+        l.put_base("lead_frames", .Num(10.0))
+        hello_words(mut l, mut next, "mood", [(1, "Calm"), (115, "Surprised"), (127, "Happy")])
+        hello_track(mut l, mut next, "look_x", [(1, -4.0), (48, -5.0), (52, 68.0), (108, 60.0), (115, 10.0), (160, 34.0)], .InOut)
+        hello_track(mut l, mut next, "look_y", [(1, -31.0), (49, -26.0), (54, 31.0), (61, 13.0), (115, -13.0), (130, 6.0)], .InOut)
+        hello_pose(mut l, mut next, 1, "Receive", "Key", "Warm your hands while you wait.")
+        hello_pose(mut l, mut next, 61, "Rest", "Key", "Look up at the sound of footsteps.")
+        hello_pose(mut l, mut next, 115, "Notice", "Breakdown", "Me?")
+        hello_pose(mut l, mut next, 131, "Wave", "Key", "Return the wave with a grin.")
+        hello_pose(mut l, mut next, 170, "Rest", "Settle", "Relax the arm.")
+        for (f, hold) in [(1u64, "3/24"), (49, "2/24"), (61, "Hold"), (105, "2/24"), (131, "3/24"), (134, "Hold"), (146, "3/24")] {
+            l.sheet_key("exposure", hello_at(f), hold, mut next)
+        }
+        hello_line(mut l, mut next, 131, "Hi!")
+        let _wait = l.put_key("alive", 0.0, .Flag(false), mut next)
+        let _wake = l.put_key("alive", hello_at(49), .Flag(true), mut next)
+    }
+    p.next_id = next
+    p.scenes[0].layers.push(move l)
+}
+
+// Coordinates are pixels on the registration sheet. Scale each plane to the same framing
+// at the home camera, so that a slow push gives the sky, water and deck different parallax.
+struct CelPaint { ink: Vec<doc.Trace> = [] }
+fn CelPaint.shape(mut b: CelPaint, color: u32, points: Vec<(f64, f64)>) {
+    let dots: Vec<doc.Dot> = []
+    for (x, y) in points { dots.push(doc.dot(x, y)) }
+    b.ink.push(doc.Trace { kind: "f", color, dots: move dots })
+}
+fn CelPaint.box(mut b: CelPaint, x: f64, y: f64, w: f64, h: f64, color: u32) {
+    b.shape(color, [(x,y), (x+w,y), (x+w,y+h), (x,y+h)])
+}
+fn CelPaint.ramp(mut b: CelPaint, low: f64, high: f64, bottom: u32, top: u32) {
+    b.ink.push(doc.Trace { kind: "r", color: bottom, color2: top, a: doc.dot(0.0, low), b: doc.dot(0.0, high),
+        dots: [doc.dot(-1250.0,low), doc.dot(1250.0,low), doc.dot(1250.0,high), doc.dot(-1250.0,high)] })
+}
+fn CelPaint.oval(mut b: CelPaint, x: f64, y: f64, rx: f64, ry: f64, color: u32) {
+    let dots: Vec<doc.Dot> = []
+    let n: u64 = if rx > 60.0 { 64 } else { 24 }
+    for i in 0..n {
+        let (s, c) = std.f64.sin_cos(2.0 * kit.PI * i.to_f64() / n.to_f64())
+        dots.push(doc.dot(x + rx*c, y + ry*s))
+    }
+    b.ink.push(doc.Trace { kind: "f", color, dots: move dots })
+}
+fn CelPaint.line(mut b: CelPaint, color: u32, width: f64, points: Vec<(f64, f64)>) {
+    let dots: Vec<doc.Dot> = []
+    for (x,y) in points { dots.push(doc.Dot { x, y, p: 1.0 }) }
+    b.ink.push(doc.Trace { kind: "b", color, size: width, dots: move dots })
+}
+priv fn CelPaint.layer(b: CelPaint, mut p: doc.Project, name: str, z: f64) -> doc.Layer {
+    let l = hello_layer(mut p, "drawing", name)
+    let scale = 1.0 - z / parts.CAMERA_HOME
+    l.put_base("sx", .Num(scale))
+    l.put_base("sy", .Num(scale))
+    l.put_base("z", .Num(z))
+    l.put_base("after", .Text("Hold"))
+    l.cels.push(doc.Cel { id: p.fresh_id(), name: name.clone(), hold: 192, role: "Key", ink: doc.cel_pack(b.ink) })
+    l
+}
+
+priv fn evening_cloud(mut b: CelPaint, x: f64, y: f64, w: f64, h: f64) {
+    b.shape(0xFF9F9DD8, [(x,y), (x+w*0.1,y+h*0.32), (x+w*0.22,y+h*0.4), (x+w*0.25,y+h*0.68),
+        (x+w*0.31,y+h*0.74), (x+w*0.36,y+h), (x+w*0.53,y+h*0.9), (x+w*0.6,y+h*0.52),
+        (x+w*0.66,y+h*0.62), (x+w*0.76,y+h*0.38), (x+w*0.9,y+h*0.28), (x+w,y+h*0.07)])
+    b.shape(0xFFD1A9CE, [(x-w*0.09,y), (x+w*0.27,y+h*0.24), (x+w*0.56,y+h*0.17),
+        (x+w*0.71,y+h*0.3), (x+w*1.09,y+h*0.04), (x+w*0.55,y-h*0.07)])
+    b.shape(0xFFECC985, [(x+w*0.32,y-h*0.25), (x+w*0.56,y-h*0.16), (x+w*0.89,y-h*0.22)])
+}
+priv fn evening_sky(mut p: doc.Project) {
+    let clouds = CelPaint {}
+    evening_cloud(mut clouds, -1135.0, 254.0, 595.0, 55.0)
+    evening_cloud(mut clouds, -745.0, 315.0, 238.0, 22.0)
+    evening_cloud(mut clouds, -580.0, 165.0, 438.0, 37.0)
+    evening_cloud(mut clouds, -184.0, 126.0, 233.0, 15.0)
+    evening_cloud(mut clouds, 244.0, 269.0, 474.0, 44.0)
+    evening_cloud(mut clouds, 577.0, 316.0, 592.0, 84.0)
+    evening_cloud(mut clouds, 85.0, 93.0, 261.0, 16.0)
+    let wind = clouds.layer(mut p, "High clouds", -10.0)
+    hello_track(mut wind, mut p.next_id, "x", [(1, -0.9), (192, 0.7)], .Linear)
+    p.scenes[0].layers.push(move wind)
+    let b = CelPaint {}
+    b.ramp(-200.0, 103.0, 0xFFF7BFFF, 0xFFC181FF)
+    b.ramp(102.0, 315.0, 0xFFC181FF, 0xBF719FFF)
+    b.ramp(314.0, 655.0, 0xBF719FFF, 0x222D79FF)
+    for i in 0..10 {
+        let r = 345.0 - i.to_f64() * 25.0
+        b.oval(24.0, 77.0, r, r, 0xFFDB8D0D)
+    }
+    b.oval(24.0, 77.0, 87.0, 87.0, 0xFFF4BBA0)
+    b.oval(24.0, 77.0, 81.0, 81.0, 0xFFFDE2FF)
+    let sky = b.layer(mut p, "Vesper", -15.0)
+    p.scenes[0].layers.push(move sky)
+}
+
+priv fn evening_bank(mut p: doc.Project) {
+    let b = CelPaint {}
+    b.shape(0xEB8987FF, [(-1190.0,-129.0), (-1190.0,113.0), (-1044.0,157.0), (-898.0,88.0),
+        (-831.0,108.0), (-678.0,31.0), (-635.0,57.0), (-498.0,11.0), (-413.0,74.0), (-227.0,31.0),
+        (-192.0,54.0), (-116.0,12.0), (-12.0,-10.0), (55.0,15.0), (89.0,11.0), (207.0,53.0),
+        (246.0,42.0), (377.0,99.0), (416.0,94.0), (607.0,144.0), (781.0,80.0), (936.0,167.0),
+        (1190.0,113.0), (1190.0,-129.0)])
+    b.shape(0xB76A90FF, [(-1190.0,-124.0), (-1190.0,28.0), (-910.0,129.0), (-842.0,126.0), (-613.0,35.0),
+        (-553.0,25.0), (-499.0,34.0), (-334.0,-2.0), (-236.0,14.0), (-158.0,-18.0), (44.0,-36.0),
+        (135.0,-12.0), (232.0,-19.0), (339.0,24.0), (452.0,9.0), (706.0,65.0), (790.0,54.0),
+        (916.0,94.0), (1190.0,116.0), (1190.0,-124.0)])
+    let wind = toon.dice(173)
+    for i in 0..50 {
+        let x = i.to_f64() * 46.0 - 1136.0
+        let y = wind.between(-62.0,-36.0) + std.f64.abs(x) * 0.08
+        let w = wind.between(44.0,82.0)
+        let color: u32 = if i % 4 == 0 { 0x6C5688FF } else { 0x885B89FF }
+        b.box(x, -110.0, w, y + 110.0, color)
+        if i % 3 == 0 {
+            b.box(x+6.0, y, w*0.42, 8.0, color)
+            b.box(x+11.0, y, 2.0, 29.0, color)
+            b.box(x+3.0, y+24.0, 18.0, 1.7, color)
+        } else {
+            b.shape(color, [(x-6.0,y), (x+w*0.35,y+18.0), (x+w*0.62,y+18.0), (x+w+6.0,y)])
+            b.shape(0xFFB07899, [(x+w*0.6,y+18.0), (x+w*0.74,y+18.0), (x+w+6.0,y), (x+w-4.0,y)])
+        }
+        for k in 0..4 { if wind.next() > 0.52 {
+            b.box(x+6.0+k.to_f64()*9.0, y-14.0, 5.5, 7.0, 0xFFCB92DD)
+        } }
+    }
+    b.box(-1190.0, -107.0, 2380.0, 20.0, 0x584677FF)
+    b.box(-1190.0, -88.0, 2380.0, 3.0, 0xFDB380B0)
+    for i in 0..32 {
+        let x = i.to_f64()*74.0-1120.0
+        b.box(x,-89.0,2.0,22.0,0x5F4578FF)
+        b.oval(x+1.0,-67.0,6.0,6.0,0xFFB66866)
+        b.oval(x+1.0,-67.0,3.0,3.0,0xFFF1AEFF)
+    }
+    let bank = b.layer(mut p, "Across the river", -6.0)
+    p.scenes[0].layers.push(move bank)
+}
+priv fn evening_water(mut p: doc.Project) {
+    let b = CelPaint {}
+    b.ramp(-325.0,-94.0,0x544E93FF,0xFE907EFF)
+    let winds = toon.dice(114)
+    for i in 0..145 {
+        let x = winds.between(-1060.0,1060.0)
+        let y = winds.between(-282.0,-95.0)
+        let w = winds.between(19.0,143.0)
+        let ink: u32 = if i%2 == 0 { 0x3B286231 } else { 0xFFCD9D59 }
+        b.shape(ink, [(x,y), (x+w*0.55,y+3.4), (x+w,y+1.0), (x+w*0.47,y-1.6)])
+    }
+    for i in 0..52 {
+        let y = -96.0 - i.to_f64()*3.65
+        let x = winds.between(-42.0,90.0)
+        let w = winds.between(10.0,103.0)
+        b.shape(if i%3 == 0 { 0xFFFCCDD7 } else { 0xFFC58297 },
+            [(x-w,y), (x,y+4.4), (x+w,y+1.0), (x+11.0,y-1.8)])
+    }
+    // Six small glints repeat at slightly different phases, away from the faces.
+    let light = hello_layer(mut p, "drawing", "River sparkle")
+    light.put_base("z", .Num(-4.44))
+    light.put_base("sx", .Num(1.0 + 4.44 / parts.CAMERA_HOME))
+    light.put_base("sy", .Num(1.0 + 4.44 / parts.CAMERA_HOME))
+    for k in 0..12 {
+        let shine = CelPaint {}
+        for (i,x,y) in [(0u64, 68.0f64,-187.0f64), (4,-17.0,-205.0), (8,15.0,-110.0), (6,-135.0,-153.0), (2,152.0,-247.0), (9,-59.0,-230.0)] {
+            let d = ((i+k)%12).to_f64()
+            if d > 4.0 { continue }
+            let r = 9.0 - 3.0 * std.f64.abs(2.0-d)
+            shine.shape(0xFFFFDCFF, [(x-r,y), (x-1.5,y+1.5), (x,y+r), (x+1.5,y+1.5),
+                (x+r,y), (x+1.5,y-1.5), (x,y-r), (x-1.5,y-1.5)])
+        }
+        light.cels.push(doc.Cel { id: p.fresh_id(), name: "Glint ${k+1}", role: "In-between", hold: 3, ink: doc.cel_pack(shine.ink) })
+    }
+    p.scenes[0].layers.push(move light)
+    let water = b.layer(mut p, "Broken sunlight", -4.5)
+    p.scenes[0].layers.push(move water)
+}
+
+priv fn lantern_places() -> Vec<f64> { [-742.0, -525.0, -160.0, 157.0, 524.0, 740.0] }
+priv fn lantern_cue() -> Vec<(u64,f64)> { [(1,0.0), (131,0.0), (140,100.0), (151,88.0), (168,100.0)] }
+priv fn wire_height(x: f64) -> f64 { 421.0 + 0.000104*x*x }
+
+priv fn lantern_bridge(mut p: doc.Project) {
+    let light = CelPaint {}
+    for x in lantern_places() {
+        for n in 0..4 {
+            let r = 172.0 - 30.0 * n.to_f64()
+            light.oval(x,-331.0,r,r*0.39,0xFFCC6F18)
+        }
+    }
+    let reflected = light.layer(mut p,"Warm boards",-0.20)
+    hello_track(mut reflected,mut p.next_id,"opacity",lantern_cue(),.InOut)
+    p.scenes[0].layers.push(move reflected)
+    let b = CelPaint {}
+    b.ramp(-645.0,-267.0,0x463965FF,0xEC9485FF)
+    b.shape(0xFFC68A69, [(-65.0,-267.0), (126.0,-267.0), (406.0,-645.0), (-235.0,-645.0)])
+    b.shape(0xFFDE8A3D, [(20.0,-267.0), (94.0,-267.0), (237.0,-645.0), (-77.0,-645.0)])
+    for y in [-282.0f64, -313.0, -359.0, -424.0, -515.0, -634.0] {
+        b.box(-1150.0,y,2300.0,3.5,0x452E5F9C)
+        b.box(-1150.0,y-2.5,2300.0,2.5,0xFFBF9B8C)
+    }
+    let grain = toon.dice(184)
+    for i in 0..116 {
+        let x = grain.between(-1130.0,1080.0)
+        let y = grain.between(-581.0,-283.0)
+        let w = grain.between(15.0,179.0)
+        b.shape(if i % 3 == 0 { 0xFFE0A830 } else { 0x42183F22 },
+            [(x,y), (x+w*0.33,y+3.8), (x+w,y+1.5), (x+w*0.48,y)])
+    }
+    // Long shadows run from each post away from the sun. No line behind either face.
+    for i in 0..12 {
+        let x = 192.0 * i.to_f64() - 1056.0
+        let broad = i % 3 == 0
+        let w: f64 = if broad { 28.0 } else { 9.0 }
+        b.shape(0x41306364, [(x-w,-277.0), (x+w,-277.0), (1.85*(x+w),-625.0), (1.85*(x-w),-625.0)])
+        b.box(x-w, -273.0, 2.0*w, 148.0, 0x49365FFF)
+        b.box(x-w, -273.0, w*0.6, 148.0, 0x372B52FF)
+        b.box(x+w-3.0, -254.0, 3.0, 121.0, 0xE89583CC)
+        if broad {
+            b.box(x-w-7.0,-278.0,2.0*w+14.0,24.0,0x38284EFF)
+            b.box(x-w-4.0,-255.0,2.0*w+8.0,3.0,0xFFB789DF)
+            b.oval(x+7.0,-204.0,5.0,5.0,0xCCA18AFF)
+        }
+    }
+    b.box(-1200.0,-269.0,2400.0,12.0,0x392951FF)
+    b.box(-1200.0,-258.0,2400.0,3.5,0xFFB576FF)
+    b.box(-1200.0,-171.0,2400.0,5.5,0x433258FF)
+    b.box(-1200.0,-139.0,2400.0,22.0,0x33264FFF)
+    b.box(-1200.0,-133.0,2400.0,15.0,0x684064FF)
+    b.box(-1200.0,-120.0,2400.0,5.0,0xFFB985FF)
+    b.box(-184.0,-121.0,422.0,5.0,0xFFEDAAFF)
+    let deck = b.layer(mut p, "Cedar footbridge", -0.25)
+    p.scenes[0].layers.push(move deck)
+}
+priv fn bridge_shade(mut p: doc.Project, pip: bool) {
+    let b = CelPaint {}
+    let y = BRIDGE_Y*100.0
+    let x: f64 = if pip { -270.0 } else { 270.0 }
+    b.shape(0x3826589A, [(-55.0,y+5.0), (65.0,y+5.0), (x+167.0,y-287.0), (x-177.0,y-287.0)])
+    b.oval(0.0,y-4.0,116.0,15.0,0x39255356)
+    b.oval(0.0,y-4.0,88.0,10.0,0x2F184A91)
+    let l = b.layer(mut p, if pip { "Pip shadow" } else { "Poppy shadow" }, -0.02)
+    if pip {
+        let xs: Vec<(u64,f64)> = []
+        let actor = p.scenes[0].layers[0]
+        let last = -1.0
+        for frame in 1..=55 {
+            let t = parts.sheet_time(actor, hello_at(frame))
+            if t == last { continue }
+            last = t
+            let step = t * 24.0 / actor.num("step_frames", 0.0, 18.0) * toon.PIP_STEP * PIP_SIZE
+            xs.push((frame, PIP_X + step * std.f64.sin(kit.rad(PIP_TURN))))
+        }
+        hello_track(mut l, mut p.next_id, "x", xs, .Hold)
+    } else { l.put_base("x", .Num(POPPY_X)) }
+    p.scenes[0].layers.push(move l)
+}
+
+priv fn chouchin(mut b: CelPaint, x: f64, y: f64, lit: bool) {
+    let edge: u32 = if lit { 0xFE733BFF } else { 0x872F59FF }
+    let face: u32 = if lit { 0xFFAA4EFF } else { 0xDB5768FF }
+    if lit {
+        for r in [111.0f64, 96.0, 83.0, 72.0, 62.0, 54.0] { b.oval(x,y,r,r,0xFFBE4D1E) }
+    } else {
+        b.box(x-2.6,y-69.0,5.2,137.0,0x35264BFF)
+        b.box(x-4.0,y-82.0,8.0,16.0,0xA33654FF)
+        b.box(x-4.0,y-69.0,8.0,4.0,0xFFB35CFF)
+    }
+    b.oval(x,y,43.0,53.0,edge)
+    b.oval(x-3.0,y+1.0,36.0,51.0,face)
+    b.oval(x-6.0,y+1.0,26.0,48.0,if lit { 0xFFE784FF } else { 0xF47972FF })
+    for dy in [-33.0f64,-22.0,-11.0,0.0,11.0,22.0,33.0] {
+        let w = 42.0 * std.f64.sqrt(1.0 - dy*dy/(54.0*54.0))
+        b.line(if lit { 0xF473368D } else { 0x85284D6D }, 1.6, [(x-w,y+dy), (x,y+dy-3.5), (x+w,y+dy)])
+    }
+    b.box(x-23.0,y+44.0,46.0,10.0,0x452948FF)
+    b.box(x-23.0,y-54.0,46.0,10.0,0x452948FF)
+    b.box(x-18.0,y-45.0,36.0,2.0,0xFFA574FF)
+}
+priv fn lanterns(mut p: doc.Project) {
+    for lit in [true,false] {
+        let b = CelPaint {}
+        let wire: Vec<(f64,f64)> = []
+        for k in 0..=32 {
+            let x = k.to_f64()*72.0 - 1152.0
+            wire.push((x,wire_height(x)))
+        }
+        if !lit { b.line(0x332246FF,6.5,wire) }
+        for x in lantern_places() {
+            chouchin(mut b,x,wire_height(x)-65.0,lit)
+        }
+        let l = b.layer(mut p,if lit { "Lights on" } else { "Paper lanterns" },0.74)
+        if lit {
+            hello_track(mut l,mut p.next_id,"opacity",lantern_cue(),.InOut)
+        }
+        p.scenes[0].layers.push(move l)
+    }
+}
+
+/// A silent acting study. Mouth timings are editable on the sheet independently of the held cels.
+pub fn quiet() -> doc.Project {
+    let p = doc.Project { name: "The First Hello" }
+    p.active = studio.make_scene(mut p, "Lantern bridge", 1920, 1080, 8.0)
+    p.scenes[0].fps = 24
+    p.scenes[0].shadows = false
+    p.scenes[0].bg = 0x553C7CFF
+    p.scenes[0].brief = doc.Brief {
+        cut: "01", pass: "Composite",
+        intent: "A shy hello feels like a risk. Let Pip wonder if Poppy will wave back.",
+        layout: "Hold both silhouettes. Follow the last three steps, then let the eyes lead.",
+        light: "Warm river light. Switch the paper lanterns on with the answering smile.",
+        delivery: "192 pictures at 24 fps. Silent acting study with two dialogue cues." }
+    p.scenes[0].cam.put_base("ground",.Text("Nothing"))
+    for key in ["x","tx"] {
+        hello_track(mut p.scenes[0].cam, mut p.next_id, key, [(1,-0.56),(76,0.10)], .InOut)
+    }
+    hello_track(mut p.scenes[0].cam, mut p.next_id, "z", [(1,parts.CAMERA_HOME),(149,18.35)], .InOut)
+    hello_cast(mut p,true)
+    hello_cast(mut p,false)
+    lanterns(mut p)
+    bridge_shade(mut p,true)
+    bridge_shade(mut p,false)
+    lantern_bridge(mut p)
+    evening_water(mut p)
+    evening_bank(mut p)
+    evening_sky(mut p)
+    let id = p.fresh_id()
+    p.reel.shots.push(doc.Shot { id, scene: p.active, len: 8.0 })
+    p.sync()
+    p.repair()
+    p
+}

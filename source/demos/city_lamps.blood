@@ -1,0 +1,60 @@
+/// The lamps and signs of the plan as the text of a layer "lamps" (visual/parts/neon.blood), and the houses that keep their light.
+namespace demos
+
+/// How much stronger than in the plan: 1 there is an ordinary street lamp, here how bright a white wall is at a metre.
+priv const POST_LIGHT: f64 = 6.0
+priv const SIGN_LIGHT: f64 = 2.6
+
+/// Rain at night over a town: the sky of the city and of its corner. `seen` draws the lamps themselves, for places whose signs no model shows.
+pub fn night_sky(seen: bool) -> str {
+    "sky|name=Night|hour=0|from=-60|light=35|shade=40|ambient=Whole sky|contact=0|lamps=Always|many=Near and exact|panels=${if seen { "As panels" } else { "By their light" }}|fill=60|shafts=26|rooms=42|wet=85|pools=45|rain=25|clouds=85|dark=72|town=B0705FFF|town_much=42|haze=22|low=40|film=Rolls off|exposure=0.4|contrast=116|colour=112|deep=1E1C3CFF|bloom=25"
+}
+
+priv fn hex6(c: u32) -> str {
+    let out: str = ""
+    for i in 0..6 { let d = ((c >> (28 - i * 4).to_u32()) & 15).to_u64(); out.push("0123456789ABCDEF"[d..d + 1]) }
+    out
+}
+priv fn lamp_line(at: kit.V3, way: kit.V3, wide: f64, high: f64, color: u32, strength: f64, reach: f64, flicker: f64, halo: f64) -> str {
+    "${kit.num(at.x, 2)} ${kit.num(at.y, 2)} ${kit.num(at.z, 2)} ${kit.num(way.x, 3)} ${kit.num(way.y, 3)} ${kit.num(way.z, 3)} ${kit.num(wide, 2)} ${kit.num(high, 2)} ${hex6(color)} ${kit.num(strength, 2)} ${kit.num(reach, 1)} ${kit.num(flicker, 1)} ${kit.num(halo, 2)}"
+}
+/// A line for each street lamp and each sign. One that sticks out into the street shines to both sides, one on a wall only away from it. One sign in fourteen has a bad contact.
+pub fn city_lamp_list(c: City) -> str {
+    let out: str = ""
+    for l in c.lamps {
+        if !out.is_empty() { out.push(";") }
+        let post = l.kind == .Post || l.kind == .Under
+        out.push(lamp_line(l.at, if post { kit.v3(0.0, -1.0, 0.0) } else { kit.V3 {} }, if post { 0.5 } else { 0.0 }, if post { 0.2 } else { 0.0 }, l.color, l.strength * (if l.kind == .String { 0.45 } else { 1.0 }) * POST_LIGHT, l.reach * 1.2, 0.0, 0.6))
+    }
+    for i in 0..c.signs.len() {
+        let s = c.signs[i]
+        let a = kit.rad(s.turn)
+        let way = if s.out { kit.V3 {} } else { kit.v3(std.f64.sin(a), 0.0, std.f64.cos(a)) }
+        if !out.is_empty() { out.push(";") }
+        out.push(lamp_line(s.at, way, s.wide, s.tall, s.color, s.strength * SIGN_LIGHT, s.reach * 1.6, if parts.dice(i, c.seed + 91) < 0.07 { 1.0 } else { 0.0 }, 0.35))
+    }
+    out
+}
+/// The outlines of the houses, from under the street to the roof.
+pub fn city_walls(c: City) -> str {
+    let out: str = ""
+    for l in c.lots {
+        if l.use_ == .Gap || l.use_ == .Yard { continue }
+        if !out.is_empty() { out.push(";") }
+        out.push("${kit.num(l.low - 1.0, 2)} ${kit.num(l.ground + l.tall, 2)}")
+        for p in l.outline { out.push(" ${kit.num(p.x, 2)} ${kit.num(p.z, 2)}") }
+    }
+    out
+}
+
+test "the lamps of the plan come out of their text as they went in" {
+    let c = city_plan(CITY_SEED)
+    let l = parts.read_lamps(city_lamp_list(c))
+    assert l.len() == c.lamps.len() + c.signs.len()
+    let at = c.signs[5].at
+    let got = l[c.lamps.len() + 5]
+    assert got.at.sub(at).length() < 0.02 && got.color == (c.signs[5].color | 255)
+    let houses: u64 = 0
+    for x in c.lots { if x.use_ != .Gap && x.use_ != .Yard { houses += 1 } }
+    assert parts.read_fences(city_walls(c)).len() == houses
+}

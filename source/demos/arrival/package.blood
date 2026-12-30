@@ -1,0 +1,9 @@
+Package { name: "arrival", version: "0.1.0", deps: [
+    Dep { name: "geo", source: .Path {path: "../../core/geo"} }
+    Dep { name: "parts", source: .Path {path: "../../visual/parts"} }
+    Dep { name: "stage", source: .Path {path: "../../app/stage"} }
+    Dep { name: "sim", source: .Path {path: "../../visual/sim"} }
+    Dep { name: "doc", source: .Path {path: "../../core/doc"} }
+    Dep { name: "kit", source: .Path {path: "../../core/kit"} }
+    Dep { name: "desk", source: .Path {path: "../desk"} }
+] }

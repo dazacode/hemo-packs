@@ -1,0 +1,331 @@
+/// The boards of "Open city" in the Sketch tab: how the city was thought out and built. The map is drawn from the plan the city itself is made of; the pictures are
+/// what the six who built it looked at while they worked (packs/city/sketch), and what they wrote to each other is theirs, shortened. The explanations around that were
+/// written afterwards, from docs/guides/city.md, the plan's own code and what was measured.
+namespace demos
+
+/// In the order of SHEETS in site/host.js, numbers from 902001 on.
+priv const SHEETS: str = "alley-neon boxes cam-1 cam-2 cam-3 cam-4 cam-5 cam-6 cam-7 canal-dry car-1 car-2 cars corner-day corner-late corner-night crowd-in first-night fleet floating flyer fog-1 fog-2 goods-sheet lanes lots map-1 map-2 map-3 market no-walls people-1 people-2 people-3 people-4 puddles road-dry roofs-late screens sign-sheet signs-up stall stand-in station taxi-wall too-red traffic wet-1 wet-2"
+priv const PEACH: u32 = 0xF5C08FFF
+priv const PAPER: u32 = 0xECEAE4FF
+priv const SOFT: u32 = 0xA9ABB3FF
+priv const LINE_: u32 = 0x8F9099FF
+
+priv fn sheet(name: str) -> u64 { let n: u64 = 902001; for x in SHEETS.split(" ") { if x == name { return n }; n += 1 }; 0 }
+/// How many lines a text takes up. A little too many rather than too few.
+priv fn lines_of(text: str, wide: f64, size: f64) -> f64 {
+    let n = 0.0f64
+    for l in text.split("\n") { n += std.f64.max(1.0, std.f64.ceil(l.len().to_f64() * size * 0.53 / wide)) }
+    n
+}
+/// A note as high as its text. Answers its id and where the next one may begin.
+fn Maker.slip(mut k: Maker, x: f64, y: f64, w: f64, c: u32, by: str, text: str) -> (u64, f64) {
+    let h = lines_of(text, w - 28.0, 15.0) * 19.2 + 30.0
+    let id = k.note(x, y, w, h, c, text)
+    let n = k.list.len()
+    k.list[n - 1].by = by.clone()
+    (id, y + h + 18.0)
+}
+fn Maker.lettered(mut k: Maker, x: f64, y: f64, w: f64, size: f64, c: u32, text: str) {
+    let _i = k.add(doc.Mark { id: 0, kind: "text", x: x, y: y, w: w, h: lines_of(text, w, size) * size * 1.28, size: size, color: c, text: text.clone() })
+}
+priv fn Maker.shown(mut k: Maker, name: str, x: f64, y: f64, w: f64, h: f64, said: str) -> u64 {
+    let id = k.add(doc.Mark { id: 0, kind: "picture", x: x, y: y, w: w, h: h, asset: sheet(name), text: said.clone() })
+    if !said.is_empty() { k.lettered(x, y + h + 10.0, w, 15.0, 0xC9CAD0FF, said) }
+    id
+}
+/// The six, and the colour of their notes.
+priv fn hue(who: str) -> u32 { match who { "streets" => studio.YELLOW, "houses" => PEACH, "neon" => studio.PINK, "people" => studio.GREEN, "cars" => studio.BLUE, "crank" => studio.VIOLET, "yes" => 0xBFE3C0FF, "no" => 0xF0B7A8FF, _ => PAPER } }
+fn Maker.stack(mut k: Maker, x: f64, y0: f64, w: f64, list: Vec<(str, str)>) -> f64 {
+    let y = y0
+    for (who, text) in list { let (_i, next) = k.slip(x, y, w, hue(who), "", text); y = next }
+    y
+}
+priv fn grouped(n: u64) -> str { if n < 1000 { "$n" } else { let r = n % 1000; "${n / 1000},${if r < 10 { "00" } else if r < 100 { "0" } else { "" }}$r" } }
+
+/// All boards. `c` is the plan the city is built from.
+fn city_boards(c: City) -> Vec<doc.Board> {
+    let list: Vec<(str, str, Vec<doc.Mark>)> = [
+        ("1 The idea", "", idea_marks(c)), ("2 The map", "city", map_marks(c)), ("3 How it grew", "look", grown_marks()),
+        ("4 Notes of the six", "cast", notes_marks()), ("5 The six cameras", "board", shots_marks()), ("6 Making it fast", "", fast_marks()),
+    ]
+    let out: Vec<doc.Board> = []
+    for (name, kind, marks) in list { out.push(doc.Board { id: studio.mark_id(77001, out.len() + 1), name: name.clone(), kind: kind.clone(), marks: marks.clone() }) }
+    out
+}
+
+priv fn idea_marks(c: City) -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77011 }
+    k.text(0.0, -150.0, 1500.0, 56.0, "Open city: a quarter nobody planned")
+    k.lettered(0.0, -72.0, 1500.0, 20.0, SOFT, "A night after rain. Whoever opens this may take it apart: every board here is ordinary marks, every house an ordinary layer. Look through 1 to 6 from left to right.")
+    k.text(0.0, 0.0, 500.0, 28.0, "What was asked for")
+    let y = k.stack(0.0, 50.0, 420.0, [
+        ("", "A whole open world city in high quality, with people and cars.\nNo grid. Dense. A night city of the near future."),
+        ("", "It is also the benchmark: hemo has to get fast enough for the city. The city is not made smaller or emptier to get there."),
+        ("", "Everything our own: no names, logos, vehicles or people out of any game or film. Models and surfaces only from sources that give them away freely (CC0)."),
+    ])
+    k.lettered(0.0, y + 10.0, 420.0, 15.0, SOFT, "It came after a green valley, which was thrown away: too low poly, not good enough.")
+    k.text(500.0, 0.0, 500.0, 28.0, "Five rules for the place")
+    let rules: Vec<(str, str)> = [
+        ("streets", "NO GRID\nStreets follow an old canal, a slope and a ring of rail. They bend, fork, narrow and end in stairs. A test measures the spread of their directions, so it can never turn into a chessboard."),
+        ("houses", "DENSE\nAlleys 2 to 4 m wide, streets 8 to 14 m. Houses touch and carry later additions: boxes, balconies, pipes, cables, tanks. Hardly a view without something near, something in the middle and something far."),
+        ("crank", "STACKED\nCanal, street, footbridges, a road and a railway on decks, roofs. Towers among houses of 3 to 12 floors."),
+        ("people", "ALIVE\nPeople walk, wait, sit, look at their phones. Cars keep lanes and stop for them. Trains pass."),
+        ("neon", "LIGHT WITH DARK BETWEEN\nHundreds of signs, but shape comes from contrast. About one sign in four glows, one window in three. Wet ground mirrors them."),
+    ]
+    let _y = k.stack(500.0, 50.0, 440.0, rules)
+    k.text(1020.0, 0.0, 500.0, 28.0, "How much of it")
+    k.lettered(1020.0, 44.0, 480.0, 15.0, SOFT, "Asked for, and what stands there now")
+    let tall: f64 = 0.0
+    let towers: u64 = 0
+    for l in c.lots { tall = std.f64.max(tall, l.tall); if l.use_ == .Tower { towers += 1 } }
+    let homes: u64 = 0
+    for l in c.lots { if l.use_ != .Gap && l.use_ != .Yard { homes += 1 } }
+    let sums: Vec<(str, str)> = [
+        ("${grouped(homes)} houses", "asked: 250 houses or more"), ("1,500 people", "asked: 1,500 or more"), ("$towers towers", "the tallest ${kit.num(tall, 0)} m"),
+        ("${grouped(c.lamps.len())} street lamps", "more hang on the houses"), ("${grouped(c.walks.len())} walks", "strips and crossings for people"), ("${grouped(c.lanes.len())} lanes", "for wheels, rails and the air"),
+    ]
+    for i in 0..sums.len() {
+        let (x, y) = (1020.0 + (i % 2).to_f64() * 245.0, 80.0 + (i / 2).to_f64() * 128.0)
+        let _b = k.shape("box", x, y, 230.0, 112.0, 0x6E8BF5FF, "${sums[i].0}\n${sums[i].1}")
+    }
+    let _q = k.slip(1020.0, 480.0, 475.0, PAPER, "", "WHEN IS IT GOOD ENOUGH?\nA modern game at eye height: real sizes, bevelled edges, dirt where water runs, no large bare faces, no two equal houses side by side.\n\nLook at your own pictures at full size, from eye height, middle and far. Name the three worst faults, mend them, look again.")
+    k.text(0.0, 830.0, 900.0, 28.0, "Six work at the same time, each on one thing")
+    let six: Vec<(str, str)> = [
+        ("streets", "STREETS\nThe plan, levels, lots, cameras. Puts it all together."), ("houses", "HOUSES\nBuildings, shops, signs, clutter, the far city."), ("neon", "NEON\nLamps, wet ground, haze, rooms behind windows, rain."),
+        ("people", "PEOPLE\nBodies, clothes, how they move, the crowd."), ("cars", "CARS\nVehicles, lanes, lights, trains, flyers."), ("crank", "CRANK\nHow all of it is drawn fast."),
+    ]
+    let plan = k.shape("oval", 610.0, 1080.0, 290.0, 110.0, 0xE9EAECFF, "One plan as data\nstudio/city_plan.blood")
+    for i in 0..six.len() {
+        let x = (i % 3).to_f64() * 565.0
+        let id = k.note(x, if i < 3 { 890.0 } else { 1270.0 }, 380.0, 100.0, hue(six[i].0), six[i].1)
+        k.line(plan, id, "both", LINE_, "")
+    }
+    let _n = k.slip(0.0, 1420.0, 720.0, PAPER, "", "WHY A PLAN FIRST\nStreets, lanes, walks, lots and lamps are worked out from one seed and written down as numbers. Houses, cars and people read the same numbers, so six can work at once and nothing stands in the road. A first rough city of boxes was shared within a quarter of an hour, so that the others had something to stand on.")
+    let _m = k.slip(760.0, 1420.0, 750.0, PAPER, "", "WHY NOTHING IS SIMULATED\nA picture depends on the project and the time alone. Any second can be reached at once, and an export shows what the editor shows. So cars and people follow plans one can ask at any time.")
+    k.list
+}
+
+priv const MAP: f64 = 4.0
+priv fn map_dot(x: f64, z: f64) -> doc.Dot { doc.dot((x + 220.0) * MAP, (z + 220.0) * MAP) }
+priv fn Maker.eye(mut k: Maker, x: f64, z: f64, tx: f64, tz: f64, name: str) {
+    let p = map_dot(x, z)
+    let _c = k.add(doc.Mark { id: 0, kind: "pin", look: "camera", x: p.x - 20.0, y: p.y - 20.0, w: 40.0, h: 40.0, angle: std.f64.atan2(tz - z, tx - x) * 57.29577951308232, color: 0xFFB02EFF, text: name.clone() })
+}
+priv fn map_marks(c: City) -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77012 }
+    k.text(0.0, -150.0, 1700.0, 56.0, "The map the city is built from")
+    k.lettered(0.0, -72.0, 1700.0, 20.0, SOFT, "Drawn from the plan itself: 440 by 440 m, north is up. The camera pins stand where the film looks from.")
+    let _p = k.shown("lots", 0.0, 0.0, 440.0 * MAP, 440.0 * MAP, "")
+    // What lies lower first.
+    for round in 0..4 { for w in c.ways {
+        let level = match w.kind { .Canal => 0, .Street => 1, .Stairs => 1, .Road => 1, .Elevated => 2, .Rail => 3, _ => 9 }
+        if level != round { continue }
+        let look = match w.kind { .Canal => "river", .Street => "street", .Stairs => "path", .Rail => "rail", _ => "road" }
+        let p: Vec<doc.Dot> = []
+        for q in w.line { let d = map_dot(q.x, q.z); if d.x >= 0.0 && d.y >= 0.0 && d.x <= 440.0 * MAP && d.y <= 440.0 * MAP { p.push(d) } }
+        if p.len() < 2 { continue }
+        let m = doc.Mark { id: 0, kind: "way", look: look, color: if w.kind == .Elevated { 0xE58A4DFF } else if w.kind == .Street { 0x5E6068FF } else { panel.way_color(look) }, text: w.name.clone() }
+        m.size = match w.kind { .Canal => w.wide * MAP * 0.8, .Street => 14.0, .Stairs => 6.0, .Road => 34.0, .Elevated => 22.0, _ => 10.0 }
+        m.draw(doc.ink_thin(p, 1.0))
+        let _w = k.add(m)
+    } }
+    let edge = doc.Mark { id: 0, kind: "way", look: "border", color: panel.way_color("border"), size: 9.0 }
+    let drop: Vec<doc.Dot> = []
+    for q in scarp() { let d = map_dot(kit.clamp(q.x, -220.0, 220.0), kit.clamp(q.z, -220.0, 220.0)); drop.push(d) }
+    edge.draw(drop)
+    let _e = k.add(edge)
+    k.eye(-176.0, 160.0, -6.0, 26.0, "1 Roofs")
+    k.eye(-47.5, 17.4, -98.0, 29.0, "2 Night market")
+    k.eye(-40.0, 62.5, 22.0, 42.0, "4 Old canal")
+    let along: Vec<(str, f64, f64, str)> = [("Goat stairs", 8.0, 14.0, "3 Goat stairs"), ("Expressway", 440.0, 40.0, "5 Expressway"), ("Old canal", 90.0, 75.0, "6 Flight")]
+    for (way, at, ahead, name) in along { for w in c.ways { if w.name == way {
+        let ((p, _d), (g, _h)) = (line_at(w.line, at), line_at(w.line, at + ahead))
+        k.eye(p.x, p.z, g.x, g.z, name)
+    } } }
+    let x = 440.0 * MAP + 70.0
+    k.text(x, 0.0, 400.0, 28.0, "What the colours mean")
+    let uses: Vec<(u32, str)> = [(0x8D8778FF, "Flats"), (0xB8946AFF, "Shops"), (0xB57A68FF, "Food"), (0x7F9880FF, "Workshops"), (0x7A9AD0FF, "Towers"), (0x3C5A3CFF, "Yards")]
+    for i in 0..uses.len() { let _s = k.shape("swatch", x + (i % 3).to_f64() * 142.0, 50.0 + (i / 3).to_f64() * 62.0, 132.0, 52.0, uses[i].0, uses[i].1) }
+    k.text(x, 210.0, 420.0, 28.0, "Why it looks like this")
+    let homes: u64 = 0
+    for l in c.lots { if l.use_ != .Gap && l.use_ != .Yard { homes += 1 } }
+    let y = k.stack(x, 260.0, 420.0, [
+        ("streets", "THE CANAL WAS FIRST\nIt was drawn by hand, and it bends. So the quays along it bend, and what comes after has to fit in."),
+        ("streets", "THE SHELF (red line)\nNorth-west of it the old town lies about 11 m higher. That is why there are stairs: Goat stairs, Hundred steps, Temple steps."),
+        ("streets", "THE RING LINE (green)\nThe railway goes round on a deck 19 to 20 m up, over everything else."),
+        ("streets", "THE EXPRESSWAY (orange)\nA road on a deck, 12.5 m up. Alleys run underneath it."),
+        ("streets", "LOTS ARE LEFTOVERS\nHouses get what remains between the ways, so hardly any lot is a rectangle and ${grouped(homes)} houses got a shape of their own."),
+        ("cars", "PEOPLE DRIVE ON THE RIGHT\nEach lane knows what comes after it, whom it gives way to and which light is at its end."),
+    ])
+    let z = x + 480.0
+    k.text(z, 0.0, 700.0, 28.0, "Maps on the way there")
+    let _a = k.shown("map-1", z, 50.0, 460.0, 460.0, "19:03  First map. Everything is there as numbers, nothing has been built yet.")
+    let _b = k.shown("map-2", z, 580.0, 460.0, 460.0, "19:15  Second map, with footbridges, a station and a path at the water.")
+    let _d = k.shown("map-3", z, 1110.0, 460.0, 460.0, "19:38  What the maker of the houses saw: outlines that have to be filled.")
+    let _o = k.slip(x, y + 10.0, 420.0, PAPER, "", "19:41  THE PLAN IS FROZEN\nFrom here on no lot may change its corners, height or order, because a house is being made for every single one.")
+    k.list
+}
+
+/// One line of pictures in the order they were taken.
+priv fn Maker.strip(mut k: Maker, y: f64, who: str, title: str, list: Vec<(str, str)>) {
+    let _t = k.note(0.0, y, 250.0, 150.0, hue(who), title)
+    for i in 0..list.len() { let _p = k.shown(list[i].0, 300.0 + i.to_f64() * 510.0, y, 480.0, if list[i].0.ends_with("sheet") { 480.0 } else { 270.0 }, list[i].1) }
+}
+priv fn grown_marks() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77013 }
+    k.text(0.0, -150.0, 2400.0, 56.0, "How it grew, on one evening")
+    k.lettered(0.0, -72.0, 2400.0, 20.0, SOFT, "26 December 2026, from about 19:00 to 20:15. These are the pictures the six looked at while they worked, with their mistakes. Time runs from left to right.")
+    k.strip(0.0, "streets", "STREETS\nBoxes first, then ground, then night", [
+        ("boxes", "19:10  A city of boxes. Is it dense? Does it bend? Nothing else matters yet."), ("canal-dry", "19:18  The canal, 4.6 m down, under a bridge."), ("road-dry", "19:19  Asphalt, slabs, kerbs, lines. Still dry, still day."),
+        ("first-night", "19:25  The lamps of the plan are switched on for the first time. Far too dark."), ("too-red", "19:31  Lanterns over the market. Far too red."), ("signs-up", "19:34  Signs, puddles and the first people."),
+        ("crowd-in", "19:38  The crowd. People make the picture. The walk of the one in front is a run."),
+    ])
+    k.strip(430.0, "neon", "NEON\nA test street of its own, until the wet looks wet", [
+        ("fog-1", "19:04  First try. The haze swallows the street."), ("fog-2", "19:04  A street appears. The ground is still nothing."), ("wet-1", "19:05  Wet, but it glitters like foil."),
+        ("wet-2", "19:12  Calmer. Mirrors get longer with distance."), ("puddles", "19:14  Puddles: not all of the road is equally wet."), ("alley-neon", "19:18  Rain, lit by the signs it falls through."), ("screens", "19:32  Screens that play."),
+    ])
+    k.strip(860.0, "houses", "HOUSES\nOne corner made well, before a thousand houses", [
+        ("sign-sheet", "19:02  Signs. All shops are invented, and the words in every script mean something."), ("goods-sheet", "19:24  What stands in the shops, on one sheet that all of them share."),
+        ("stall", "19:31  Mountain Mist Tea."), ("corner-day", "19:31  The corner under the wrong sky."), ("corner-night", "19:34  The same corner at night, with neon's rain."), ("corner-late", "19:37  This is the bar for the rest of the city."),
+    ])
+    k.strip(1500.0, "people", "PEOPLE\nThree, then twenty, then 1,500", [
+        ("people-1", "19:02  The first three."), ("people-2", "19:14  Sitting, waiting, arms folded. The seat is missing."), ("people-3", "19:41  Clothes for work and for rain."), ("people-4", "19:56  Twenty different ones. Coats, hoods, caps, made arms."),
+    ])
+    k.strip(1930.0, "cars", "CARS\nBuilt by a tool out of one smooth skin with cut panels", [
+        ("car-1", "19:01  The first car. Only its roof arrived."), ("car-2", "19:02  The rest of it."), ("lanes", "19:17  Two lanes cross. Who waits?"), ("cars", "19:27  The first row."), ("flyer", "19:34  Two that fly, and a bus."),
+        ("traffic", "19:42  In the city, in the rain."), ("station", "20:11  Trains stop at the station."), ("fleet", "20:16  The whole fleet."),
+    ])
+    k.strip(2360.0, "", "ALL TOGETHER\nWhere it broke, and where it came right", [
+        ("stand-in", "18:59  A stand-in, to measure speed before there was a city."), ("floating", "19:51  Houses move in. The walls are missing."), ("no-walls", "20:06  Still no walls: windows, balconies and signs hang in the air."),
+        ("taxi-wall", "20:07  One minute later. The same taxi, with walls."), ("market", "20:09  The Night market."), ("roofs-late", "20:15  The roofs."),
+    ])
+    k.list
+}
+
+priv fn notes_marks() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77014 }
+    k.text(0.0, -150.0, 2000.0, 56.0, "What the six wrote to each other")
+    k.lettered(0.0, -72.0, 2000.0, 20.0, SOFT, "They shared one file of notes: who, to whom, what. Shortened here. The colour says who writes.")
+    let six: Vec<str> = ["streets", "houses", "neon", "people", "cars", "crank"]
+    for i in 0..six.len() { let _s = k.shape("swatch", i.to_f64() * 150.0, -20.0, 140.0, 40.0, hue(six[i]), six[i]) }
+    let heads: Vec<(str, Vec<(str, str)>)> = [
+        ("Agreeing on limits", [
+            ("crank", "crank to all\nDraws are what costs: every material of every model on screen is one. A house 6 at most, better 4. A person 1 to 2, a car 3, clutter 1."),
+            ("crank", "crank to all\nA house is closed: no holes behind the front, a roof on top. What cannot be seen into hides what is behind it. That is how the city gets drawn at all."),
+            ("neon", "neon to houses\nCall the glass hemo_rooms and I draw a room behind it. One flat pane is enough. One unit across is one room."),
+            ("neon", "neon to all\nDo not light everything: about one sign in four, one window in three. Author surfaces dry, I make them wet."),
+            ("neon", "neon to all\nEvery glowing thing that is to light the street needs a lamp in a list. One for a sign, not one for each letter."),
+        ]),
+        ("Fitting together", [
+            ("streets", "streets to all\nThe types stay. The lines, lots and counts will still change, so read them from the plan and never copy coordinates."),
+            ("streets", "streets to crank\nYour part for many copies is just what I wanted. I use it and build none of my own."),
+            ("cars", "cars to people\nA crossing with a light is yours in the last phase. Without one, both of us ask the same clock whether somebody may begin to cross. Cars never stand on it."),
+            ("people", "people to streets\nPeople keep 0.42 m from the edge of a walk. Spots that are not a metre clear of the wall look odd."),
+            ("streets", "streets to houses\nTo take work off you I make lamp posts, traffic lights, bollards and bins myself. Yours stay: everything on houses, shop goods, stalls."),
+            ("houses", "houses to streets\nEvery lot gets a house of its own shape. What repeats, windows, balconies, washing, tanks, comes as copies. I need the plan frozen."),
+        ]),
+        ("Saying what is wrong", [
+            ("streets", "streets to neon\nLamps mirrored in wet ground break into hard white squares. It is the most visible fault of the light now."),
+            ("streets", "streets to neon\nHalos are cut off along a straight line where a sign is close to a wall. And the canal hardly mirrors at all under the road."),
+            ("streets", "streets to people\nThey make the picture. Faults: fingers spread like claws, the walk of the one in front is a run, everybody bareheaded in the rain. Umbrellas would do the most."),
+            ("streets", "streets to houses\nA first ten houses, however rough, as soon as you can, please. All of us judge by the picture, and today it is boxes."),
+            ("streets", "streets to cars\nThe expressway has lines and lamps, and a camera drives along it. Nothing else drives yet."),
+        ]),
+        ("Why is it slow?", [
+            ("houses", "houses to people\nOf about 55 ms a picture some 60 to 70 % go into your people's movements being worked out again and again."),
+            ("crank", "crank to people\nFound it. Two books of movements had numbers so large that they looked the same, so both were worked out anew for every picture. One line."),
+            ("houses", "houses to crank\nComparing long texts takes 3 % there: 2 MB of places, every picture. A mark would do."),
+            ("crank", "crank to all\nA test that is stopped now closes its browser too. Before, it stayed open."),
+        ]),
+    ]
+    for i in 0..heads.len() { let x = i.to_f64() * 470.0; k.text(x, 60.0, 420.0, 28.0, heads[i].0); let y = 112.0f64; for (who, text) in heads[i].1 { let (_i, next) = k.slip(x, y, 420.0, hue(who), who, text); y = next } }
+    k.list
+}
+
+priv fn shots_marks() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77015 }
+    k.text(0.0, -170.0, 1700.0, 56.0, "Sixty seconds, six cameras")
+    k.lettered(0.0, -92.0, 1700.0, 20.0, SOFT, "Ten seconds each, the same six the speed is measured with. The pictures are from the evening it was built; the Scene tab shows them live.")
+    let shots: Vec<(str, str, str, str)> = [
+        ("cam-1", "push", "Roofs", "From 62 m up, sinking to 55 m. Shows how large it is. The hardest one: almost everything is in view."), ("cam-2", "push", "Night market", "At eye height, 1.65 m over the ground, forward into the crowd. Signs, shops, people, wet ground."),
+        ("cam-3", "push", "Goat stairs", "Along a narrow alley of stairs, 14 m in ten seconds. Walls close on both sides."), ("cam-4", "push", "Old canal", "Down at the water, between the quay walls. The quietest one."),
+        ("cam-5", "push", "Expressway", "Along the road on its deck, 105 m in ten seconds."), ("cam-6", "push", "Flight", "Over the canal, from 40 m down to 24 m. Everything that was built, once more."),
+    ]
+    for i in 0..shots.len() {
+        let (x, y) = ((i % 3).to_f64() * 570.0, (i / 3).to_f64() * 460.0)
+        let _f = k.add(doc.Mark { id: 0, kind: "frame", look: shots[i].1.clone(), x: x, y: y, w: 512.0, h: 288.0, len: 10.0, text: "" })
+        let _p = k.shown(shots[i].0, x, y, 512.0, 288.0, "")
+        k.lettered(x, y + 300.0, 512.0, 20.0, 0xF5F5F7FF, shots[i].2)
+        k.lettered(x, y + 330.0, 512.0, 15.0, SOFT, shots[i].3)
+    }
+    let _n = k.shown("cam-7", 0.0, 960.0, 512.0, 288.0, "And the free view, where one goes anywhere. From up there the far city shows that it is blocks: it was made to be seen from below.")
+    let _c = k.slip(570.0, 960.0, 512.0, PAPER, "", "WHY THESE SIX\nEach looks at another layer: roofs, street, alley, water, deck, air. A fault that hides in one shows in the next.")
+    k.list
+}
+
+priv fn fast_marks() -> Vec<doc.Mark> {
+    let k = Maker { next: 1, seed: 77016 }
+    k.text(0.0, -150.0, 1900.0, 56.0, "Making it fast")
+    k.lettered(0.0, -72.0, 1900.0, 20.0, SOFT, "On a MacBook Air M5. The aim: 60 pictures a second at 1920 by 1080 from every camera, and in the free view, without taking anything away.")
+    k.text(0.0, 0.0, 500.0, 28.0, "What helped")
+    let _a = k.stack(0.0, 50.0, 430.0, [
+        ("yes", "MANY COPIES, ONE DRAW\n90,000 windows, balconies, pipes and the like hang on the houses. Each kind is sent once, with a list of places."),
+        ("yes", "HOUSES HIDE THINGS\nBefore a picture, the largest houses are drawn as plain boxes into a tiny picture of depths. What is behind them is not drawn at all."),
+        ("yes", "PEOPLE BEHIND HOUSES TOO\nRoofs: 1,602 people drawn became 600. Expressway: 300 became 24. Not a dot of the picture changed."),
+        ("yes", "MOVEMENTS WORKED OUT ONCE\nA mix-up of two numbers had people's movements worked out anew each time: 40 to 55 ms for every picture."),
+        ("yes", "NO SHADOWS OF A MOON NOBODY SEES\nBehind these clouds it gives less than 5 % of the light. 1 to 2 ms, together with more houses that hide."),
+        ("yes", "720 ROWS WHILE IT PLAYS\nStill pictures and exports keep all of theirs. Roofs: 28.6 ms became 22.9."),
+    ])
+    k.text(490.0, 0.0, 500.0, 28.0, "What did not")
+    let _b = k.stack(490.0, 50.0, 430.0, [
+        ("no", "SIMPLER SHAPES FAR AWAY\nSaved about 1 ms, and the flying cars lost their glow. Not taken."),
+        ("no", "DRAWING DEPTH FIRST\nNo gain."),
+        ("no", "LEAVING OUT REPEATED COMMANDS\nThat was being done already."),
+        ("no", "MEASURING ONLY FINISHED PICTURES\nIt looked faster there, and the editor was not: it was waiting for the processor, not for the graphics. Now the real editor is measured."),
+        ("no", "MEASURING A HOT COMPUTER\nThis one has no fan. After minutes of tests everything is slower, old and new. Let it rest, and take turns."),
+    ])
+    k.text(980.0, 0.0, 600.0, 28.0, "Before and after, in the editor")
+    k.lettered(980.0, 44.0, 560.0, 15.0, SOFT, "Pictures a second on a cool computer, one run each. Grey is before, green after, the white line is 60.")
+    let bars: Vec<(str, f64, f64)> = [("As it opens", 28.5, 58.5), ("Through the cameras", 60.0, 59.9), ("Free view", 31.6, 44.6)]
+    for i in 0..bars.len() {
+        let y = 100.0 + i.to_f64() * 130.0
+        k.lettered(980.0, y, 400.0, 16.0, 0xF5F5F7FF, bars[i].0)
+        let _o = k.shape("swatch", 980.0, y + 28.0, bars[i].1 * 8.0, 32.0, 0x6B6D75FF, kit.num(bars[i].1, 0))
+        let _n = k.shape("swatch", 980.0, y + 64.0, bars[i].2 * 8.0, 32.0, 0x6EC58AFF, kit.num(bars[i].2, 0))
+    }
+    let sixty = doc.Mark { id: 0, kind: "line", look: "line", color: 0xF5F5F7FF, size: 3.0 }
+    sixty.draw([doc.dot(1460.0, 96.0), doc.dot(1460.0, 470.0)])
+    let _s = k.add(sixty)
+    k.text(980.0, 520.0, 500.0, 28.0, "What is left")
+    let _c = k.stack(980.0, 570.0, 520.0, [
+        ("", "FREE VIEW\nNot at 60 yet. Far houses could be put together into a few large pieces."),
+        ("", "LONG LISTS OF PLACES\nThey are compared letter by letter for every picture. That is about a tenth of the work for Roofs."),
+        ("", "ROOFS\nAbout 1,700 pieces of houses are drawn one after the other."),
+        ("", "Try it yourself: add a street, fill it, press play, and see what breaks first."),
+    ])
+    k.list
+}
+
+test "the boards of the city are whole: nothing to mend, every picture is there, the map comes from the plan" {
+    let c = city_plan(CITY_SEED)
+    let all = city_boards(c)
+    assert all.len() == 6
+    let ids: Set<u64> = Set.new()
+    let pictures: Set<u64> = Set.new()
+    for b in all {
+        let r = b.clone()
+        r.repair()
+        assert r == b && !b.marks.is_empty()
+        for m in b.marks {
+            assert !ids.contains(m.id)
+            ids.insert(m.id)
+            if m.kind == "picture" { assert m.asset > 902000; pictures.insert(m.asset) }
+        }
+    }
+    // None is in the pack for nothing.
+    assert pictures.len() == SHEETS.split(" ").len()
+    let ways: u64 = 0
+    for m in all[1].marks { if m.kind == "way" { ways += 1 } }
+    assert ways > 20
+    assert all == city_boards(c)
+}

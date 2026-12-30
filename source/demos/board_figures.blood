@@ -1,0 +1,485 @@
+/// Pencils a moment of a scene onto a board: bodies in the poses they really hold, seen by the camera that really films them. Every line is an ordinary ink mark.
+/// A body is a handful of rounded shapes; a line is left out where something nearer covers it.
+namespace demos
+
+const GRAPHITE: u32 = 0x2B2A33FF
+const FAINT: u32 = 0x8D93A6FF
+const RED_LEAD: u32 = 0xD0402FFF
+const NOWHERE: f64 = 1000000000.0
+
+struct Blob { ring: Vec<doc.Dot>, a: doc.Dot, b: doc.Dot, da: f64, db: f64, who: u64, key: u64, fat: f64, x0: f64, y0: f64, x1: f64, y1: f64 }
+struct Easel { view: stage.View, x: f64, y: f64, w: f64, h: f64, blobs: Vec<Blob> = [] }
+
+priv fn turn_of(a: doc.Dot, b: doc.Dot, c: doc.Dot) -> f64 { (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) }
+/// The smallest shape without dents around some points (Andrew's chain).
+priv fn wrapped(all: Vec<doc.Dot>) -> Vec<doc.Dot> {
+    let p = all.clone()
+    p.sort_by { a, b => if a.x < b.x { .Less } else if a.x > b.x { .Greater } else if a.y < b.y { .Less } else if a.y > b.y { .Greater } else { .Equal } }
+    let out: Vec<doc.Dot> = []
+    for pass in 0u64..2 {
+        let base = out.len()
+        for i in 0..p.len() {
+            let q = if pass == 0 { p[i] } else { p[p.len() - 1 - i] }
+            while out.len() >= base + 2 && turn_of(out[out.len() - 2], out[out.len() - 1], q) <= 0.0 { let _x = out.pop() catch { _ => break } }
+            out.push(q)
+        }
+        let _last = out.pop() catch { _ => break }
+    }
+    out
+}
+priv fn Blob.has(b: Blob, q: doc.Dot) -> bool {
+    if q.x < b.x0 || q.x > b.x1 || q.y < b.y0 || q.y > b.y1 { return false }
+    let n = b.ring.len()
+    for i in 0..n { if turn_of(b.ring[i], b.ring[(i + 1) % n], q) < 0.0 { return false } }
+    n > 2
+}
+priv fn Blob.deep(b: Blob, q: doc.Dot) -> f64 {
+    let (x, y) = (b.b.x - b.a.x, b.b.y - b.a.y)
+    let l = x * x + y * y
+    if l < 0.01 { return std.f64.min(b.da, b.db) }
+    kit.lerp(b.da, b.db, kit.clamp(((q.x - b.a.x) * x + (q.y - b.a.y) * y) / l, 0.0, 1.0))
+}
+/// Pieces of one body: 0 chest, 1 skirt, 2 head, 3 neck, 4 upper arms, 6 forearms, 8 hands, 10 thighs, 12 shins, 14 feet, 16 loose lines of the head, 17 hair.
+priv fn over(top: u64, low: u64) -> bool {
+    match top {
+        0 => low == 3 || low == 10 || low == 11
+        1 => low == 10 || low == 11 || low == 0
+        2 => low == 3 || low == 17
+        4 | 5 => low == top + 2
+        6 | 7 => low + 2 == top || low == top + 2
+        8 | 9 => low + 2 == top
+        10 | 11 => low == top + 2
+        12 | 13 => low + 2 == top || low == top + 2
+        14 | 15 => low + 2 == top
+        _ => false
+    }
+}
+priv fn Easel.spot(e: Easel, p: kit.V3) -> (doc.Dot, f64) { let q = e.view.screen(p); (doc.dot(q.x, q.y), if q.z < 0.12 { NOWHERE } else { q.z }) }
+priv fn Easel.covers(e: Easel, q: doc.Dot, d: f64, who: u64, key: u64) -> bool {
+    for b in e.blobs {
+        if b.who == who && b.key == key || !b.has(q) { continue }
+        if b.who == who { if over(b.key, key) { return true }; if over(key, b.key) || key == 16 && (b.key == 17) { continue } }
+        if b.deep(q) - b.fat < d { return true }
+    }
+    false
+}
+/// Rounds of radius r at places, held together by one skin.
+priv fn Easel.solid(mut e: Easel, who: u64, key: u64, list: Vec<(kit.V3, f64)>) {
+    let all: Vec<doc.Dot> = []
+    let ends: Vec<(doc.Dot, f64)> = []
+    let fat = 0.0f64
+    for (p, r) in list {
+        let (q, d) = e.spot(p)
+        if d >= NOWHERE { return }
+        let k = r / e.view.unit_at(p)
+        for i in 0..14 { let a = i.to_f64() * kit.TAU / 14.0; all.push(doc.dot(q.x + std.f64.cos(a) * k, q.y + std.f64.sin(a) * k)) }
+        ends.push((q, d))
+        fat = std.f64.max(fat, r)
+    }
+    if ends.is_empty() { return }
+    let ring = wrapped(all)
+    let (x0, y0, x1, y1) = (NOWHERE, NOWHERE, -NOWHERE, -NOWHERE)
+    for q in ring { x0 = std.f64.min(x0, q.x); y0 = std.f64.min(y0, q.y); x1 = std.f64.max(x1, q.x); y1 = std.f64.max(y1, q.y) }
+    let (a, z) = (ends[0], ends[ends.len() - 1])
+    e.blobs.push(Blob { ring: ring, a: a.0, b: z.0, da: a.1, db: z.1, who: who, key: key, fat: fat * 0.5, x0: x0, y0: y0, x1: x1, y1: y1 })
+}
+/// One stroke, in as many pieces as can be seen.
+priv fn Maker.trace(mut k: Maker, e: Easel, line: Vec<(doc.Dot, f64)>, who: u64, key: u64, size: f64, c: u32) {
+    let run: Vec<doc.Dot> = []
+    let n = 0.0f64
+    for i in 1..line.len() {
+        let ((a, da), (b, db)) = (line[i - 1], line[i])
+        if da >= NOWHERE || db >= NOWHERE { k.stroke(mut run, size, c); continue }
+        let l = a.far(b)
+        let steps = std.f64.ceil(kit.clamp(l / 4.0, 1.0, 400.0)).to_u64()
+        for j in 0..=steps {
+            let u = j.to_f64() / steps.to_f64()
+            let q = doc.dot(kit.lerp(a.x, b.x, u), kit.lerp(a.y, b.y, u))
+            let out = q.x < e.x + 7.0 || q.y < e.y + 7.0 || q.x > e.x + e.w - 7.0 || q.y > e.y + e.h - 7.0
+            if out || e.covers(q, kit.lerp(da, db, u), who, key) { k.stroke(mut run, size, c); continue }
+            n += 4.0
+            let s = k.next.to_f64()
+            run.push(doc.dot(q.x + std.f64.sin(n * 0.045 + s) * 0.7, q.y + std.f64.sin(n * 0.037 + s * 1.7) * 0.7))
+        }
+    }
+    k.stroke(mut run, size, c)
+}
+priv fn Maker.stroke(mut k: Maker, mut run: Vec<doc.Dot>, size: f64, c: u32) {
+    // A hand runs on a little past the corner.
+    let n = run.len()
+    if n > 2 && size > 2.0 {
+        let (a, b, y, z) = (run[0], run[2], run[n - 3], run[n - 1])
+        let (p, q) = (std.f64.max(a.far(b), 0.1), std.f64.max(z.far(y), 0.1))
+        run.insert(0, doc.dot(a.x + (a.x - b.x) / p * 4.0, a.y + (a.y - b.y) / p * 4.0)) catch { _ => {} }
+        run.push(doc.dot(z.x + (z.x - y.x) / q * 4.0, z.y + (z.y - y.y) / q * 4.0))
+    }
+    let l = 0.0f64
+    for i in 1..run.len() { l += run[i].far(run[i - 1]) }
+    if l > 3.0 {
+        let m = doc.Mark { id: 0, kind: "ink", look: "pencil", color: c, size: size * 1.35 }
+        m.draw(doc.ink_thin(run, 0.35))
+        let _i = k.add(m)
+    }
+    run.clear()
+}
+priv fn Maker.outline(mut k: Maker, e: Easel, b: Blob, size: f64, c: u32) {
+    let line: Vec<(doc.Dot, f64)> = []
+    for i in 0..=b.ring.len() { let q = b.ring[i % b.ring.len()]; line.push((q, b.deep(q))) }
+    k.trace(e, line, b.who, b.key, size, c)
+}
+/// Where a slanted line crosses a shape.
+priv fn crossing(b: Blob, at: f64) -> Option<(doc.Dot, doc.Dot)> {
+    let hit: Vec<doc.Dot> = []
+    let n = b.ring.len()
+    for i in 0..n {
+        let (p, q) = (b.ring[i], b.ring[(i + 1) % n])
+        let (u, v) = (p.x + p.y * 0.8 - at, q.x + q.y * 0.8 - at)
+        if u * v < 0.0 { let s = u / (u - v); hit.push(doc.dot(kit.lerp(p.x, q.x, s), kit.lerp(p.y, q.y, s))) }
+    }
+    if hit.len() < 2 { .None } else if hit[0].y < hit[1].y { .Some((hit[0], hit[1])) } else { .Some((hit[1], hit[0])) }
+}
+/// Fills a shape with one line that goes to and fro. With a head, only where its hair is.
+priv fn Maker.hatch(mut k: Maker, e: Easel, b: Blob, head: Option<Skull>, c: u32) {
+    let (lo, hi) = (NOWHERE, -NOWHERE)
+    for q in b.ring { lo = std.f64.min(lo, q.x + q.y * 0.8); hi = std.f64.max(hi, q.x + q.y * 0.8) }
+    let gap = std.f64.max(4.6, (hi - lo) / 46.0)
+    let line: Vec<(doc.Dot, f64)> = []
+    let at = lo + gap * 0.6
+    let down = true
+    while at < hi {
+        if crossing(b, at) is .Some((p, z)) {
+            let (p, z) = if down { (p, z) } else { (z, p) }
+            for i in 0..=12 {
+                let u = 0.04 + i.to_f64() / 12.0 * 0.92
+                let q = doc.dot(kit.lerp(p.x, z.x, u), kit.lerp(p.y, z.y, u))
+                let ok = if head is .Some(s) { s.hairy(e, q) } else { true }
+                line.push((q, if ok { b.deep(q) } else { NOWHERE }))
+            }
+            down = !down
+        }
+        at += gap
+    }
+    k.trace(e, line, b.who, b.key, 1.9, c)
+}
+
+/// A head: its middle, its size and which way it looks.
+@derive(Copy)
+struct Skull { at: kit.V3, r: f64, ahead: kit.V3, up: kit.V3, left: kit.V3, hero: bool }
+priv fn Skull.on(s: Skull, x: f64, y: f64, z: f64) -> kit.V3 { s.at.add(s.ahead.scale(x * s.r)).add(s.up.scale(y * s.r)).add(s.left.scale(z * s.r)) }
+/// A place on the face, y up and z to its left; nowhere when it is turned away.
+priv fn Skull.face(s: Skull, e: Easel, y: f64, z: f64) -> (doc.Dot, f64) {
+    let p = s.on(std.f64.sqrt(std.f64.max(1.0 - y * y * 0.6 - z * z, 0.0)) * 0.98, y, z)
+    let (q, d) = e.spot(p)
+    (q, if p.sub(s.at).dot(e.view.eye.sub(s.at).unit()) < s.r * 0.12 { NOWHERE } else { std.f64.min(d, NOWHERE) })
+}
+priv fn Skull.hairy(s: Skull, e: Easel, q: doc.Dot) -> bool {
+    let (c, _d) = e.spot(s.at)
+    let k = s.r / e.view.unit_at(s.at)
+    let (x, y) = ((q.x - c.x) / k, (c.y - q.y) / k)
+    let l = std.f64.hypot(x, y)
+    if l > 1.0 { x /= l; y /= l }
+    let n = e.view.right.scale(x).add(e.view.up.scale(y)).add(e.view.fwd.scale(0.0 - std.f64.sqrt(std.f64.max(1.0 - x * x - y * y, 0.0))))
+    let (f, u) = (n.dot(s.ahead), n.dot(s.up))
+    if f > 0.55 { u > 0.36 } else if f > 0.05 { u > -0.2 + (f - 0.05) * 1.1 } else { u > -0.62 }
+}
+
+/// Joints of a body, already in the scene.
+struct Joints { hip: kit.V3, neck: kit.V3, brow: kit.V3, sh: Vec<kit.V3> = [], el: Vec<kit.V3> = [], ha: Vec<kit.V3> = [], th: Vec<kit.V3> = [], kn: Vec<kit.V3> = [], an: Vec<kit.V3> = [], heel: Vec<kit.V3> = [], tip: Vec<kit.V3> = [], back: kit.V3, skull: Skull }
+priv fn twisted(d: kit.V3) -> kit.Quat { kit.Quat.around(kit.v3(0.0, 1.0, 0.0), kit.rad(d.x)).mul(kit.Quat.around(kit.v3(1.0, 0.0, 0.0), kit.rad(d.y))).mul(kit.Quat.around(kit.v3(0.0, 0.0, -1.0), kit.rad(d.z))) }
+priv fn toward(v: kit.V3) -> kit.V3 { kit.v3(v.z, v.y, v.x) }
+/// Two bones from a place to a goal: the joint between them and where they end.
+priv fn two_bones(from: kit.V3, goal: kit.V3, pole: kit.V3, l: f64, m: f64) -> (kit.V3, kit.V3) {
+    let way = goal.sub(from)
+    let far = kit.clamp(way.length(), std.f64.abs(l - m) + (l + m) * 0.08, (l + m) * 0.9985)
+    let n = if way.length() > 0.00001 { way.unit() } else { kit.v3(0.0, -1.0, 0.0) }
+    let p = pole.sub(n.scale(pole.dot(n)))
+    p = if p.length() < 0.02 { kit.v3(1.0, 0.0, 0.0) } else { p.unit() }
+    let x = (l * l + far * far - m * m) / (2.0 * far)
+    (from.add(n.scale(x)).add(p.scale(std.f64.sqrt(std.f64.max(l * l - x * x, 0.0)))), from.add(n.scale(far)))
+}
+priv fn stood(m: kit.M4, size: f64, p: kit.V3) -> kit.V3 { m.point(kit.v3(p.x * size, (p.y - 0.5) * size, p.z * size)) }
+priv fn upward(y: f64) -> kit.V3 { kit.v3(0.0, y, 0.0) }
+priv fn aimed(m: kit.M4, look: kit.Quat, v: kit.V3) -> kit.V3 { m.dir(look.turn(v)).unit() }
+priv fn hem_at(j: Joints, i: u64) -> kit.V3 { j.th[i].lerp(j.kn[i], 0.86) }
+priv fn loose(e: Easel, s: Skull, list: Vec<(f64, f64, f64)>) -> Vec<(doc.Dot, f64)> { let v: Vec<(doc.Dot, f64)> = []; for (x, y, z) in list { v.push(e.spot(s.on(x, y, z))) }; v }
+priv fn flatly(e: Easel, m: kit.M4, r: f64, x: f64, y: f64) -> (doc.Dot, f64) { e.spot(m.point(kit.v3(x * r, y * r, 0.0))) }
+priv fn odd_of(seed: u64, n: u64) -> f64 { doc.chance(n, seed) }
+/// Hip, thigh, shin, ankle height and pelvis depth relative to the centre of the mesh.
+priv fn leg_sizes(hero: bool) -> (f64, f64, f64, f64, f64) {
+    if hero { (0.558, 0.215, 0.253, 0.067, -0.00208) } else { (0.589, 0.228, 0.26, 0.08, 0.02671) }
+}
+/// Measures are shares of the height, taken from the two models.
+priv fn joints(s: model.Stance, m: kit.M4, size: f64, hero: bool) -> Joints {
+    let (sy, cy, uy, ny, jy) = if hero { (0.636f64, 0.68f64, 0.722f64, 0.806f64, 0.855f64) } else { (0.62f64, 0.686f64, 0.761f64, 0.827f64, 0.872f64) }
+    let (ax, ay, a1, a2) = if hero { (0.082f64, 0.777f64, 0.122f64, 0.137f64) } else { (0.062f64, 0.803f64, 0.127f64, 0.123f64) }
+    let (hy, l1, l2, ank, _z) = leg_sizes(hero)
+    let hips = twisted(s.turn)
+    let hip = upward(hy).add(toward(s.hip).scale(l1 + l2))
+    let at = hip.add(hips.turn(upward(sy - hy)))
+    at = at.add(hips.mul(twisted(s.body.scale(1.0 / 3.0))).turn(upward(cy - sy)))
+    at = at.add(hips.mul(twisted(s.body.scale(2.0 / 3.0))).turn(upward(uy - cy)))
+    let chest = hips.mul(twisted(s.body))
+    let neck = at.add(chest.turn(upward(ny - uy)))
+    let look = twisted(s.head)
+    let brow = neck.add(chest.slerp(look, 0.45).turn(upward(jy - ny)))
+    let mid = stood(m, size, brow.add(look.turn(upward(0.062))))
+    let j = Joints {
+        hip: stood(m, size, hip), neck: stood(m, size, neck), brow: stood(m, size, brow), back: m.dir(hips.turn(kit.v3(0.0, 0.0, -1.0))).unit(),
+        skull: Skull { at: mid, r: 0.066 * size, ahead: aimed(m, look, kit.v3(0.0, 0.0, 1.0)), up: aimed(m, look, upward(1.0)), left: aimed(m, look, kit.v3(1.0, 0.0, 0.0)), hero: hero },
+    }
+    for i in 0..2 {
+        let side: f64 = if i == 0 { 1.0 } else { -1.0 }
+        let a = at.add(chest.turn(kit.v3(side * ax, ay - uy, 0.0)))
+        let (e, h) = two_bones(a, a.add(toward(s.hand[i]).scale(a1 + a2)), toward(s.elbow[i]), a1, a2)
+        j.sh.push(stood(m, size, a)); j.el.push(stood(m, size, e)); j.ha.push(stood(m, size, h))
+        let b = hip.add(hips.turn(kit.v3(side * 0.045, -0.023, 0.0)))
+        let (n, f) = two_bones(b, upward(ank).add(toward(s.foot[i]).scale(l1 + l2)), toward(s.knee[i]), l1, l2)
+        j.th.push(stood(m, size, b)); j.kn.push(stood(m, size, n)); j.an.push(stood(m, size, f))
+        let toe = twisted(kit.v3(s.toe[i].x, s.toe[i].y + 40.0 * s.toe[i].z, 0.0))
+        j.heel.push(stood(m, size, f.add(toe.turn(kit.v3(0.0, -0.045, -0.018)))))
+        j.tip.push(stood(m, size, f.add(toe.turn(kit.v3(0.0, -0.05, 0.085)))))
+    }
+    j
+}
+/// Puts a body on the easel; it is drawn once everybody stands there.
+priv fn Easel.body(mut e: Easel, who: u64, s: model.Stance, j: Joints, size: f64) {
+    let hero = j.skull.hero
+    let (c, d) = (j.neck.lerp(j.hip, 0.18), j.hip.lerp(j.neck, 0.1))
+    if hero { e.solid(who, 0, [(j.neck.lerp(j.sh[0], 0.4), size * (0.03)), (j.sh[0], size * (0.036)), (j.sh[1], size * (0.036)), (j.th[0], size * (0.047)), (j.th[1], size * (0.047)), (d, size * (0.06))]) }
+    else {
+        e.solid(who, 0, [(c, size * (0.03)), (j.sh[0], size * (0.024)), (j.sh[1], size * (0.024)), (j.hip.lerp(j.neck, 0.3), size * (0.044))])
+        e.solid(who, 1, [(j.hip.lerp(j.neck, 0.34), size * (0.04)), (hem_at(j, 0), size * (0.05)), (hem_at(j, 1), size * (0.05)), (hem_at(j, 0).lerp(hem_at(j, 1), 0.5).add(j.back.scale(size * (0.1))), size * (0.03)), (j.hip, size * (0.055))])
+    }
+    e.solid(who, 3, [(j.neck, size * (0.024)), (j.brow, size * (0.024))])
+    let k = j.skull
+    e.solid(who, 2, [(k.at, k.r), (k.on(0.62, -0.92, 0.0), k.r * 0.24), (k.at, k.r)])
+    if !hero { e.solid(who, 17, [(k.on(-0.06, 0.1, 0.0), k.r * 1.1), (k.on(-0.1, -0.85, 0.72), k.r * 0.4), (k.on(-0.1, -0.85, -0.72), k.r * 0.4), (k.on(-0.55, -0.7, 0.0), k.r * 0.5)]) }
+    let (r1, r2, r3) = if hero { (0.036f64, 0.033f64, 0.028f64) } else { (0.026f64, 0.024f64, 0.021f64) }
+    let (q1, q2, q3) = if hero { (0.046f64, 0.034f64, 0.028f64) } else { (0.036f64, 0.025f64, 0.018f64) }
+    for i in 0..2 {
+        let n = i
+        let w = j.ha[i].sub(j.el[i]).unit()
+        e.solid(who, 4 + n, [(j.sh[i], size * (r1)), (j.el[i], size * (r2))])
+        e.solid(who, 6 + n, [(j.el[i], size * (r2)), (j.ha[i], size * (r3))])
+        e.solid(who, 8 + n, [(j.ha[i].add(w.scale(size * (0.012))), size * (0.02 * s.big[i])), (j.ha[i].add(w.scale(size * (0.036 * s.big[i]))), size * (0.021 * s.big[i]))])
+        e.solid(who, 10 + n, [(j.th[i], size * (q1)), (j.kn[i], size * (q2))])
+        e.solid(who, 12 + n, [(j.kn[i], size * (q2)), (j.an[i], size * (q3))])
+        e.solid(who, 14 + n, [(j.heel[i], size * (0.02 * s.big[i + 2])), (j.tip[i], size * (0.016 * s.big[i + 2])), (j.an[i], size * (q3 * 0.9))])
+    }
+}
+priv fn Maker.head(mut k: Maker, e: Easel, who: u64, s: Skull) {
+    let big = s.r / e.view.unit_at(s.at)
+    let pen = kit.clamp(big / 16.0, 1.7, 3.4)
+    if s.hero {
+        for (z, y) in [(-0.62f64, 0.02f64), (-0.25, 0.1), (0.12, 0.02), (0.5, 0.06)] { k.trace(e, [s.face(e, 0.46, z - 0.2), s.face(e, y, z), s.face(e, 0.42, z + 0.16)], who, 16, pen, GRAPHITE) }
+        for (a, b) in [(-0.5f64, 1.24f64), (-0.15, 1.3), (0.2, 1.2)] { k.trace(e, loose(e, s, [(a - 0.2, 0.93, -0.15), (a - 0.4, b, 0.05), (a + 0.16, 0.96, 0.15)]), who, 16, pen, GRAPHITE) }
+    } else {
+        k.trace(e, [s.face(e, -0.7, 0.86), s.face(e, 0.0, 0.86), s.face(e, 0.24, 0.6), s.face(e, 0.2, 0.0), s.face(e, 0.24, -0.6), s.face(e, 0.0, -0.86), s.face(e, -0.7, -0.86)], who, 16, pen, GRAPHITE)
+        for z in [-0.35f64, 0.05, 0.45] { k.trace(e, [s.face(e, 0.9, z * 0.4), s.face(e, 0.55, z * 0.85), s.face(e, 0.24, z)], who, 16, 1.5, FAINT) }
+        for z in [-1.0f64, 1.0] { k.trace(e, loose(e, s, [(-0.05, 0.02, z * 0.98), (-0.45, 0.28, z * 1.95), (-0.1, -0.4, z * 0.98)]), who, 16, pen, GRAPHITE) }
+    }
+    if big < 9.0 { return }
+    for z in [-1.0f64, 1.0] {
+        k.trace(e, [s.face(e, -0.1, z * 0.17), s.face(e, 0.0, z * 0.32), s.face(e, -0.08, z * 0.56)], who, 16, pen * 1.25, GRAPHITE)
+        if big < 20.0 { continue }
+        let iris: Vec<(doc.Dot, f64)> = []
+        for i in 0..=14 { let a = i.to_f64() * kit.TAU / 14.0; iris.push(s.face(e, -0.18 + std.f64.cos(a) * 0.15, z * 0.35 + std.f64.sin(a) * 0.09)) }
+        k.trace(e, iris, who, 16, pen * 0.9, GRAPHITE)
+        k.trace(e, [s.face(e, -0.12, z * 0.35), s.face(e, -0.24, z * 0.36)], who, 16, pen * 1.6, GRAPHITE)
+        k.trace(e, [s.face(e, 0.1, z * 0.16), s.face(e, 0.2, z * 0.56)], who, 16, pen, GRAPHITE)
+    }
+    if big < 20.0 { return }
+    k.trace(e, [s.face(e, -0.4, 0.03), s.face(e, -0.47, 0.0)], who, 16, pen * 0.8, GRAPHITE)
+    k.trace(e, [s.face(e, -0.69, 0.13), s.face(e, -0.71, 0.0), s.face(e, -0.68, -0.14)], who, 16, pen, GRAPHITE)
+}
+/// Everybody who was put there.
+priv fn Maker.bodies(mut k: Maker, e: Easel, heads: Vec<Skull>) {
+    for b in e.blobs {
+        if b.who == 0 || b.who > heads.len() { continue }
+        let s = heads[b.who - 1]
+        let size = kit.clamp(s.r / e.view.unit_at(s.at) / 13.0, 1.8, 3.4)
+        if b.key == 2 && !s.hero {
+            // Hair covers all of it but cheeks and chin.
+            let line: Vec<(doc.Dot, f64)> = []
+            let (c, _d) = e.spot(s.at)
+            let (top, _t) = e.spot(s.on(0.0, 1.0, 0.0))
+            for i in 0..=b.ring.len() { let q = b.ring[i % b.ring.len()]; line.push((q, if (q.x - c.x) * (top.x - c.x) + (q.y - c.y) * (top.y - c.y) > 0.0 { NOWHERE } else { b.deep(q) })) }
+            if s.ahead.dot(e.view.eye.sub(s.at).unit()) > -0.2 { k.trace(e, line, b.who, 16, size, GRAPHITE) }
+        } else { k.outline(e, b, size, GRAPHITE) }
+        if s.hero && b.key >= 10 && b.key < 16 { k.hatch(e, b, .None, GRAPHITE) }
+        if s.hero && b.key == 2 { k.hatch(e, b, .Some(s), GRAPHITE) }
+        if !s.hero && (b.key < 2 || b.key >= 4 && b.key < 8 || b.key >= 10 && b.key < 16) { k.hatch(e, b, .None, GRAPHITE) }
+    }
+    for i in 0..heads.len() { k.head(e, i + 1, heads[i]) }
+}
+
+/// Boxes a stone is made of, in the measures of its file.
+priv fn stone_boxes(i: u64) -> Vec<(f64, f64, f64, f64, f64, f64)> {
+    match i {
+        0 => [(-0.76, 0.0, -0.76, 0.76, 0.6, 0.76), (-0.55, 0.6, -0.55, 0.55, 6.37, 0.55)]
+        1 => [(-0.76, 0.0, -0.76, 0.76, 0.6, 0.76), (-0.55, 0.6, -0.55, 0.55, 4.08, 0.55)]
+        2 => [(-0.87, 0.0, -0.87, 0.87, 0.6, 0.87), (-0.6, 0.6, -0.6, 0.6, 3.17, 0.6)]
+        3 => [(-0.6, 0.0, -0.6, 0.6, 5.3, 0.6), (2.8, 0.0, -0.6, 4.0, 5.3, 0.6), (-0.78, 5.3, -0.78, 4.17, 6.16, 0.77)]
+        4 => [(0.0, -0.42, -0.6, 2.7, 0.79, 0.6), (3.0, -0.42, -0.6, 5.64, 0.6, 0.6)]
+        _ => [(-2.0, -0.3, -1.0, -0.6, 0.5, 0.4), (-0.2, -0.3, -0.2, 1.0, 0.7, 1.2), (1.2, -0.3, -1.2, 2.0, 0.3, 0.0)]
+    }
+}
+priv fn stone_size(i: u64) -> (kit.V3, f64) {
+    match i { 0 => (kit.v3(0.0, 3.185, 0.0), 6.37), 1 => (kit.v3(0.0, 2.04, 0.0), 4.08), 2 => (kit.v3(0.0, 1.585, 0.0), 3.17), 3 => (kit.v3(1.695, 3.08, 0.0), 6.16), 4 => (kit.v3(2.81, 0.185, 0.0), 5.66), _ => (kit.v3(0.035, 0.19, 0.14), 4.07) }
+}
+priv fn Maker.stone(mut k: Maker, mut e: Easel, m: kit.M4, size: f64, which: u64, key: u64) {
+    let (mid, whole) = stone_size(which)
+    let n = key
+    for (x0, y0, z0, x1, y1, z1) in stone_boxes(which) {
+        n += 1
+        let c: Vec<kit.V3> = []
+        for i in 0u64..8 { c.push(m.point(kit.v3(if i % 2 == 0 { x0 } else { x1 }, if i / 2 % 2 == 0 { y0 } else { y1 }, if i < 4 { z0 } else { z1 }).sub(mid).scale(size / whole))) }
+        let all: Vec<(kit.V3, f64)> = []
+        for p in c { all.push((p, 0.01)) }
+        e.solid(0, n, all)
+        let sides: [[u64; 4]; 6] = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+        for f in sides {
+            let normal = c[f[1]].sub(c[f[0]]).cross(c[f[3]].sub(c[f[0]]))
+            let away = c[f[0]].sub(c[0].lerp(c[7], 0.5))
+            if normal.dot(away) < 0.0 { normal = normal.scale(-1.0) }
+            if normal.dot(e.view.eye.sub(c[f[0]])) <= 0.0 { continue }
+            let line: Vec<(doc.Dot, f64)> = []
+            for i in 0u64..5 { line.push(e.spot(c[f[i % 4]])) }
+            k.trace(e, line, 0, n, 1.8, GRAPHITE)
+        }
+    }
+}
+/// The drawn effects, as a hand notes them down. Lines run in the plane of the layer.
+priv fn Maker.effect(mut k: Maker, e: Easel, l: doc.Layer, m: kit.M4, t: f64) {
+    let kind = l.text("kind", t).clone()
+    let since = t - l.start - l.num("wait", t, 0.0)
+    if t < l.start || t > l.end || since < -0.02 || since > toon.fury_long(kind) * 0.75 { return }
+    let r = l.num("size", t, 1.0)
+    let seed = k.next
+    let line: Vec<(doc.Dot, f64)> = []
+    match kind {
+        "Explosion" => for i in 0u64..=22 { let a = (i % 22).to_f64() * kit.TAU / 22.0; let far = if i % 2 == 0 { 0.42 } else { 0.8 + odd_of(seed, i) * 0.55 }; line.push(flatly(e, m, r, std.f64.cos(a) * far, std.f64.sin(a) * far)) }
+        "Ground dust" => for i in 0u64..=48 { let a = i.to_f64() / 48.0; let bump = std.f64.abs(std.f64.sin(a * kit.PI * 6.0)); line.push(flatly(e, m, r, (a - 0.5) * 2.2, std.f64.sin(a * kit.PI) * 0.42 + bump * 0.16)) }
+        "Shock ring" => for i in 0u64..=40 { let a = i.to_f64() * kit.TAU / 40.0; line.push(flatly(e, m, r, std.f64.cos(a), std.f64.sin(a))) }
+        "Slash" => for i in 0u64..=20 { let a = kit.PI * (i.to_f64() / 20.0); line.push(flatly(e, m, r, std.f64.cos(a), std.f64.sin(a))) }
+        "Lightning" => for i in 0u64..=9 { line.push(flatly(e, m, r, (odd_of(seed, i) - 0.5) * 0.55, 2.2 - i.to_f64() * 0.245)) }
+        "Aura" => for i in 0u64..=28 { let a = i.to_f64() / 28.0; let tall = std.f64.sin(a * kit.PI) * 1.15; line.push(flatly(e, m, r, (a - 0.5) * 1.5, if i % 4 < 2 { tall + odd_of(seed, i) * 0.3 } else { tall * 0.62 })) }
+        "Beam" => {
+            let far = l.num("long", t, 8.0)
+            for s in [-1.0f64, 1.0] { let v: Vec<(doc.Dot, f64)> = []; for i in 0u64..=26 { v.push(flatly(e, m, r, i.to_f64() / 26.0 * far, s * (0.3 + std.f64.sin(i.to_f64() * 1.7) * 0.07))) }; k.trace(e, v, 0, 0, 2.6, GRAPHITE) }
+        }
+        "Charge" => for i in 0u64..=20 { let a = (i % 20).to_f64() * kit.TAU / 20.0; let far = if i % 2 == 0 { 0.3 } else { 0.62 }; line.push(flatly(e, m, r, std.f64.cos(a) * far, std.f64.sin(a) * far)) }
+        "Shards" | "Rising stones" | "Cubes" => for i in 0u64..7 {
+            let (a, far) = (odd_of(seed, i) * kit.PI, 0.5 + odd_of(seed, i + 20) * 0.7)
+            let (x, y, b) = (std.f64.cos(a) * far, std.f64.sin(a) * far, 0.05 + odd_of(seed, i + 40) * 0.06)
+            k.trace(e, [flatly(e, m, r, x - b, y), flatly(e, m, r, x, y + b * 1.4), flatly(e, m, r, x + b, y - b * 0.3), flatly(e, m, r, x - b, y)], 0, 0, 1.7, GRAPHITE)
+        }
+        "Focus lines" | "Speed background" => {
+            let (c, _d) = e.spot(m.point(kit.v3(0.0, 0.0, 0.0)))
+            for i in 0u64..26 {
+                let a = (i.to_f64() + odd_of(seed, i) * 0.8) * kit.TAU / 26.0
+                let from = e.h * (0.42 + odd_of(seed, i + 50) * 0.2)
+                let (x, y) = (std.f64.cos(a), std.f64.sin(a))
+                let v: Vec<(doc.Dot, f64)> = if kind == "Focus lines" { [(doc.dot(c.x + x * from, c.y + y * from), 200.0), (doc.dot(c.x + x * e.w, c.y + y * e.w), 200.0)] } else { let up = e.y + (i.to_f64() + 0.5) / 26.0 * e.h; let at = e.x + odd_of(seed, i) * e.w * 0.6; [(doc.dot(at, up), 200.0), (doc.dot(at + e.w * 0.4, up), 200.0)] }
+                k.trace(e, v, 0, 0, 1.6 + odd_of(seed, i + 9) * 1.6, GRAPHITE)
+            }
+        }
+        _ => {}
+    }
+    if line.len() > 1 { k.trace(e, line, 0, 0, 2.4, GRAPHITE) }
+}
+
+/// Register walking feet to the same held drawing, pivot and measured leg proportions as the rig.
+priv fn pencil_pose(sc: doc.Scene, l: doc.Layer, t: f64, hero: bool) -> (model.Stance, Joints, f64) {
+    let held = fx.held(l, l.fx, t)
+    let walking = parts.step_time(l, held) > 0.0
+    let at = if walking { held } else { t }
+    let size = l.num("size", at, 5.0)
+    let m = parts.world(sc, l, at)
+    let s = if walking {
+        let (hy, thigh, shin, ankle, z) = leg_sizes(hero)
+        let leg = thigh + shin
+        let b = model.Stride { leg: leg * size, middle: kit.v3(0.0, 0.0, z * size),
+            socket: [kit.v3(0.045 / leg, -0.023 / leg, 0.0), kit.v3(-0.045 / leg, -0.023 / leg, 0.0)],
+            drop: [(hy - ankle) / leg; 2] }
+        m = m.mul(kit.M4.shift(b.middle))
+        parts.performed_stride(l, at, b) ?? model.Stance {}
+    } else { parts.stance_now(l, at) }
+    (s, joints(s, m, size, hero), size)
+}
+
+/// A moment of a scene on paper at x, y. True when anybody is in it.
+fn Maker.pencil(mut k: Maker, sc: doc.Scene, t: f64, x: f64, y: f64, w: f64, h: f64) {
+    let _paper = k.add(doc.Mark { id: 0, kind: "shape", look: "swatch", x: x, y: y, w: w, h: h, color: 0xF3F0E8FF })
+    let e = Easel { view: stage.View.new(stage.camera_pose(sc, t), x, y, w, h), x: x, y: y, w: w, h: h }
+    let heads: Vec<Skull> = []
+    let runs: Vec<(kit.V3, kit.V3)> = []
+    for l in sc.layers {
+        if l.name != "Ren" && l.name != "Yoru" || t < l.start || t > l.end { continue }
+        let hero = l.name == "Ren"
+        let (s, j, size) = pencil_pose(sc, l, t, hero)
+        heads.push(j.skull)
+        e.body(heads.len(), s, j, size)
+        let soon = t + 0.2
+        if soon < l.end { let (_s, next, _size) = pencil_pose(sc, l, soon, hero); runs.push((j.hip, next.hip)) }
+    }
+    let n: u64 = 100
+    for l in sc.layers {
+        if l.name != "Stones" || t < l.start || t > l.end || l.num("opacity", t, 100.0) < 1.0 { continue }
+        for i in 0..STONES.len() { if l.part == doc.model_part(STONES[i].0) { k.stone(mut e, parts.world(sc, l, t), l.num("size", t, 1.0), i, n) } }
+        n += 10
+    }
+    // Far away: where the water ends, and the moon.
+    let flat = kit.v3(e.view.fwd.x, 0.0, e.view.fwd.z).unit()
+    let line: Vec<(doc.Dot, f64)> = []
+    for i in 0u64..=12 { let q = kit.Quat.around(kit.v3(0.0, 1.0, 0.0), kit.rad(-54.0 + i.to_f64() * 9.0)).turn(flat); line.push(e.spot(kit.v3(e.view.eye.x + q.x * 400.0, 0.0, e.view.eye.z + q.z * 400.0))) }
+    let plain = false
+    for l in sc.layers {
+        if l.name == "Moon" {
+            let m = parts.world(sc, l, t)
+            let v: Vec<(doc.Dot, f64)> = []
+            for i in 0u64..=48 { let a = i.to_f64() * kit.TAU / 48.0; v.push(e.spot(m.point(kit.v3(std.f64.cos(a) * 15.0, std.f64.sin(a) * 15.0, 0.0)))) }
+            k.trace(e, v, 0, 0, 1.8, FAINT)
+            plain = true
+        }
+    }
+    if plain { k.trace(e, line, 0, 0, 1.8, FAINT) }
+    for l in sc.layers { if l.part == "anime-effect" { k.effect(e, l, pencil_effect(sc, l, t), t) } }
+    k.bodies(e, heads)
+    // Red is movement, as on a layout sheet.
+    for (a, b) in runs {
+        let ((p, d), (q, f)) = (e.spot(a), e.spot(b))
+        let l = p.far(q)
+        if d >= NOWHERE || f >= NOWHERE || l < 26.0 { continue }
+        let (ux, uy) = ((q.x - p.x) / l, (q.y - p.y) / l)
+        let go = std.f64.min(l, 120.0)
+        let tip = doc.dot(p.x + ux * (34.0 + go), p.y + uy * (34.0 + go))
+        k.trace(e, [(doc.dot(p.x + ux * 34.0, p.y + uy * 34.0), 0.0), (tip, 0.0)], 0, 0, 3.6, RED_LEAD)
+        k.trace(e, [(doc.dot(tip.x - ux * 13.0 - uy * 8.0, tip.y - uy * 13.0 + ux * 8.0), 0.0), (tip, 0.0), (doc.dot(tip.x - ux * 13.0 + uy * 8.0, tip.y - uy * 13.0 - ux * 8.0), 0.0)], 0, 0, 3.6, RED_LEAD)
+    }
+}
+/// One of the two alone on paper, turned by some degrees.
+fn Maker.figure(mut k: Maker, hero: bool, plan: str, turn: f64, x: f64, y: f64, w: f64, h: f64) {
+    let e = Easel { view: stage.View.new(stage.Pose { eye: kit.v3(0.0, 2.7, 15.0), target: kit.v3(0.0, 2.5, 0.0), roll: 0.0, fov: 21.0 }, x, y, w, h), x: x, y: y, w: w, h: h }
+    let s = model.stance(plan)
+    let j = joints(s, kit.M4.trs(kit.v3(0.0, 2.5, 0.0), kit.v3(0.0, turn, 0.0), kit.v3(1.0, 1.0, 1.0)), 5.0, hero)
+    e.body(1, s, j, 5.0)
+    k.bodies(e, [j.skull])
+}
+
+/// Board figures have no loaded finger rig. Use the two drawn wrists and the same beam target.
+priv fn pencil_effect(sc: doc.Scene, l: doc.Layer, t: f64) -> kit.M4 {
+    let m = parts.world(sc, l, t)
+    if l.joint == "@palms" { if sc.layer(l.parent) is .Some(up) {
+        let frame = parts.world(sc, up, t)
+        let j = joints(parts.stance_now(up, t), kit.M4.id(), up.num("size", t, 5.0), doc.model_of(up.part) == HERO)
+        m = frame.mul(kit.M4.shift(j.ha[0].lerp(j.ha[1], 0.5))).mul(doc.held(l)).mul(parts.transform(l, t))
+    } }
+    if l.text("kind", t) == "Beam" { if parts.beam_target(sc, l, t) is .Some(target) {
+        if parts.beam_span(m, l.num("size", t, 1.0), target) is .Some((frame, reach)) {
+            let far = std.f64.max(l.num("long", t, 8.0), 0.01)
+            m = frame.mul(kit.M4.scale(kit.v3(reach / far, 1.0, 1.0)))
+        }
+    } }
+    m
+}

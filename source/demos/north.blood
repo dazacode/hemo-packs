@@ -1,0 +1,218 @@
+/// North · A compass changes hands. The layout is 1280 x 720, ink is native HD.
+/// Frames in the charts below are one-based local pictures, including holds.
+namespace demos
+
+priv fn n_ease(f:f64, start:f64, end:f64) -> f64 {
+    let u = kit.clamp((f-start)/(end-start),0.0,1.0)
+    u*u*(3.0-2.0*u)
+}
+
+priv fn n_arc(f:f64, a:f64, b:f64, c:f64) -> f64 { n_ease(f,a,b)-n_ease(f,b,c) }
+
+/// From the first layer down. Faces, lips, fingers and the dial are individually editable.
+priv fn n_layers(cut:u64) -> Vec<str> {
+    if cut == 2 { return ["Grip · Ida","Release · Keeper","Needle","Brass compass","Hand · Ida","Hand · Keeper","Foam","Channel"] }
+    if cut == 1 { return ["Ida · near","Grip · Keeper","Needle","Brass compass","Hand · Keeper","Speech","Brow and eye","Keeper","Oilskin","Pennant","Foam","Harbour"] }
+    let levels: Vec<str> = []
+    if cut == 0 { levels.push("Keeper · near") }
+    else { for z in ["Grip · Ida","Needle","Brass compass","Hand · Ida"] { levels.push(z.clone()) } }
+    for z in ["Fringe","Speech","Eye and brow","Ida","Scarf","Coat","Wind","Terns","Foam","Harbour"] { levels.push(z.clone()) }
+    levels
+}
+
+priv fn n_drawing(cut:u64, level:str, f:f64, poses:bool) -> str {
+    let d = desk.Desk {}
+    if level == "Harbour" || level == "Channel" || level == "Foam" || level == "Terns" || level == "Pennant" {
+        north_water(mut d,cut,level,f)
+    } else if level == "Brass compass" || level == "Needle" || level.starts_with("Hand") || level.starts_with("Grip") || level.starts_with("Release") {
+        north_hands(mut d,cut,level,f,poses)
+    } else if cut == 1 { north_keeper(mut d,level,f) }
+    else { north_ida(mut d,level,f,cut == 3) }
+    doc.cel_pack(d.ink)
+}
+
+// The keys belong to the performance of each cut. On the contact sheet a
+// reader can find the silent thought, the weight change or the next eyeline.
+priv fn n_role(cut:u64,f:u64) -> str {
+    if f==1 { return "Key" }
+    if cut==0 {
+        if f==4 || f==13 || f==25 || f==29 || f==35 { return "Key" }
+        if f==7 || f==10 || f==16 || f==19 || f==22 || f==31 || f==40 { return "Breakdown" }
+        if f==43 { return "Settle" }
+    } else if cut==1 {
+        if f==12 || f==20 || f==23 || f==32 || f==34 || f==40 || f==54 { return "Key" }
+        if f==7 || f==16 || f==27 || f==30 || f==37 || f==46 || f==50 { return "Breakdown" }
+    } else if cut==2 {
+        if f==25 { return "Contact" }
+        if f==31 { return "Release" }
+        if f==55 { return "Settle" }
+        if f==13 || f==41 || f==49 { return "Key" }
+        if f==9 || f==21 || f==29 || f==35 || f==37 || f==45 { return "Breakdown" }
+    } else {
+        if f==10 || f==16 || f==23 || f==28 || f==38 || f==48 { return "Key" }
+        if f==4 || f==7 || f==13 || f==19 || f==33 || f==35 || f==37 || f==43 || f==51 { return "Breakdown" }
+        if f==54 { return "Settle" }
+    }
+    "In-between"
+}
+
+priv fn n_cels(mut p:doc.Project, cut:u64, level:str, frames:u64, poses:bool) -> doc.Layer {
+    let id = p.fresh_id()
+    let len = frames.to_f64()/24.0
+    let l = parts.create("drawing",id,0.0,len) ?? doc.Layer { id,part:"drawing",name:level.clone(),end:len }
+    l.name = level.clone()
+    l.put_base("registration",.Text("Camera"))
+    l.put_base("fps",.Num(24.0))
+    l.put_base("after",.Text("Hide"))
+    if level == "Speech" && cut < 2 {
+        let line = if cut == 0 { "Does it still work?" } else { "It got me home." }
+        l.sheet_key("dialogue",if cut == 0 { 0.5 } else { 0.625 },line,mut p.next_id)
+    }
+    let still = level == "Harbour" || level == "Channel"
+    let f = 1u64
+    while f <= frames {
+        // Read the artist's drawing at every picture. Only the pose study
+        // forces twos. Repeated lines of ink become a hold on that layer.
+        let span = if still { frames } else if poses && level != "Foam" { 2u64 } else { 1u64 }
+        let hold = std.num.min(frames+1-f,span)
+        let ink = n_drawing(cut,level,f.to_f64(),poses)
+        let n = l.cels.len()
+        if n > 0 && l.cels[n-1].ink == ink {
+            l.cels[n-1].hold += hold
+        } else {
+            let role = n_role(cut,f)
+            l.cels.push(doc.Cel { id:p.fresh_id(),name:"$level · $f",role:role.clone(),hold,ink:move ink })
+        }
+        f += hold
+    }
+    if !poses { north_review(mut l,cut,level) }
+    l
+}
+
+priv fn n_audio(mut p:doc.Project, i:u64, cut:u64) {
+    if cut == 3 { return }
+    let row = p.fresh_id()
+    let id = p.fresh_id()
+    if cut < 2 {
+        let ida = cut == 0
+        let who = if ida { "Ida" } else { "Keeper" }
+        let asset = if ida { 904001u64 } else { 904002u64 }
+        let len = if ida { 1.176 } else { 1.28 }
+        p.assets.push(doc.Asset {id:asset,kind:"audio",name:"North · $who",duration:len})
+        p.scenes[i].sound.rows.push(doc.Row {id:row,name:who.clone()})
+        p.scenes[i].sound.cues.push(doc.Cue {id,row,asset,kind:"voice",t:if ida { 0.425 } else { 0.458333333 },len,strip:doc.Strip {pan:if ida { -0.08 } else { 0.08 }}})
+    } else {
+        p.scenes[i].sound.rows.push(doc.Row {id:row,name:"Brass"})
+        p.scenes[i].sound.cues.push(doc.Cue {id,row,t:1.0,len:0.46,make:"formula",code:"knock = band(hiss(), 710, 0.65) * hit(0.038)\nring = osc(1980) * hit(0.065) + osc(3127) * hit(0.13) * 0.24\nknock * 0.8 + ring * 0.25",strip:doc.Strip {gain:-10.0}})
+    }
+}
+
+priv fn n_scene(mut p:doc.Project, cut:u64, poses:bool, frames:u64, name:str, intent:str, layout:str) -> u64 {
+    let i = p.scenes.len()
+    let scene = studio.make_scene(mut p,name,1920,1080,frames.to_f64()/24.0)
+    p.scenes[i].fps = 24
+    p.scenes[i].shadows = false
+    p.scenes[i].physics.on = false
+    p.scenes[i].cam.put_base("ground",.Text("Nothing"))
+    p.scenes[i].brief = doc.Brief { cut:name.clone(),pass:"Composite",intent:intent.clone(),layout:layout.clone(),
+        light:"Last light from the sea. Keep the brass warm and the cliffs cool.",
+        delivery:"$frames pictures on 24 fps paper. Frame numbers restart at each cut." }
+    for level in n_layers(cut) {
+        let l = n_cels(mut p,cut,level,frames,poses)
+        p.scenes[i].layers.push(move l)
+    }
+    n_audio(mut p,i,cut)
+    if cut!=2 {
+        let marks=if cut==0 { [(1u64,"Doubt"),(4,"Find his eyes"),(7,"Blink through the turn"),(13,"Does"),(25,"Round the lips"),(29,"Work"),(43,"Wait for him")] }
+            else if cut==1 { [(1u64,"Answer her look"),(12,"Remember"),(20,"Got"),(23,"Close on M"),(32,"Home"),(40,"Reach towards Ida"),(54,"Match the grip")] }
+            else { [(1u64,"Read the needle"),(10,"Surprise"),(16,"Breathe"),(23,"Smile"),(28,"Look to sea"),(38,"Profile"),(54,"Settle")] }
+        for (f,title) in marks {
+            let id = p.fresh_id()
+            p.scenes[i].flags.push(doc.Flag {id,name:title.clone(),t:(f-1).to_f64()/24.0})
+        }
+    }
+    if cut == 1 {
+        // Once the whole rim clears the frame, the offer must come towards
+        // us. Measure its long diameter even as the face opens up.
+        p.scenes[i].layers[3].store_watches([doc.Watch {kind:"Reach",point:"9",first:40,last:54,limit:45.0}])
+    }
+    if cut == 2 {
+        // Measure the needle's pin and both thumbnail marks against the moving
+        // bezel. A rolling grip permits more play than the centre bearing.
+        let dial = p.scenes[i].layers[3].id
+        p.scenes[i].layers[0].store_watches([doc.Watch {kind:"Pin",point:"mark,6",target:dial,other:"mark,9",first:27,last:31,limit:16.0}])
+        p.scenes[i].layers[1].store_watches([doc.Watch {kind:"Pin",point:"mark,6",target:dial,other:"mark,9",first:21,last:29,limit:16.0}])
+        p.scenes[i].layers[2].store_watches([doc.Watch {kind:"Pin",point:"mark,7",target:dial,other:"mark,9",limit:0.6}])
+        p.scenes[i].layers[3].store_watches([doc.Watch {kind:"Size",point:"mark,2",other:"mark,9",first:11,limit:1.0}])
+        for (f,title) in [(1u64,"Offer"),(13,"Crest"),(25,"Both hands"),(31,"Give way"),(41,"Draw in"),(49,"Check the needle")] {
+            let id = p.fresh_id()
+            p.scenes[i].flags.push(doc.Flag {id,name:title.clone(),t:(f-1).to_f64()/24.0})
+        }
+    }
+    scene
+}
+
+// Follow the case into the insert. Start close to its exit from the
+// reverse, settle for the shared weight, then follow Ida's hand home.
+// Only the Reel camera moves here. The full sheets remain editable.
+priv fn follow_brass(mut p:doc.Project,mut sh:doc.Shot) {
+    sh.zoom=1.43
+    sh.set_sharp_framing(true)
+    let x=doc.Track {prop:"x"}
+    let y=doc.Track {prop:"y"}
+    let zoom=doc.Track {prop:"zoom"}
+    let track:[(u64,f64,f64,f64);4]=[(1,-0.197,-0.095,1.43),(21,0.004,-0.036,1.33),(31,0.004,-0.036,1.33),(54,0.108,-0.085,1.25)]
+    for (f,u,v,w) in track {
+        let t=(f-1).to_f64()/24.0
+        let ease=if f==1 { doc.Ease.Custom{x1:0.33,y1:0.22,x2:0.59,y2:1.0} } else { doc.Ease.Custom{x1:0.36,y1:0.0,x2:0.60,y2:1.0} }
+        x.keys.push(doc.Key {id:p.fresh_id(),t,value:.Num(u),ease:ease.clone()})
+        y.keys.push(doc.Key {id:p.fresh_id(),t,value:.Num(v),ease:ease.clone()})
+        zoom.keys.push(doc.Key {id:p.fresh_id(),t,value:.Num(w),ease})
+    }
+    sh.tracks=[move x,move y,move zoom]
+}
+
+pub fn north() -> doc.Project {
+    let p = doc.Project {name:"North"}
+    let lengths = [48u64,54,56,58]
+    let names = ["01 · Doubt","02 · The crossing","03 · Transfer","04 · A bearing"]
+    let wants = ["Ida looks up from the compass to ask if it works.","The keeper remembers the crossing and offers it.","Both support the brass before he lets the weight go.","Ida sees the needle settle. She trusts it and looks to sea."]
+    let layouts = ["Ida at left, keeper at right. Raise the eyes before the chin.","Reverse past the red scarf. Reach towards the lens, opening the dial to Ida. Show the cuff around the wrist.","Follow the brass into close-up. Her gold cuff enters from the left. Let his blue sleeve leave first.","Back to Ida, a wider frame. Let the scarf lift after she raises her head."]
+    for cut in 0..4 {
+        let scene = n_scene(mut p,cut,false,lengths[cut],names[cut],wants[cut],layouts[cut])
+        let id = p.fresh_id()
+        let sh=doc.Shot {id,scene,len:lengths[cut].to_f64()/24.0}
+        if cut==2 { follow_brass(mut p,mut sh) }
+        p.reel.shots.push(move sh)
+    }
+    p.active = p.scenes[0].id
+    let extra = n_scene(mut p,2,true,56,"Study · From poses",wants[2],layouts[2])
+    let row = p.fresh_id()
+    let surf = p.fresh_id()
+    p.reel.sound.rows.push(doc.Row {id:row,name:"Tide"})
+    p.reel.sound.cues.push(doc.Cue {id:surf,row,make:"formula",len:9.0,seed:71,code:"wash = low(hiss(), 620) + high(low(hiss(), 3800), 850) * 0.22\nwash * (0.21 + 0.08 * osc(0.34) + 0.04 * osc(0.17))",strip:doc.Strip {gain:-14.0,fade_in:0.22,fade_out:0.70}})
+    let alt = p.reel.clone()
+    alt.shots[2].scene = extra
+    let _study = p.add_take(move alt)
+    p.takes[0].name = "Pose study"
+    // Keep the hold that ran long in the timing pass so the trim is auditionable.
+    let rough = p.reel.clone()
+    rough.shots=[]
+    for i in 0..p.reel.shots.len() {
+        let sh=p.reel.shots[i].clone()
+        sh.step=3
+        rough.shots.push(move sh)
+        if i==0 {
+            let id=p.fresh_id()
+            rough.shots.push(doc.Shot {id,scene:p.active,from:1.5,len:0.5,step:3,mute:true})
+        }
+    }
+    rough.sound.cues[0].len = 9.5
+    let _timing = p.add_take(move rough)
+    p.takes[1].name = "Rough timing"
+    p.take_name = "North"
+    north_panels(mut p)
+    p.sync()
+    p.repair()
+    p
+}

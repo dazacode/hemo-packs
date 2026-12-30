@@ -1,0 +1,150 @@
+/// Model sheet and full-figure comparisons. One common scale on all
+/// three pages. The registration cross sits at the base of the neck.
+namespace arrival
+
+const SIZE:f64=0.348
+const NECK_Y:f64=148.0
+const CREAM:u32=0xF4F0E6FF
+
+fn stock(mut d:desk.Desk,width:f64) {
+    d.f(CREAM,"0 0 L1280 0 L1280 720 L0 720")
+    d.f(0xE7E0D3FF,"0 635 L1280 635 L1280 720 L0 720")
+    d.f(0xD6CDBBFF,"0 633 L1280 633 L1280 635 L0 635")
+    for i in 0..11 {
+        let y=41.0+i.to_f64()*59.2
+        d.l(0xBCB09DFF,1.5,"24 $y L34 $y")
+    }
+    for height in [-306.0f64,-114.0,0.0,234.0,404.0,822.0,1261.0,1395.0] {
+        let y=NECK_Y+height*SIZE
+        d.l(if height==0.0 {0xB09487FF} else {0xD7CDBFFF},1.25,"27 $y L$width $y")
+        d.blob(if height==0.0 {0xA14752FF} else {0x9C8C7BFF},28.0,y,2.9,2.9,0.0)
+    }
+}
+
+fn stripe(mut d:desk.Desk,x:f64,y:f64,count:u64) {
+    for i in 0..count {
+        let left=x+13.0*i.to_f64()
+        d.f(0x9B4D4CFF,"$left $y L${left+7.0} $y L${left+4.0} ${y+14.0} L${left-3.0} ${y+14.0}")
+    }
+    d.l(0xBEA486FF,1.5,"${x+50.0} ${y+7.0} L${x+144.0} ${y+7.0}")
+}
+
+pub fn model_sheet() -> Vec<doc.Trace> {
+    let d=desk.Desk {}
+    stock(mut d,937.0)
+    for (i,x) in [(1u64,175.0f64),(2,488.0),(3,794.0)] {
+        stripe(mut d,x-72.0,665.0,i)
+        d.blob(0x55406728,x+9.0,635.0,84.0,7.0,0.0)
+        if i==1 {
+            d.place(0.0,0.0,x,NECK_Y,SIZE,0.0)
+            front_stance(mut d)
+        } else {field_figure(mut d,x,NECK_Y,SIZE,if i==2 {.Profile} else {.Quarter})}
+        d.place(0.0,0.0,0.0,0.0,1.0,0.0)
+    }
+    // Enlargements of the centre part, earrings, gem and open palm.
+    d.f(0x292640FF,"956 0 L1280 0 L1280 720 L956 720")
+    d.f(0xC08C6AFF,"957 0 L960 0 L960 720 L957 720")
+    d.place(0.0,0.0,1117.0,281.0,0.77,0.0)
+    front_face(mut d)
+    field_pin(mut d,0.0,1.0)
+    d.place(760.0,503.0,1094.0,483.0,1.04,-10.0)
+    finger_roll(mut d,86)
+    d.place(0.0,0.0,0.0,0.0,1.0,0.0)
+    d.l(0x75658DFF,1.75,"988 355 L1245 355")
+    d.l(0x75658DFF,1.75,"988 553 L1245 553")
+    let swatches:[u32;12]=[0xD6D2F1FF,0xB6B3E3FF,0x8279AEFF,0x484270FF,VELVET,SEAM,PALE,SKIN,FLUSH,0xB86065FF,GOLD,BRASS]
+    for i in 0..swatches.len() {
+        let x=1009.0+43.0*(i%6).to_f64()
+        let y=604.0+47.0*(i/6).to_f64()
+        d.blob(swatches[i],x,y,15.0,15.0,0.0)
+    }
+    d.ink
+}
+
+fn pose_guide(mut d:desk.Desk,r:Row,x:f64) {
+    d.place(r.neck.x,r.neck.y,x,NECK_Y,SIZE/r.size,0.0)
+    let s=r.size
+    let a=shoe(r,true)
+    let b=shoe(r,false)
+    let n=knee_for(r,a,true)
+    let m=knee_for(r,b,false)
+    let ankle=a.ankle
+    let far=b.ankle
+    for (p,q) in [(r.far_thigh,m),(m,far),(r.far_shoulder,r.other_arm),(r.other_arm,r.other_palm),(r.neck,r.far_shoulder),(r.hip,r.far_thigh)] {
+        d.l(0x8B8DA4FF,44.0*s,"${pt(p)} L${pt(q)}")
+        d.blob(0x666981FF,p.x,p.y,18.0*s,18.0*s,0.0)
+    }
+    d.blob(0x56648732,r.head.x,r.head.y-84.0*s,116.0*s,139.0*s,0.0)
+    d.blob(0x56648732,r.hip.x,r.hip.y,147.0*s,104.0*s,body_lean(r))
+    let chest=across(r.neck,r.hip,0.32)
+    d.blob(0x56648732,chest.x,chest.y,118.0*s,148.0*s,body_lean(r))
+    for (p,q) in [(r.head,r.neck),(r.neck,r.hip),(r.hip,r.thigh),(r.thigh,n),(n,ankle),(r.neck,r.upper),(r.upper,r.arm),(r.arm,r.palm),(r.palm,r.finger)] {
+        d.pen(0x38466AFF,17.0*s,1.0,1.0,"${pt(p)} L${pt(q)}")
+        d.blob(0xA9514BFF,p.x,p.y,17.0*s,17.0*s,0.0)
+        d.blob(CREAM,p.x,p.y,6.5*s,6.5*s,0.0)
+    }
+    for boot in [b,a] {
+        let heel=pt(boot.point(-8.0,41.0))
+        let toe=pt(boot.point(39.0,41.0))
+        d.pen(0x38466AFF,15.0*s,1.0,1.0,"${pt(boot.ankle)} L$heel L$toe")
+        d.blob(0xA9514BFF,boot.ankle.x,boot.ankle.y,18.0*s,18.0*s,0.0)
+    }
+}
+
+fn placed(d:desk.Desk,q:doc.Dot,m:kit.M4) -> doc.Dot {
+    let v=m.point(kit.v3(q.x/parts.CEL_PX,q.y/parts.CEL_PX,0.0))
+    let t=d.dot(640.0+v.x*parts.CEL_PX/1.5,360.0-v.y*parts.CEL_PX/1.5)
+    t.p=q.p
+    t
+}
+
+// Bring each real exposed cel into the model's scale after applying its
+// own peg. This also recovers the knees below the moving camera crop.
+fn layered(mut d:desk.Desk,r:Row,sc:doc.Scene,x:f64) {
+    d.place(r.neck.x,r.neck.y,x,NECK_Y,SIZE/r.size,0.0)
+    let t=sc.seconds(r.f)
+    for i in 0..sc.layers.len() {
+        let l=sc.layers[sc.layers.len()-1-i]
+        if !l.registered() || !parts.exposed(l,sc,t) || l.hidden {continue}
+        let id=l.name.split(" ")[0]
+        if id=="C" || id=="S" {continue}
+        let .Some(j)=parts.exposed_cel(l,t) else {continue}
+        let m=parts.transform(l,parts.sheet_time(l,t))
+        let ink=doc.cel_marks(l.cels[j].ink)
+        let s=std.f64.abs(l.num("sx",t,1.0)*l.num("sy",t,1.0))
+        for tr in mut ink {
+            for p in mut tr.dots {p=placed(d,p,m)}
+            tr.a=placed(d,tr.a,m)
+            tr.b=placed(d,tr.b,m)
+            if tr.is_line() {tr.size*=std.f64.sqrt(s)*SIZE/r.size}
+            d.ink.push(tr.clone())
+        }
+    }
+}
+
+pub fn pose_sheet(sc:doc.Scene,opt:Take,f:u64) -> Vec<doc.Trace> {
+    assert f==10 || f==86
+    let r=take_rows(sc,opt)[f-1]
+    let d=desk.Desk {}
+    stock(mut d,1256.0)
+    for (i,x) in [(1u64,199.0f64),(2,631.0),(3,1052.0)] {
+        stripe(mut d,x-72.0,665.0,i)
+        d.blob(0x55406728,x+24.0,634.0,88.0,7.0,0.0)
+    }
+    pose_guide(mut d,r,199.0)
+    layered(mut d,r,sc,631.0)
+    field_figure(mut d,1052.0,NECK_Y,SIZE,if f==10 {.Passing} else {.Reach})
+    d.ink
+}
+
+/// Render the exact artwork used on the three last Sketch boards as
+/// isolated cels for review. The default project remains the film.
+pub fn study_cels(mut p:doc.Project,opt:Take) {
+    let l=paper(mut p,"Studies · Model, pass, reach")
+    cel(mut l,mut p.next_id,1,"Key","Front, profile and three quarters.",model_sheet())
+    for f in [10u64,86u64] {
+        let art=pose_sheet(p.scenes[0],opt,f)
+        cel(mut l,mut p.next_id,1,"Key","F$f. Guide, exposed layers and single drawing.",art)
+    }
+    front(mut p,move l)
+}

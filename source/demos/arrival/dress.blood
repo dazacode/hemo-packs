@@ -1,0 +1,188 @@
+namespace arrival
+
+const NIGHT: u32 = 0x211E38FF
+const SHADOW: u32 = 0x151329FF
+const BLUE: u32 = 0x3C3C5EFF
+const VELVET: u32 = 0x302D4BFF
+const SEAM: u32 = 0x121126FF
+const SEAGLASS: u32 = 0x9198D4FF
+const BRASS: u32 = 0xE79C56FF
+const GOLD: u32 = 0xFFE7A2FF
+
+fn thread(mut d:desk.Desk,x:f64,y:f64,w:f64,h:f64) {
+    let x1 = x-w
+    let x2 = x+w
+    let y1 = y-h
+    let y2 = y+h
+    d.f(GOLD,"$x $y1 Q$x $y $x2 $y Q$x $y $x $y2 Q$x $y $x1 $y Q$x $y $x $y1")
+}
+
+fn ivory() -> u32 { 0xFFDCAFEE }
+
+// Shoulder travel and breath have separate spacing. The shoulder goes up
+// before she draws back. Air stays in the chest until the light has landed,
+// then the sharp folding under her arm eases out over the next few drawings.
+@derive(Copy)
+struct Tailor {
+    shoulder:f64
+    rise:f64
+    chest:f64
+    dart:f64
+    clasp:f64
+    swallow:f64
+}
+
+fn cloth(f:u64) -> Tailor {
+    let armhole = cue([
+        (1,1.0,2.0),(7,4.0,-2.0),(13,-7.0,3.5),(19,-13.0,4.0),(25,-2.0,1.0),
+        (31,7.0,-2.0),(37,12.0,4.0),(43,16.0,0.0),(49,19.0,-4.0),(55,14.0,-2.0),
+        (58,9.0,2.0),(61,-3.0,14.0),(64,-6.0,13.0),(67,0.0,7.0),(73,9.0,1.0),
+        (80,10.0,4.0),(86,6.0,5.0),(92,4.0,-2.0),(98,7.0,5.0),(104,9.0,8.0),
+        (110,5.0,3.0),(118,0.0,0.0),(122,-1.0,-3.0),(126,-2.0,-1.0),(134,0.0,4.0),
+        (142,-4.0,2.0),(150,-6.0,0.0),(154,-4.0,5.0),(162,-1.0,9.0),(168,-3.0,4.0),
+        (172,-9.0,0.0),(178,-21.0,-6.0),(182,-27.0,-10.0),(190,-25.0,-1.0),
+        (198,-24.0,1.0),(210,-27.0,-5.0),(216,-26.0,-4.0)],f)
+    let tuck = cue([
+        (1,0.0,-3.0),(7,-2.0,-7.0),(13,4.0,3.0),(19,1.0,6.5),(25,3.0,2.0),
+        (31,2.0,-3.0),(37,-1.0,-5.0),(43,-4.0,3.0),(49,-3.0,0.0),(55,-5.0,3.0),
+        (58,-4.0,4.0),(61,4.0,8.0),(64,9.0,12.0),(67,7.0,9.0),(73,3.0,2.0),
+        (80,5.0,5.0),(86,6.0,9.0),(92,1.0,3.0),(96,0.0,4.0),(104,4.0,12.0),
+        (110,2.0,4.0),(118,0.0,0.0),(122,-3.0,-5.0),(126,-5.0,-7.0),(134,0.0,1.0),
+        (142,4.5,2.0),(150,1.0,-1.0),(154,2.5,3.0),(162,8.0,7.0),(168,7.0,5.0),
+        (172,4.0,1.0),(180,-2.0,-11.0),(184,-5.0,-12.0),(190,0.5,-8.0),
+        (198,5.0,-5.0),(204,2.0,-6.0),(210,-1.5,-10.0),(216,-2.0,-9.0)],f)
+    let pin = cue([
+        (1,1.0,0.0),(7,-3.0,-2.0),(13,-2.0,1.0),(19,3.0,-1.5),(25,1.0,2.0),
+        (31,-3.0,0.0),(37,0.0,-2.0),(43,4.0,1.0),(49,3.0,0.0),(55,5.0,-2.0),
+        (58,3.0,0.0),(61,-3.0,3.5),(64,-5.0,6.0),(67,-1.0,3.0),(73,2.0,0.0),
+        (80,4.0,2.0),(86,5.0,3.0),(92,3.0,-1.0),(100,5.0,1.0),(104,6.0,3.5),
+        (110,3.0,1.0),(118,0.0,0.0),(122,1.0,-3.0),(126,3.0,-1.5),(134,4.0,1.0),
+        (142,2.0,2.0),(150,0.0,-2.0),(154,2.0,1.0),(160,4.0,4.5),(168,0.0,3.0),
+        (174,-2.0,0.0),(182,-6.0,-4.0),(190,-5.0,0.0),(198,-3.0,2.0),
+        (210,-5.0,-1.5),(216,-4.0,-2.0)],f)
+    Tailor {shoulder:armhole.x,rise:armhole.y,chest:tuck.x,dart:tuck.y,clasp:pin.x,swallow:pin.y}
+}
+
+fn coat_cel(mut d:desk.Desk,f:u64) {
+    let c = cloth(f)
+    let (s,u,t,a) = (c.shoulder,c.rise,c.chest,c.dart)
+    let b = 424.0+0.42*s
+    let n = 342.0-0.43*u
+    let flank = 377.0+0.71*s
+    let under = 442.0+s*0.6
+    let bust = 606.0+t
+    let peak = 487.0-u*0.36-t*0.7
+    let tuck = 579.0+a
+    let waist = 604.0+a*0.32
+    // The collar and sash overlap two other independent levels. Continue the
+    // lining under the nape and down over the tops of the hanging pleats.
+    d.f(SHADOW,"428 352 L440 322 Q463 319 502 341 L514 376 L442 392")
+    d.f(SHADOW,"393 571 Q487 587 605 568 L617 605 L570 619 L401 611")
+    let back = "C${392.0+s*0.1} 560 ${368.0+s*0.4} ${502.0-u} $flank ${417.0-u} Q${379.0+s*0.68} ${371.0-u} $b $n"
+    let front = "Q${528.0+c.clasp} ${375.0-c.swallow} ${553.0+t*0.42} ${393.0-u*0.4} C${574.0+t*0.6} ${410.0-u*0.6} ${603.0+t} ${464.0-t} $bust $peak Q${611.0+t} ${502.0-t*0.5} ${604.0+t*0.5} 525"
+    d.s(NIGHT,SEAM,2.7,"$b $n Q460 341 501 356 $front L$waist 573 L610 586 Q519 617 396 603 $back")
+    d.f(SHADOW,"${b-9.0} ${n+2.0} L${465.0+s*0.55} ${416.0-u} L$under ${512.0-u} L${527.0+a} 588 L453 600 L395 592 Q395 565 389 532 Q${356.0+s*0.77} ${369.0-u} ${b-9.0} ${n+2.0}")
+    d.f(VELVET,"477 360 Q${551.0+t*0.5} ${369.0-c.swallow} ${597.0+t} ${461.0-t} L${570.0+a*0.7} ${507.0-u} L${530.0+a} ${473.0-u} L${537.0+a*0.5} ${453.0-u} L${502.0+c.clasp} ${440.0-u*0.5}")
+    d.f(BLUE,"${518.0+c.clasp} ${375.0-c.swallow} Q${548.0+t*0.45} ${393.0-u*0.6} ${563.0+t*0.8} ${422.0-t} L${554.0+t} ${423.0-t} L${567.0+t} ${448.0-u}")
+    d.l(SEAM,2.1,"471 366 Q${547.0+c.clasp} ${417.0-c.swallow} ${561.0+t} ${447.0-u} Q${603.0+t} ${504.0-t} $tuck 585")
+    d.l(0x696997FF,1.5,"${442.0+s*0.46} ${373.0-u} C${473.0+s*0.7} ${470.0-u} ${468.0+a} 545 457 596")
+    d.pen(0x99BBEDFF,3.5,0.97,0.12,"$flank ${417.0-u} C${368.0+s*0.4} ${502.0-u} ${392.0+s*0.1} 560 396 603")
+    d.l(ivory(),2.35,"${544.0+t*0.35} ${389.0-u*0.35} Q${619.0+t} ${449.0-u} ${605.0+t*0.5} 523")
+    // The raised arm gathers satin under the dart. Drop the crease when the
+    // slack is gone. On the last breath it hangs down past the blue piping.
+    if a>1.0 {
+        d.f(0x34304FFF,"${under-6.0} ${534.0-u} L${455.0+a} ${521.0-u} Q${469.0+a} 527 ${485.0+a*3.0} ${532.0-u} L${474.0+a} ${538.0-u} L${453.0+a} ${528.0-u}")
+        d.i(1.35,"${under+6.0} ${534.0-u} Q${466.0+a} ${525.0-u} ${476.0+2.0*a} ${534.0-u}")
+    } else if a < -2.0 {
+        d.f(0x2D2846FF,"${under-11.0} ${429.0-u} Q${under-1.0} 470 ${473.0+a*2.0} ${504.0-a} L${under-4.0} 484")
+        d.l(0x514E72FF,1.45,"${under-15.0} ${437.0-u} Q${under-10.0} 461 ${460.0+2.0*a} 492")
+    }
+    // The cloth folds back over the bottom edge of the ribs. The little
+    // triangular break shifts as she inhales, just above the rigid sash.
+    d.f(0x100E2BB8,"${under+29.0} 510 Q${530.0+a} ${555.0-a} ${597.0+t} 521 L${577.0+t} ${542.0-a} L590 538 Q${549.0+a} 570 ${under+38.0} 532")
+    d.f(0x15132BCE,"412 553 L${477.0+a} 582 L465 571 Q${541.0+t} 602 599 560 L604 579 Q509 619 412 587")
+    d.l(0x5F5674FF,1.65,"${531.0+a} 577 Q${572.0+a} 570 593 551")
+    // This catch stays fixed on the sash as the seams turn across it.
+    d.s(0x2E2846FF,SEAM,1.5,"391 585 Q${503.0+a} ${612.0-t*0.5} 608 573 L618 598 Q526 638 396 610")
+    d.l(0x977467FF,1.9,"399 606 Q506 632 610 593")
+}
+
+fn neck_cel(mut d:desk.Desk,f:u64) {
+    let c = cloth(f)
+    let (x,y) = (c.clasp,c.swallow)
+    let (u,t) = (c.rise,c.chest)
+    let root = 424.0+0.42*c.shoulder
+    let lip = 500.0+x
+    let knot = 370.0-y
+    d.f(0x100C25B0,"$root 361 L${lip+19.0} 378 L${lip+23.0} 408 L${lip-15.0} 425 L${lip-25.0} 397")
+    // The back of the collar is held by the shoulder, the point by the
+    // little clasp. Keep the turn under her chin small when she swallows.
+    d.s(0x29253FFF,SEAM,1.8,"$root ${347.0-u*0.4} Q439 ${327.0-u*0.15} 443 ${322.0-u*0.18} C457 ${343.0-y} ${486.0+x} 349 $lip $knot L${lip+6.0} ${knot-8.0} ${lip+8.0} ${knot-22.0} L${lip+19.0} ${knot-7.0} L${lip+18.0} ${knot+28.0} L${lip-14.0} ${knot+42.0} L${457.0+x} ${376.0-y}")
+    d.f(0x565076FF,"${435.0+c.shoulder*0.2} ${342.0-u*0.4} L443 ${326.0-u*0.18} L450 ${338.0-y} L${lip-15.0} ${knot-1.0} L454 ${352.0-y}")
+    d.f(0x191730FF,"${root+8.0} ${349.0-u*0.4} Q468 349 ${lip-1.0} ${knot+20.0} L${lip-2.0} ${knot+4.0} Q${lip+15.0} ${knot-3.0} ${lip+7.0} ${knot-16.0} L${lip+16.0} ${knot+4.0} L${lip+11.0} ${knot+34.0} L${lip-14.0} ${knot+30.0}")
+    d.pen(0xEDB777FF,2.0,0.3,1.0,"443 ${325.0-u*0.18} Q450 ${341.0-y} ${476.0+x*0.7} ${352.0-y} Q${lip-5.0} ${knot-8.0} ${lip-1.0} $knot L${lip+5.0} ${knot-8.0} L${lip+8.0} ${knot-19.0}")
+    d.l(0xFFE9BFFF,1.1,"457 ${342.0-y} Q${lip-4.0} ${knot-10.0} ${lip-1.0} ${knot+2.0}")
+    d.l(0x867C9EFF,1.2,"${444.0+c.shoulder*0.2} ${345.0-u*0.35} Q${475.0+x} ${357.0-y} ${lip-8.0} ${knot+7.0}")
+    d.f(0x3A3453FF,"${lip-23.0} ${knot-2.0} Q${lip+1.0} ${knot+23.0} ${lip+29.0} ${knot+13.0} L${548.0+t} ${424.0-u} Q${529.0+t} ${407.0-u*0.3} ${489.0+x} ${419.0-y}")
+    let trim = 527.0+0.5*(x+t)
+    let apex = 427.0-u*0.68-y*0.32
+    d.l(0xE4B27EFF,1.3,"${lip+1.0} ${knot+30.0} Q${trim+1.0} ${apex+12.0} ${533.0+t} ${458.0-u}")
+    thread(mut d,trim,apex,5.0,9.0)
+    d.l(0xA397C2FF,1.3,"${lip+18.0} ${knot+23.0} Q${541.0+t} ${416.0-u} ${555.0+t} ${443.0-u}")
+    d.l(0xA397C2FF,1.7,"${lip+18.0} ${knot+30.0} Q${531.0+t} ${425.0-u} ${551.0+t} ${442.0-u}")
+    d.l(0x584C70FF,1.4,"${lip+10.0} ${knot+45.0} L${540.0+t} ${459.0-u}")
+    // Rigid faceted stone, all one pin. The threads turn around it.
+    d.place(469.0,371.0,640.0+x,360.0-y,1.0,0.0)
+    d.s(0xE9B686FF,0x372443FF,2.1,"489 373 L501 383 L513 375 L512 391 L505 398 L508 411 L499 402 L493 411 L494 399 L482 389")
+    d.s(0x792951FF,0x9C5148FF,1.2,"487 388 L501 384 L509 389 L501 401")
+    d.f(0xE65768FF,"491 390 L501 388 L500 398")
+    d.blob(0xFFDEA5FF,498.0,389.0,3.1,1.7,-23.0)
+}
+
+fn weight_cel(mut d:desk.Desk,f:u64) {
+    // The brass drop swings from the belt loop with a fixed link length.
+    // The silk end follows later. Both settle back into the contact pose.
+    let swing = cue([
+        (1,-3.0,6.0),(5,9.0,0.0),(9,14.0,-10.0),(13,2.0,-14.0),(17,-12.0,-2.0),
+        (21,-8.0,11.0),(25,10.0,7.0),(29,14.0,-5.0),(33,2.0,-11.0),
+        (37,-14.0,-2.0),(41,-19.0,12.0),(45,-4.0,19.0),(49,10.0,4.0),
+        (53,3.0,-8.0),(57,-5.0,-2.0),(61,-13.0,3.0),(65,-19.0,16.0),
+        (69,-4.0,22.0),(73,12.0,6.0),(77,10.0,-11.0),(81,-1.0,-8.0),
+        (85,-8.0,6.0),(89,4.0,8.0),(93,6.0,-5.0),(97,-6.0,-4.0),
+        (101,-11.0,8.0),(105,-4.0,10.0),(109,5.0,-3.0),(113,2.0,-4.0),
+        (117,0.0,0.0),(119,0.0,0.0),(123,5.0,2.0),(127,2.0,-5.0),
+        (131,-5.0,-1.0),(137,-2.0,5.0),(143,1.0,2.0),(147,1.0,-1.0),
+        (151,3.0,-1.0),(155,9.0,-7.0),(159,4.0,-10.0),(163,-10.0,1.0),
+        (167,-12.0,9.0),(171,-1.0,12.0),(176,14.0,2.0),(181,9.0,-12.0),
+        (186,-9.0,-5.0),(192,-4.0,8.0),(200,4.0,2.0),(210,-1.0,-2.0),(216,0.0,0.0)],f)
+    let x = swing.x
+    let y = swing.y
+    let a = offset(doc.dot(509.0,626.0),-27.0,31.0,1.0,x)
+    let dx = a.x-482.0
+    let dy = a.y-657.0
+    d.place(469.0,371.0,640.0,360.0,1.0,0.0)
+    d.l(0xE3BC81FF,1.6,"509 621 L509 626 Q${487.0+dx*0.57} ${642.0+dy*0.56} ${a.x} ${a.y}")
+    d.blob(0xE3BC81FF,509.0,622.0,2.0,2.5,0.0)
+    d.place(469.0,371.0,640.0+dx,360.0+dy,1.0,0.0)
+    d.l(0xBF96BCFF,1.3,"480 681 C${504.0+y*0.6} ${709.0-y*0.22} ${514.0+y*0.7} ${694.0-y*0.45} ${520.0+y} ${721.0-y*0.3}")
+    d.s(0x754450FF,SEAM,1.0,"469 668 L482 656 L493 669 L479 683")
+    d.s(0xF3B776FF,0x3F2A40FF,1.2,"471 668 L482 659 L490 669 L479 680")
+    d.f(0x8F4168FF,"475 668 L482 663 L486 669 L480 676")
+    d.blob(GOLD,478.0+0.095*x,666.0+0.04*y,1.8,1.8,0.0)
+}
+
+fn pendant_level(mut p:doc.Project,rows:Vec<Row>) {
+    let l = paper(mut p,"A8 · Sash pendant")
+    let next = FIRST
+    for r in rows {
+        let f = r.f
+        peg(mut l,mut p.next_id,f,r.neck,r.size,r.size,body_lean(r))
+        if f<next {continue}
+        let d = desk.Desk {}
+        weight_cel(mut d,f)
+        next = f+1
+        let role = match f {1|41|65|117|167=>"Key",21|49|73|103|123|155=>"Breakdown",113|131|147=>"Settle",_=>"In-between"}
+        cel(mut l,mut p.next_id,next-f,role,"",d.ink)
+    }
+    front(mut p,move l)
+}

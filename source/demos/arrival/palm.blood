@@ -1,0 +1,50 @@
+/// The contact drawing. Value shapes separate the near thumb, pads,
+/// palm and the far fingers. Light changes as the visitor leaves.
+namespace arrival
+
+fn contact_hand(mut d:desk.Desk, warm:bool) {
+    let lit = if warm { 0xFFF2C1FF } else { 0xFFE5CEFF }
+    let halftone = if warm { 0xFFCA92FF } else { 0xE7A995FF }
+    let shade = if warm { 0xDC7B67FF } else { 0xB87179FF }
+    let under = 0x9A5969FF
+    let outline = 0x552E42FF
+    // Four fingers spread a little as the light slips between them.
+    let little = "787 483 Q818 478 842 464 Q848 461 855 465 C857 473 826 487 794 497"
+    d.s(halftone,outline,1.55,little)
+    let ring = "783 482 Q813 479 835 471 L865 457 Q878 453 879 460 Q877 466 868 472 Q837 493 787 503"
+    d.s(0xF4AC88FF,outline,1.7,ring)
+    let middle = "791 486 L834 476 L879 459 C890 453 895 462 888 468 L856 490 L806 509 L779 508"
+    d.s(0xFFD0A4FF,outline,1.65,middle)
+    let index = "675 473 Q706 483 732 476 Q750 471 770 476 Q799 487 826 481 Q847 476 862 469 Q874 466 875 473 Q875 479 854 490 L826 503 Q791 521 755 516 L712 520 L676 528"
+    d.s(lit,outline,1.95,index)
+    // One step of shadow, then a narrow warm bounce from the fingers.
+    d.f(halftone,"686 491 Q708 501 747 499 L765 507 Q807 501 819 487 Q841 483 854 473 C847 485 817 502 800 511 Q780 516 746 516 L700 525")
+    d.f(shade,"680 475 Q720 497 740 500 Q756 504 781 508 L762 515 L700 522 L684 526")
+    d.f(under,"676 472 L716 477 L721 484 Q733 496 744 496 L732 498 L754 510 L713 516 L677 529")
+    d.l(0xB75652FF,1.45,"773 483 Q790 491 798 488")
+    d.l(0xC45B57FF,1.5,"789 502 Q798 491 813 488")
+    d.l(0xBF6061FF,1.0,"819 481 Q818 486 822 490")
+    d.l(0xBF6061FF,1.6,"837 477 L841 481")
+    d.l(LIT,2.3,"727 479 Q747 472 765 476 Q784 480 802 480")
+    // The thumb flexes second. The gap is deliberate.
+    d.f(0xF7B88EFF,"716 493 Q733 494 743 500 L771 502 Q785 506 781 513 Q778 519 768 518 L741 520 L714 515")
+    d.pen(outline,1.9,0.2,0.1,"726 492 Q744 501 761 501 C784 500 785 514 776 516 Q755 522 736 518")
+    d.l(0xB55E64FF,1.7,"760 501 Q754 506 761 510")
+    d.f(0xFFF7DAFF,"745 498 L766 502 Q778 502 779 510 Q770 505 753 506")
+}
+
+fn hand_acting(mut d:desk.Desk,f:u64) {
+    if f<55 || f>=183 {
+        if (f>=9 && f<17) || (f>=33 && f<41) || f>=187 { loose_hand(mut d,false) }
+        else { resting_hand(mut d,false) }
+    } else if f<60 { loose_hand(mut d,true) }
+    else if f<61 { gather_hand(mut d) }
+    else if f<77 { fist_key(mut d,f) }
+    else if f<79 { fist_turn(mut d) }
+    else if f<92 { finger_roll(mut d,if f<86 {f} else if f<88 {86} else {90}) }
+    else if f<122 { contact_hand(mut d,f>=105) }
+    else if f<175 { follow_hand(mut d,f,false) }
+    else if f<177 { finger_roll(mut d,86) }
+    else if f<179 { finger_roll(mut d,90) }
+    else { loose_hand(mut d,true) }
+}

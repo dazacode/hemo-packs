@@ -1,0 +1,45 @@
+/// Writes an example as a project file: blood run tools/dump -- KEY > file.
+/// Every example has to come out byte for byte as it was: blood run tools/dump -- --check compares them all with golden.sha256.
+/// --recipe prints the shot list of Last ferry, tools/cast/courier.json.
+/// After a change that is meant: --write. The new file is a new version of that example then (docs/guides/demos.md in hemo).
+namespace dump
+
+priv const GOLDEN: str = "tools/dump/golden.sha256"
+priv const KEYS: [str; 18] = ["anime", "arrival2", "blank", "city", "corner", "draw", "drawn", "fair", "ferry", "launch", "messages", "north", "orbit", "pencil", "quiet", "record", "show", "visit"]
+
+priv fn mark(text: str) -> str {
+    let digits = "0123456789abcdef"
+    let out = ""
+    for b in std.crypto.sha256(std.bytes.of_str(text).view_of()) { out.push_byte(digits.byte((b >> 4).to_u64())); out.push_byte(digits.byte((b & 15).to_u64())) }
+    out
+}
+priv fn line(key: str) -> str { "${mark(doc.save(demos.starter(key)))}  $key.json" }
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let words = std.os.args()
+        if words.len() != 1 {
+            std.sys.Stdio.eprintln("Usage: blood run tools/dump -- KEY | --check | --write | --recipe")
+            return 1
+        }
+        if words[0] == "--recipe" { std.sys.Stdio.write_out(cast.ferry())?; return 0 }
+        if words[0] == "--write" {
+            let all = ""
+            for k in KEYS { all.push(line(k)); all.push("\n") }
+            std.sys.Fs.write_atomic(GOLDEN, std.bytes.of_str(all).view_of())?
+            std.sys.Stdio.write_out("Wrote $GOLDEN\n")?
+            return 0
+        }
+        if words[0] == "--check" {
+            let known = std.text.from_utf8_lossy(std.sys.Fs.read(GOLDEN)?)
+            let lines = known.trim().split("\n")
+            let bad: u64 = 0
+            for k in KEYS { let ok = lines.contains(line(k)); std.sys.Stdio.write_out("$k.json: ${if ok { "OK" } else { "FAILED" }}\n")?; if !ok { bad += 1 } }
+            if lines.len() != KEYS.len() { std.sys.Stdio.eprintln("$GOLDEN names ${lines.len()} examples, there are ${KEYS.len()}."); return 1 }
+            if bad > 0 { std.sys.Stdio.eprintln("$bad of ${KEYS.len()} examples have changed.") }
+            return if bad == 0 { 0 } else { 1 }
+        }
+        std.sys.Stdio.write_out(doc.save(demos.starter(words[0])))?
+        0
+    }
+}

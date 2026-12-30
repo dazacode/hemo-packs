@@ -1,0 +1,93 @@
+namespace demos
+
+fn arrival_timing(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81005}
+    k.heading("05","EXPOSURE SHEET","Spend one frame on the flinch")
+    let beats:[(u64,str);4] = [(58,"Anticipation"),(60,"Lift"),(61,"Smear"),(62,"Catch")]
+    for i in 0..beats.len() {
+        let x = i.to_f64()*284.0
+        let (f,name) = beats[i]
+        k.study(sc,f,"B2",name,"paper",x,116.0,268.0,248.0,505.0,331.0,268.0)
+        k.lettered(x,379.0,268.0,20.0,if f==61 {ARRIVAL_APRICOT} else {ARRIVAL_LILAC},"F$f   $name")
+    }
+    let holds:[(u64,u64);8] = [(58,1),(59,1),(60,1),(61,1),(62,2),(64,3),(67,3),(70,3)]
+    for (f,len) in holds {
+        let x = (f-58).to_f64()*75.0
+        let color = if f==61 {ARRIVAL_APRICOT} else if len==1 {0xF1EBDBFF} else if len==2 {0xB3DADBFF} else {ARRIVAL_LILAC}
+        let _cell = k.shape("swatch",x,432.0,len.to_f64()*75.0-5.0,39.0,color,if len==1 {"F$f"} else {"F$f    ×$len"})
+    }
+    k.lesson(0.0,497.0,535.0,"B2   Read the spacing","F58 to F61 each get one frame. The smear carries the fingers up the arc. F62 holds for two frames, then F64 for three.")
+    k.lesson(572.0,497.0,548.0,"Choose the in-between","A breakdown decides where the wrist turns. Tween matching contours. Redraw the hand when fingers cross or the palm flips.")
+    k.endnote(670.0,"Step through F60–62 on B2. To try a new in-between, pick a held drawing in Sheet, then open Poses.")
+    k.list
+}
+
+fn arrival_acting(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81006}
+    k.heading("06","ACTING","The eyes get there first")
+    let heads:[(u64,str,f64,f64,f64);6] = [
+        (27,"Notice",520.0,129.0,173.0), (70,"Recoil",464.0,153.0,210.0),
+        (119,"Focus",469.0,209.0,451.0), (122,"Blink",482.0,226.0,461.0),
+        (137,"Smile",521.0,216.0,476.0), (169,"Follow",484.0,241.0,542.0)
+    ]
+    for i in 0..heads.len() {
+        let (f,name,cx,cy,w) = heads[i]
+        let x = (i%3).to_f64()*247.0
+        let y = 116.0+(i/3).to_f64()*266.0
+        k.study(sc,f,if f==169 {"A1"} else {"A2"},name,"paper",x,y,230.0,210.0,cx,cy,w)
+        k.lettered(x,y+220.0,230.0,18.0,ARRIVAL_LILAC,"F$f    $name")
+    }
+    k.lesson(766.0,116.0,354.0,"Lead with the gaze","Let the eyes catch the light while the feet finish walking. Rotate the face through new cheek, ear and jaw shapes.")
+    k.lesson(766.0,320.0,354.0,"Delay the smile","Land at F119. Close the eyes at F122, then lift the cheek. Give the audience a moment to register the change.")
+    k.lettered(766.0,540.0,350.0,19.0,ARRIVAL_MIST,"A1 turns. A2 acts. On A6, a spring delays the hair tips and earring.")
+    k.endnote(668.0,"Check the turn against the coat. The closer hand can grow in perspective without enlarging her face.")
+    k.list
+}
+
+fn arrival_cloth(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81007}
+    k.heading("07","COSTUME","One coat from shoulder to wrist")
+    let passes:[(str,str,str);4] = [("base","A","Bodice"),("cast","A7","Cast shadow"),("cloth","B","Sleeve and cuff"),("thread","B3","Gold thread")]
+    for i in 0..passes.len() {
+        let (mode,id,name) = passes[i]
+        let x = i.to_f64()*284.0
+        k.study(sc,119,id,name,mode,x,119.0,268.0,250.0,545.0,529.0,566.0)
+        k.lettered(x,385.0,268.0,19.0,ARRIVAL_LILAC,"$id    $name")
+    }
+    k.lesson(0.0,450.0,524.0,"Anchor the fabric","Run one outline around the elbow. Bunch the inside fold as the arm closes. The lining sits behind the hand. The trim crosses in front.")
+    k.lesson(570.0,450.0,550.0,"Cast onto the coat","Pin the shadow at the shoulder. Let it spread as the cuff lifts away. Clip it to the bodice and skirt. The knee pushes the hem up below.")
+    k.endnote(648.0,"All four studies use F119. In Scene, hide A7 and show it again to see what separates the sleeve from the chest.")
+    k.list
+}
+
+fn arrival_light(sc:doc.Scene,next:bool) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81008}
+    k.heading("08","COLOUR AND COMPOSITE","Give the light somewhere to land")
+    let lights:[(u64,str,f64,f64);3] = [(105,"Approach",815.0,412.0),(119,"Contact",769.0,493.0),(152,"Release",822.0,492.0)]
+    if next {lights=[(105,"Approach",795.0,358.0),(119,"Contact",773.0,456.0),(152,"Release",812.0,449.0)]}
+    for i in 0..lights.len() {
+        let (f,name,cx,cy) = lights[i]
+        let x = i.to_f64()*380.0
+        k.study(sc,f,"C",name,"light",x,116.0,360.0,254.0,cx,cy,407.0)
+        k.lettered(x,386.0,360.0,20.0,ARRIVAL_LILAC,"F$f    $name")
+    }
+    let colors:[u32;10] = [0x17152CFF,0x353251FF,0x485885FF,0x617EB0FF,0x9ED5F4FF,0xA694CBFF,0xD5928EFF,0xFFAB39FF,0xFFD468FF,0xFFFACCFF]
+    for i in 0..colors.len() {let _chip=k.shape("swatch",i.to_f64()*112.5,440.0,107.0,38.0,colors[i],"")}
+    k.lesson(0.0,508.0,535.0,"Cold platform, warm palm","Keep the station lights blue. Put amber on the fingers, cuff and chin. The brightest mark is small enough to follow.")
+    k.lesson(574.0,508.0,546.0,"Separate the passes","C carries wings and glow. The reflected light is painted into nearby cels. If the firefly moves, check the skin and cloth too.")
+    k.endnote(695.0,"At F119 the wings close, then rebound. By F159 the warm reflection has faded.")
+    k.list
+}
+
+fn arrival_finish(sc:doc.Scene) -> Vec<doc.Mark> {
+    let k = Maker {next:1,seed:81009}
+    k.heading("09","REEL","Hold the smile after the light leaves")
+    k.study(sc,205,"A2","Last look","night",0.0,112.0,569.0,372.0,562.0,335.0,1090.0)
+    k.lettered(0.0,508.0,560.0,21.0,ARRIVAL_LILAC,"F205    Return to the face.")
+    k.lettered(0.0,553.0,552.0,20.0,ARRIVAL_MIST,"Watch it once without stopping. Can you tell why she smiled, even in silence?")
+    k.lesson(617.0,112.0,503.0,"1    Check the cut","In Scene, run Check cut. Look for changes in head size against the coat and a missing sash pendant. Then step through each foot plant.")
+    k.lesson(617.0,311.0,503.0,"2    Review the rhythm","Play Reel from the start. Watch her eyes, the quick recoil and the pause on the hand. Use Wipe to compare the six storyboard poses.")
+    k.lesson(617.0,514.0,503.0,"3    Save and export","Use Projects → Export for editable cels. In Reel, open Export, check the shot and choose MP4 at Full for the silent 1920 × 1080 film.")
+    k.endnote(704.0,"One shot    /    216 frames    /    24 fps    /    9 seconds        ·        Make another copy from Examples to try a different take.")
+    k.list
+}

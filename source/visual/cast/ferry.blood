@@ -1,0 +1,216 @@
+/// Last ferry, in one-based recipe frames. After a change write its editable copy again:
+/// python3 source/run.py recipe. source/run.py puts this file beside hemo's package cast.
+namespace cast
+
+pub fn ferry() -> str {
+    """
+    {
+      "title": "Last ferry",
+      "width": 1920, "height": 1080, "fps": 24,
+      "shots": [
+        {
+          "name": "01   A light across the water",
+          "frames": 56, "bg": "#222943",
+          "intent": "Her eyes catch a light first. The shoulders stay still as she turns and recognizes the ferryman.",
+          "cameras": [
+            {"name":"Lantern close-up", "props":{"ground":"Nothing","ty":0.15,"fov":30},
+             "tracks":{"x":[[1,-2.6],[56,0.2]],"z":[[1,20.6],[56,18.7]],"tx":[[1,-0.2],[56,-0.68]]}}
+          ],
+          "layers": [
+            {"part":"cel-portrait", "name":"Mira · recognition",
+             "props":{"x":-2.05,"y":-0.48,"ry":-8,"age":26,"foley":false,"light":-36,"elevation":24,"blush":31},
+             "tracks":{
+               "look_x":[[1,-6],[8,-5,"out"],[11,19],[24,12],[37,7],[56,10]],
+               "look_y":[[1,-8],[8,-7,"out"],[12,4],[29,1],[56,2]],
+               "turn":[[1,-13],[10,-14],[26,27],[35,23],[56,25]],
+               "neck_turn":[[1,-3],[13,-2],[30,8],[56,7]],
+               "nod":[[1,5],[12,6],[23,-4],[36,-1],[56,-2]],
+               "tilt":[[1,2],[26,-2],[48,-5]],
+               "blink":[[13,0,"in"],[15,96,"out"],[19,0]],
+               "brow":[[1,0],[10,2],[16,36],[32,18],[53,6]],
+               "jaw":[[1,0],[15,1],[23,18],[30,7],[38,0]],
+               "face_mouthSmileLeft":[[1,0],[31,0],[38,19],[51,9]],
+               "smile":[[1,-5],[28,0,"out"],[44,53],[56,41]],
+               "squint":[[1,0],[34,0],[49,12]],
+               "iris":[[1,"#38BBAC"],[8,"#38BBAC"],[11,"#7DEBDC"],[15,"#38BBAC"]]
+             }},
+            {"part":"line","name":"Window trim","props":{"x":-9.1,"z":-4.1,"length":23,"rz":90,"stroke":0.06,"color":"#E0A973"}},
+            {"part":"rect","name":"Cabin jamb","props":{"x":-12.1,"z":-4.3,"w":6,"h":22,"radius":0,"color":"#182239"}},
+            {"part":"ellipse","name":"Passing lamp","props":{"x":8.3,"y":-0.22,"z":-6.3,"w":0.24,"h":0.24,"color":"#FFEDB2"},
+             "tracks":{"opacity":[[1,36],[11,100],[25,60],[56,89]]}},
+            {"part":"gradient","name":"Lamp bloom","props":{"x":8.3,"y":-0.22,"z":-6.45,"style":"Radial","speed":0,"w":1.66,"h":1.66,"radius":0.83,"color":"#FFF0AC","color2":"#FFD07E96","color3":"#FF9B5500"},
+             "tracks":{"opacity":[[1,10],[8,28],[11,80],[22,15],[56,28]]}},
+            {"part":"line","name":"Last reflection","props":{"x":7.32,"y":-2.41,"z":-7.2,"length":2.6,"stroke":0.055,"color":"#FEB57E"},
+             "tracks":{"sx":[[1,0.93],[20,1.18],[36,0.68],[56,1.11]]}},
+            {"part":"line","name":"Broken reflection","props":{"x":8.27,"y":-1.82,"z":-7.4,"length":1.23,"stroke":0.065,"color":"#FCDE9E"}},
+            {"part":"rect","name":"Waterline","props":{"y":-7.6,"z":-7.7,"w":30,"sx":1.42,"h":14,"radius":0,"gradient":true,"color":"#324E68","color2":"#152B49"}},
+            {"part":"line","name":"Beacon in water","props":{"x":10.48,"y":-0.93,"z":-7.52,"length":0.81,"stroke":0.066,"color":"#DF9978"},"tracks":{"sx":[[1,0.88],[22,1.5],[39,0.6],[56,1.12]]}},
+            {"part":"line","name":"Distant houses","props":{"x":10.32,"y":-0.19,"z":-8.06,"length":2.61,"stroke":0.19,"color":"#383857"}},
+            {"part":"rect","name":"Light room","props":{"x":10.64,"y":1.52,"z":-8.17,"w":0.33,"h":0.31,"radius":0.012,"color":"#FFE4A3"}},
+            {"part":"gradient","name":"Beacon haze","props":{"x":10.64,"y":1.52,"z":-8.2,"w":1.46,"h":1.46,"radius":0.73,"style":"Radial","speed":0,"color":"#FFEC9B","color2":"#FFB663B7","color3":"#FF995C00","opacity":22},"tracks":{"opacity":[[1,6],[16,16],[20,36],[27,15],[56,6]]}},
+            {"part":"polygon","name":"Beacon roof","props":{"x":10.64,"y":1.78,"z":-8.26,"sides":3,"size":0.44,"sy":0.58,"round":0.011,"color":"#2C3456"}},
+            {"part":"line","name":"Gallery","props":{"x":10.64,"y":1.33,"z":-8.27,"length":0.86,"stroke":0.13,"color":"#323B60"}},
+            {"part":"rect","name":"Lighthouse","props":{"x":10.64,"y":0.51,"z":-8.3,"w":0.51,"h":1.67,"radius":0.05,"color":"#393955"}},
+            {"part":"ellipse","name":"Low bank","props":{"x":9.8,"y":-1.67,"z":-8.6,"w":13,"h":4.38,"rz":8,"color":"#4C4D70"}},
+            {"part":"line","name":"High veil","props":{"x":6.33,"y":4.61,"z":-9.06,"length":4.36,"stroke":0.046,"color":"#F9C8A3","opacity":58},"tracks":{"x":[[1,6.33,"linear"],[56,5.6]]}},
+            {"part":"line","name":"Vapour trail","props":{"x":7.44,"y":2.52,"z":-9.1,"length":8.2,"stroke":0.115,"color":"#F0A989","opacity":77}},
+            {"part":"ellipse","name":"Apricot moon","props":{"x":8.2,"y":3.54,"z":-10,"w":3.86,"h":3.86,"color":"#FFDC9A"}},
+            {"part":"ellipse","name":"Moon haze","props":{"x":8.2,"y":3.54,"z":-10.1,"w":4.78,"h":4.78,"opacity":14,"color":"#FFE3AF"}},
+            {"part":"gradient","name":"Twilight","props":{"style":"Linear","angle":172,"speed":0,"w":46,"h":21,"z":-12,"color":"#FFB97D","color2":"#BF6A77","color3":"#1E3561"}}
+          ]
+        },
+        {
+          "name": "02   Permission to board",
+          "frames": 48, "bg": "#233449",
+          "intent": "The ferryman returns her look, nods once and turns the lantern toward the gangway.",
+          "cameras": [
+            {"name":"Reverse close-up","props":{"ground":"Nothing","fov":29,"tx":0.31,"ty":0.15,"y":0.82},
+             "tracks":{"x":[[1,1.6],[48,-0.45]],"z":[[1,20.4],[48,18.9]]}}
+          ],
+          "layers": [
+            {"part":"portrait","name":"Rowan · the nod",
+             "props":{"x":2.03,"y":-0.35,"ry":-12,"age":49,"detail":"Studio","foley":false,"light":-47,"elevation":17,"beard":78,"cloth":"#263A50","iris":"#60796E","power":109},
+             "tracks":{
+               "look_x":[[1,-6],[6,-14],[16,-10],[32,-7],[43,-9]],
+               "look_y":[[1,-6],[10,-8],[21,4],[28,-4],[48,-3]],
+               "turn":[[1,-5],[17,-13],[31,-9],[48,-12]],
+               "neck_turn":[[1,-1],[32,-5],[48,-6]],
+               "tilt":[[1,-1],[12,2],[21,-1],[39,-3],[48,-2]],
+               "nod":[[1,1],[12,-3],[19,12],[28,-1],[36,2],[48,1]],
+               "blink":[[14,0,"in"],[17,100],[19,100],[23,0]],
+               "brow":[[1,-10],[9,16],[21,2],[38,8]],
+               "squint":[[1,9],[12,2],[26,16],[48,8]],
+               "smile":[[1,-3],[12,3],[25,42],[39,34],[48,38]],
+               "face_mouthDimpleRight":[[1,0],[12,0],[30,12],[48,8]],
+               "light":[[1,-47],[22,-47],[42,-39]],"power":[[1,105],[24,107],[39,121],[48,114]]
+             }},
+            {"part":"rect","name":"Cabin upright","props":{"x":-8.3,"z":-5,"w":0.35,"h":21,"radius":0,"color":"#16273B"}},
+            {"part":"line","name":"Brass edge","props":{"x":-8.04,"z":-4.95,"length":21,"rz":90,"stroke":0.052,"color":"#D78E61"}},
+            {"part":"ellipse","name":"Lantern glass","props":{"x":-5.4,"y":1.22,"z":-6.4,"w":0.89,"h":1.71,"color":"#FFF0B9"}},
+            {"part":"gradient","name":"Lantern aureole","props":{"x":-5.4,"y":1.22,"z":-6.55,"style":"Radial","speed":0,"w":4.2,"h":4.2,"radius":2.1,"sy":1.18,"color":"#FFEEAF","color2":"#FFBE75A6","color3":"#FF943B00"},
+             "tracks":{"opacity":[[1,23],[17,32],[29,20],[43,39],[48,35]]}},
+            {"part":"rect","name":"Lamp guard","props":{"x":-5.4,"y":1.22,"z":-6.1,"w":0.043,"h":1.68,"radius":0.02,"color":"#94513B","opacity":89}},
+            {"part":"rect","name":"Lamp cap","props":{"x":-5.4,"y":2.08,"z":-6.2,"w":1.01,"h":0.26,"radius":0.11,"color":"#A85F48"}},
+            {"part":"rect","name":"Lamp foot","props":{"x":-5.4,"y":0.42,"z":-6.2,"w":0.92,"h":0.25,"radius":0.11,"color":"#A85F48"}},
+            {"part":"line","name":"Hanging cable","props":{"x":-5.4,"y":5.99,"z":-6.6,"rz":90,"length":7.75,"stroke":0.063,"color":"#221C37"}},
+            {"part":"line","name":"Brass inlay","props":{"y":-3.81,"z":-6.95,"length":38,"stroke":0.094,"color":"#D28A57"}},
+            {"part":"line","name":"Port wake","props":{"x":-3.42,"y":-2.69,"z":-7.85,"length":1.76,"stroke":0.044,"color":"#6C9BAD"},"tracks":{"x":[[1,-3.42,"linear"],[48,-6.85]]}},
+            {"part":"rect","name":"Sill","props":{"y":-4.095,"z":-7.1,"w":30,"sx":1.42,"h":0.57,"radius":0.03,"color":"#19263D"}},
+            {"part":"rect","name":"Hull","props":{"y":-7.46,"z":-7.7,"w":30,"sx":1.42,"h":6.3,"radius":0,"color":"#263449"}},
+            {"part":"line","name":"Wake","props":{"x":-5.8,"y":-2.32,"z":-7.8,"length":4.3,"stroke":0.053,"color":"#83B0C1"},"tracks":{"x":[[1,-5.8,"linear"],[48,-8.8]]}},
+            {"part":"line","name":"Far shore","props":{"y":-1.62,"z":-8.2,"length":36,"stroke":0.06,"color":"#7796B5"}},
+            {"part":"gradient","name":"Open water","props":{"style":"Linear","angle":-90,"speed":0,"w":44,"h":19,"z":-11,"color":"#273855","color2":"#536887","color3":"#B27280"}}
+          ]
+        },
+        {
+          "name": "03   Along the quay",
+          "frames": 72, "bg": "#2C3E61",
+          "intent": "Follow three real strides past the lamps. The skyline should move more slowly than the railing.",
+          "cameras": [
+            {"name":"Parallel track","props":{"fov":30,"ground":"Nothing","y":0.7,"ty":0,"z":22.7},
+             "tracks":{"x":[[1,-2.1,"linear"],[72,2.1]],"tx":[[1,-2.1,"linear"],[72,2.1]]}}
+          ],
+          "layers": [
+            {"part":"cel-figure","name":"Mira · crossing","build":"Original","stance":"Walk",
+             "props":{"x":-7.21,"z":-0.89,"ry":83,"age":26,"bare_hands":true,"body_rib_length":98,"body_pitch":2.5,"body_balance":-11,"pace":1,"travel":100,"foley":false,"light":-34,"elevation":29,"blush":31},
+             "tracks":{
+               "turn":[[1,-4],[18,0],[44,-2],[61,-17],[72,-35]],
+               "look_x":[[1,4],[41,4],[46,-15],[72,-8]],"look_y":[[1,-8],[18,0],[59,4]],
+               "chest_y":[[1,0],[51,0],[72,-14]],"neck_turn":[[1,0],[46,0],[72,-8]],
+               "smile":[[1,23],[58,21],[72,38]],
+               "blink":[[30,0],[32,93],[36,0]]
+             }},
+            {"part":"gradient","name":"Left boot · contact","props":{"z":-2.23,"w":2.22,"h":2.22,"radius":1.11,"sy":0.139,"style":"Radial","speed":0,"color":"#081226","color2":"#0B1836D4","color3":"#0C182B00"},
+             "tracks":{
+               "x":[[1,-5.91],[14,-5.84],[25,-0.93],[38,-0.84],[49,4.26],[62,4.32],[72,9.48]],
+               "y":[[1,-4.99],[14,-4.99],[25,-5.14],[38,-5.14],[49,-5.29],[62,-5.29],[72,-5.45]],
+               "opacity":[[1,55],[12,61],[19,6],[26,61],[36,61],[43,6],[50,61],[60,61],[67,6],[72,42]]
+             }},
+            {"part":"gradient","name":"Right boot · contact","props":{"z":-2.24,"w":2.3,"h":2.3,"radius":1.15,"sy":0.139,"style":"Radial","speed":0,"color":"#081226","color2":"#0B1836D4","color3":"#0C182B00"},
+             "tracks":{
+               "x":[[1,-8.61],[2,-8.56],[13,-3.64],[26,-3.58],[37,1.58],[50,1.63],[61,7.01],[72,6.98]],
+               "y":[[1,-5.11],[2,-5.11],[13,-5.26],[26,-5.26],[37,-5.42],[50,-5.42],[61,-5.59],[72,-5.59]],
+               "opacity":[[1,56],[7,6],[14,61],[24,61],[31,6],[38,61],[48,61],[55,6],[62,61],[72,61]]
+             }},
+            {"part":"gradient","name":"Contact shadow","props":{"z":-2.32,"w":5.16,"h":5.16,"radius":2.58,"sy":0.124,"style":"Radial","speed":0,"opacity":36,"color":"#081226","color2":"#0B1836B4","color3":"#0C182B00"},
+             "tracks":{"x":[[1,-7.53,"linear"],[37,0.1,"linear"],[72,7.98]],"y":[[1,-5.08,"linear"],[72,-5.53]]}},
+            {"part":"line","name":"Deck seam","props":{"y":-6.13,"z":-2.66,"length":32,"stroke":0.04,"color":"#5F7587"}},
+            {"part":"line","name":"Step edge","props":{"y":-3.58,"z":-2.69,"length":32,"stroke":0.095,"color":"#DB976C"}},
+            {"part":"rect","name":"Timber deck","props":{"y":-6.45,"z":-2.82,"w":30,"sx":1.42,"h":6,"radius":0,"gradient":true,"color":"#425672","color2":"#22334D"}},
+            {"part":"line","name":"Brass rail","props":{"y":-0.97,"z":-3.16,"length":34,"stroke":0.062,"color":"#DEA574"}},
+            {"part":"line","name":"Handrail","props":{"y":-1.12,"z":-3.21,"length":34,"stroke":0.22,"color":"#132844"}},
+            {"part":"line","name":"Lower rail","props":{"y":-2.76,"z":-3.25,"length":34,"stroke":0.11,"color":"#23334C"}},
+            {"part":"rect","name":"West rail post","props":{"x":-10.04,"y":-2.41,"z":-3.32,"w":0.19,"h":3.1,"radius":0.08,"color":"#172E48"}},
+            {"part":"rect","name":"Near rail post","props":{"x":-3,"y":-2.41,"z":-3.32,"w":0.19,"h":3.1,"radius":0.08,"color":"#172E48"}},
+            {"part":"rect","name":"Far rail post","props":{"x":3,"y":-2.41,"z":-3.32,"w":0.19,"h":3.1,"radius":0.08,"color":"#172E48"}},
+            {"part":"rect","name":"East rail post","props":{"x":9,"y":-2.41,"z":-3.32,"w":0.19,"h":3.1,"radius":0.08,"color":"#172E48"}},
+            {"part":"ellipse","name":"Signal lamp","props":{"x":-10.26,"y":-0.63,"z":-3.92,"w":0.41,"h":0.56,"color":"#FFE7AE"}},
+            {"part":"gradient","name":"Signal halo","props":{"x":-10.26,"y":-0.63,"z":-3.94,"w":1.62,"h":1.62,"radius":0.81,"style":"Radial","speed":0,"color":"#FFF0AC","color2":"#FFCC7096","color3":"#FF9B5500","opacity":46}},
+            {"part":"line","name":"Wake fleck","props":{"x":8.39,"y":0.51,"z":-5.32,"length":0.71,"stroke":0.061,"color":"#F8DFB3"},"tracks":{"x":[[1,8.39],[72,11.28]]}},
+            {"part":"line","name":"Bright wake","props":{"x":8.14,"y":0.22,"z":-5.31,"length":2.62,"stroke":0.06,"color":"#FFCA8D"},"tracks":{"x":[[1,8.14],[72,11.57]]}},
+            {"part":"line","name":"Ripples","props":{"x":11,"y":-0.17,"z":-5.33,"length":1.24,"stroke":0.04,"color":"#FFCA8D"}},
+            {"part":"rect","name":"Harbour","props":{"y":-2.46,"z":-5.71,"w":30,"sx":1.42,"h":6.2,"radius":0,"gradient":true,"color":"#32546D","color2":"#79617F"}},
+            {"part":"ellipse","name":"Headland","props":{"x":-8.5,"y":-0.67,"z":-7.3,"w":17,"h":6.1,"rz":-5,"color":"#454B70"}},
+            {"part":"ellipse","name":"Far shore","props":{"x":8.4,"y":-0.68,"z":-7.4,"w":19,"h":4,"rz":6,"color":"#665374"}},
+            {"part":"line","name":"Distant houses","props":{"x":11.19,"y":1.41,"z":-7.11,"length":2.72,"stroke":0.25,"color":"#493F64"}},
+            {"part":"rect","name":"Light room","props":{"x":11.16,"y":2.52,"z":-7.16,"w":0.33,"h":0.31,"radius":0.012,"color":"#FFE4A3"}},
+            {"part":"gradient","name":"Beacon haze","props":{"x":11.16,"y":2.52,"z":-7.19,"w":1.46,"h":1.46,"radius":0.73,"style":"Radial","speed":0,"color":"#FFEC9B","color2":"#FFB663B7","color3":"#FF995C00","opacity":22},"tracks":{"opacity":[[1,6],[31,16],[37,39],[43,14],[72,6]]}},
+            {"part":"polygon","name":"Beacon roof","props":{"x":11.16,"y":2.78,"z":-7.21,"sides":3,"size":0.44,"sy":0.58,"round":0.011,"color":"#343558"}},
+            {"part":"line","name":"Gallery","props":{"x":11.16,"y":2.33,"z":-7.22,"length":0.86,"stroke":0.13,"color":"#3B3E60"}},
+            {"part":"rect","name":"Lighthouse","props":{"x":11.16,"y":1.86,"z":-7.26,"w":0.51,"h":0.99,"radius":0.05,"color":"#493F64"}},
+            {"part":"line","name":"Wind cloud","props":{"x":8.32,"y":4.77,"z":-8.5,"length":4.9,"stroke":0.082,"color":"#FFAF87","opacity":84},"tracks":{"x":[[1,8.32,"linear"],[72,13.84]]}},
+            {"part":"ellipse","name":"Apricot moon","props":{"x":10.16,"y":5.43,"z":-10,"w":3.32,"h":3.32,"color":"#FFDC9A"},"tracks":{"x":[[1,10.16,"linear"],[72,13.69]]}},
+            {"part":"ellipse","name":"Moon haze","props":{"x":10.16,"y":5.43,"z":-10.1,"w":4.12,"h":4.12,"opacity":14,"color":"#FFE3AF"},"tracks":{"x":[[1,10.16,"linear"],[72,13.69]]}},
+            {"part":"gradient","name":"Twilight","props":{"style":"Linear","angle":172,"speed":0,"w":47,"h":23,"z":-12,"color":"#FFB97D","color2":"#BF6A77","color3":"#1E3561"}}
+          ]
+        },
+        {
+          "name": "04   One last wave",
+          "frames": 64, "bg": "#303857",
+          "intent": "The same courier turns back, raises an open palm and lets the fingers and wrist finish after the elbow.",
+          "cameras": [
+            {"name":"Arrival","props":{"ground":"Nothing","fov":30,"tx":0.04,"ty":0.1,"z":21.9},
+             "tracks":{"x":[[1,1.9],[34,0.55]]}},
+            {"name":"Wave close-up","on":35,"glide":14,"props":{"ground":"Nothing","tx":0.16,"ty":2.9,"fov":29,"y":3.2},
+             "tracks":{"x":[[26,0.51],[64,-0.42]],"z":[[26,12.5],[64,10.53]]}}
+          ],
+          "layers": [
+            {"part":"cel-figure","name":"Mira · farewell","build":"Original",
+             "props":{"x":-0.43,"ry":20,"age":26,"bare_hands":true,"body_rib_length":98,"body_pitch":2.5,"body_balance":-11,"foley":false,"light":-33,"elevation":24,"blush":31},
+             "poses":[[1,"Bind"],[4,"Bind","0.33,0,0.63,1"],[22,"Wave"],[64,"Wave"]],
+             "tracks":{
+               "spine_y":[[1,15],[14,-4],[31,-8],[64,-7]],"chest_y":[[1,11],[15,-5],[26,-7],[64,-7]],
+               "look_x":[[1,-23],[22,-9],[64,-10]],"look_y":[[1,1],[20,2],[56,1]],
+               "turn":[[1,-29],[18,-12],[55,-8]],"tilt":[[1,2],[23,-6],[50,-4]],
+               "smile":[[1,32],[16,54],[43,67],[64,56]],"squint":[[1,0],[32,7],[50,12],[64,9]],
+               "blink":[[4,0],[6,100],[10,0]],"wink":[[45,0],[48,91],[51,95],[56,0]],
+               "lift_l":[[1,0],[4,0,"0.33,0,0.63,1"],[19,41],[26,36],[37,39.5],[45,36.5],[52,39],[64,35]],
+               "elbow_l":[[1,0],[5,0,"0.32,0,0.58,1"],[20,124],[27,119],[36,122],[45,119.5],[53,122],[64,124]],
+               "wrist_l":[[1,0],[13,-11],[22,6],[29,0],[37,5],[44,-2],[51,6],[59,1],[64,3]],
+               "wave_l":[[1,0],[11,-4],[22,15],[29,-13],[37,19],[44,-12],[51,15],[59,1],[64,5]],
+               "spread_l":[[1,2],[9,4],[22,41],[31,34],[43,39],[54,35],[64,31]],
+               "curl_l":[[1,15],[9,21],[16,-25],[22,-85],[30,-75],[37,-89],[44,-74],[52,-85],[59,-82],[64,-70]],
+               "nod":[[1,1],[10,4],[19,-3],[28,0],[43,-1],[50,4],[60,0]],
+               "spine_z":[[1,0],[18,2],[37,1],[51,3],[64,1]]
+             }},
+            {"part":"gradient","name":"Contact shadow","props":{"x":-0.48,"y":-5.27,"z":-2.2,"w":4.27,"h":4.27,"radius":2.14,"sy":0.182,"style":"Radial","speed":0,"opacity":78,"color":"#081226","color2":"#0B1836CC","color3":"#0C182B00"}},
+            {"part":"rect","name":"Deck","props":{"y":-6.51,"z":-2.82,"w":30,"sx":1.42,"h":6,"radius":0,"gradient":true,"color":"#425672","color2":"#22334D"}},
+            {"part":"line","name":"Brass rail","props":{"y":-0.97,"z":-3.16,"length":34,"stroke":0.062,"color":"#DEA574"}},
+            {"part":"line","name":"Handrail","props":{"y":-1.1,"z":-3.21,"length":34,"stroke":0.22,"color":"#132844"}},
+            {"part":"line","name":"Lower rail","props":{"y":-2.76,"z":-3.25,"length":34,"stroke":0.11,"color":"#23334C"}},
+            {"part":"rect","name":"Harbour","props":{"y":-2.46,"z":-5.71,"w":30,"sx":1.42,"h":6.2,"radius":0,"gradient":true,"color":"#32546D","color2":"#79617F"}},
+            {"part":"ellipse","name":"Low bank","props":{"x":-6.8,"y":-0.82,"z":-7.5,"w":21,"h":5.42,"rz":-3,"color":"#454B70"}},
+            {"part":"ellipse","name":"East bank","props":{"x":8.4,"y":-0.68,"z":-7.6,"w":19,"h":4,"rz":6,"color":"#665374"}},
+            {"part":"line","name":"Rim of light","props":{"x":-4.98,"y":0.27,"z":-5.12,"length":1.87,"stroke":0.056,"color":"#FBD49C"}},
+            {"part":"line","name":"Ripples","props":{"x":-5.96,"y":-0.15,"z":-5.27,"length":0.61,"stroke":0.08,"color":"#F1AC8C"}},
+            {"part":"line","name":"Wind cloud","props":{"x":-6.2,"y":3.2,"z":-8.5,"length":7.35,"stroke":0.082,"color":"#FFAF87","opacity":84},"tracks":{"x":[[1,-6.2,"linear"],[64,-7.32]]}},
+            {"part":"ellipse","name":"Apricot moon","props":{"x":-5.64,"y":4.25,"z":-10,"w":3.86,"h":3.86,"color":"#FFDC9A"}},
+            {"part":"ellipse","name":"Moon haze","props":{"x":-5.64,"y":4.25,"z":-10.1,"w":4.78,"h":4.78,"opacity":14,"color":"#FFE3AF"}},
+            {"part":"gradient","name":"Twilight","props":{"style":"Linear","angle":172,"speed":0,"w":47,"h":23,"z":-12,"color":"#FFB97D","color2":"#BF6A77","color3":"#1E3561"}}
+          ]
+        }
+      ]
+    }
+
+    """
+}

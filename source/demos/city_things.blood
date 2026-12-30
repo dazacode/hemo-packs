@@ -1,0 +1,167 @@
+/// What stands in the streets of the city: posts with lamps, traffic lights, bollards, bins, lanterns on their lines, and all the cables. Made by tools/world/furniture.py.
+/// Each kind is one layer with a list of places (visual/parts/places.blood), so that it stays one thing to select, move or thin out.
+namespace demos
+
+/// Asset, file, name, size and how far the middle of its box lies before its foot (a place holds the middle), as furniture.py prints it; the same numbers and order as in site/host.js.
+priv const FURNITURE: [(u64, str, str, f64, f64); 7] = [
+    (901901, "post-road.glb", "Tall lamp posts", 8.17, 0.925), (901902, "post-street.glb", "Lamp posts", 6.44, 0.64), (901903, "lamp-wall.glb", "Wall lamps", 0.365, -0.035), (901904, "traffic-light.glb", "Traffic light posts", 3.67, 0.185),
+    (901905, "bollard.glb", "Bollards", 0.92, 0.0), (901906, "bin.glb", "Bins", 1.005, 0.0), (901907, "lantern.glb", "Lanterns", 0.62, 0.0),
+]
+
+/// Traffic lights: one at the right of every arm of a crossing, looking at who comes. Their feet, turns and which light and phase they show.
+pub fn City.signal_posts(c: City) -> Vec<(kit.V3, f64, u64, u64)> {
+    let out: Vec<(kit.V3, f64, u64, u64)> = []
+    for l in c.lanes {
+        if l.light == 0 || l.kind != .Wheels { continue }
+        let end = l.line[l.line.len() - 1]
+        let d = end.sub(l.line[l.line.len() - 2]).unit()
+        // Only the lane at the kerb has one.
+        let w = c.ways[l.way - 1].clone()
+        let (_p, off, _s) = nearest_on(w.line, end.x, end.z)
+        let to_kerb = w.drive * 0.5 - off
+        if to_kerb > l.wide { continue }
+        let far = to_kerb + 0.55
+        let at = kit.v3(end.x - d.z * far + d.x * 0.6, 0.0, end.z + d.x * far + d.z * 0.6)
+        at.y = city_ground(at.x, at.z)
+        out.push((at, turn_of_way(-d.x, -d.z), l.light, l.phase))
+    }
+    out
+}
+pub fn City.signals_text(c: City) -> str {
+    let out: str = ""
+    for (p, turn, light, phase) in c.signal_posts() {
+        let l = c.lights[light - 1].clone()
+        for kind in 0..2 {
+            let g = l.greens[if kind == 0 { phase } else { l.greens.len() - 1 }]
+            if !out.is_empty() { out.push(";") }
+            out.push("${kit.num(p.x, 2)} ${kit.num(p.y, 2)} ${kit.num(p.z, 2)} ${kit.num(turn, 1)} $kind ${kit.num(l.cycle, 1)} ${kit.num(l.offset, 1)} ${kit.num(g.from, 1)} ${kit.num(g.to, 1)}")
+        }
+    }
+    out
+}
+
+/// The places of each kind of furniture, in the order of FURNITURE.
+pub fn City.furniture(c: City) -> Vec<Vec<[f64; 7]>> {
+    let out: Vec<Vec<[f64; 7]>> = []
+    for _ in 0..FURNITURE.len() { out.push([]) }
+    let m = c.map()
+    for l in c.lamps {
+        if l.kind == .Post {
+            let tall = l.strength > 1.2
+            let arm: f64 = if tall { 1.7 } else { 1.2 }
+            let (x, z) = (l.at.x - std.f64.sin(kit.rad(l.turn)) * arm, l.at.z - std.f64.cos(kit.rad(l.turn)) * arm)
+            out[if tall { 0u64 } else { 1 }].push([x, if l.at.y - 6.0 > city_ground(x, z) + 4.0 { l.at.y - 5.98 } else { city_ground(x, z) }, z, l.turn, 1.0, 0.0, 0.0])
+        } else if l.kind != .String { out[2].push([l.at.x, l.at.y - 0.12, l.at.z, l.turn, 1.0, 0.0, 0.0]) }
+    }
+    for (p, turn, _l, _f) in c.signal_posts() { out[3].push([p.x, p.y, p.z, turn, 1.0, 0.0, 0.0]) }
+    // Bollards where streets for people begin, and in rows along some kerbs. Bins at the kerb.
+    for w in c.ways {
+        if !w.on_ground() || w.name.starts_with("Under") { continue }
+        let long = line_length(w.line)
+        if w.drive > 0.0 {
+            let one = (w.wide - w.drive) * 0.5
+            for side in [-1.0f64, 1.0] {
+                let far: f64 = 3.0 + 20.0 * parts.dice(w.id, c.seed + 101)
+                while far < long - 3.0 {
+                    let (p, d) = line_at(w.line, far)
+                    let die = w.id * 4000 + (far * 4.0).to_u64() * 2 + (if side > 0.0 { 1u64 } else { 0 })
+                    let off = side * (w.drive * 0.5 + 0.42)
+                    let (x, z) = (p.x - d.z * off, p.z + d.x * off)
+                    // In stretches of some 20 m.
+                    let row = parts.dice((far / 22.0).to_u64() * 2 + (if side > 0.0 { 1u64 } else { 0 }), w.id + 1700) < 0.36
+                    let free = m.look(m.c, x, z) > 0.25 && m.look(m.c, x, z) < 0.7 && m.look(m.s, x, z) < -1.2 && c.off_stripes(x, z)
+                    if free && row { out[4].push([x, m.look(m.high, x, z), z, 0.0, 1.0, 0.0, 0.0]) }
+                    else if free && one > 1.6 && parts.dice(die, c.seed + 102) < 0.045 { out[5].push([p.x - d.z * (off + side * 0.15), m.look(m.high, x, z), p.z + d.x * (off + side * 0.15), turn_of_way(-d.z * side, d.x * side), 1.0, 0.0, 0.0]) }
+                    far += 1.7
+                }
+            }
+        } else if w.wide > 4.2 {
+            for end in 0..2 {
+                let (p, d) = line_at(w.line, if end == 0 { 0.0 } else { long })
+                // Out of the road it ends in.
+                let back: f64 = 0.0
+                while back < 14.0 && m.look(m.c, p.x, p.z) < 1.0 { back += 0.5; let (q, e) = line_at(w.line, if end == 0 { back } else { long - back }); p = q; d = e }
+                if back < 0.5 || back > 13.0 { continue }
+                let k = -w.wide * 0.5 + 0.8
+                while k < w.wide * 0.5 { let (x, z) = (p.x - d.z * k, p.z + d.x * k); if m.look(m.s, x, z) < -0.4 && m.look(m.c, x, z) > 0.4 { out[4].push([x, m.look(m.high, x, z), z, 0.0, 1.0, 0.0, 0.0]) }; k += 1.55 }
+            }
+        }
+    }
+    for (a, b) in c.strings() {
+        let many = std.num.max((b.sub(a).length() / 1.25).to_u64(), 2)
+        for k in 1..many { let t = k.to_f64() / many.to_f64(); let p = a.lerp(b, t); out[6].push([p.x, p.y - LINE_SAG * 4.0 * t * (1.0 - t) - 0.62, p.z, parts.dice(k, (p.x * 10.0 + 9000.0).to_u64()) * 360.0, 0.85 + 0.3 * parts.dice(k, (p.z * 10.0 + 9000.0).to_u64()), 0.0, 0.0]) }
+    }
+    out
+}
+priv const LINE_SAG: f64 = 0.45
+/// Not where people step onto the road.
+priv fn City.off_stripes(c: City, x: f64, z: f64) -> bool {
+    for w in c.walks { if w.kind == .Crossing { for p in w.line { if std.f64.hypot(p.x - x, p.z - z) < w.wide * 0.5 + 0.5 { return false } } } }
+    true
+}
+priv fn cable_text(a: kit.V3, b: kit.V3, sag: f64, thick: f64) -> str { "${kit.num(a.x, 2)} ${kit.num(a.y, 2)} ${kit.num(a.z, 2)} ${kit.num(b.x, 2)} ${kit.num(b.y, 2)} ${kit.num(b.z, 2)} ${kit.num(sag, 2)} ${kit.num(thick, 3)}" }
+/// Whether a house stands right there for a cable to hold on to.
+priv fn City.held(c: City, m: parts.StreetMap, p: kit.V3) -> bool { let k = m.look(m.s, p.x, p.z); k > -0.5 && k < 0.8 && m.look(m.k, p.x, p.z) > 0.5 }
+/// Cables from house to house, in bundles, high and low, more of them the narrower the street is; and what the lanterns hang on.
+pub fn City.cables(c: City) -> str {
+    let out: Vec<str> = []
+    for (a, b) in c.strings() { out.push(cable_text(a, b, LINE_SAG, 0.012)) }
+    let m = c.map()
+    for w in c.ways {
+        if !w.on_ground() || w.kind == .Road || w.kind == .Square || w.name.starts_with("Under") { continue }
+        let long = line_length(w.line)
+        let far: f64 = 2.0
+        let n = w.id * 300
+        while far < long - 2.0 {
+            n += 1
+            let half = w.wide_at(far) * 0.5
+            let (p, d) = line_at(w.line, far)
+            let (q, e) = line_at(w.line, std.f64.min(far + 7.0 * (parts.dice(n, c.seed + 111) - 0.35), long))
+            let (a, b) = (kit.v3(p.x - d.z * (half + 0.15), 0.0, p.z + d.x * (half + 0.15)), kit.v3(q.x + e.z * (half + 0.15), 0.0, q.z - e.x * (half + 0.15)))
+            // A house on both sides, or nothing hangs there.
+            if c.held(m, a) && c.held(m, b) {
+                let many = 1 + (parts.dice(n, c.seed + 112) * parts.dice(n, c.seed + 113) * 5.0).to_u64()
+                let up = 4.6 + 5.4 * parts.dice(n, c.seed + 114)
+                for k in 0..many {
+                    let s = k.to_f64() * 0.13
+                    a.y = p.y + up + s + 0.5 * parts.dice(n * 8 + k, c.seed + 115)
+                    b.y = q.y + up + s * 0.6 + 1.6 * (parts.dice(n, c.seed + 116) - 0.5)
+                    out.push(cable_text(a.add(d.scale(s)), b.add(e.scale(s * 1.4)), 0.25 + 0.08 * half + 0.5 * parts.dice(n * 8 + k, c.seed + 117), 0.014 + 0.02 * parts.dice(n * 8 + k, c.seed + 118)))
+                }
+            }
+            far += 2.4 + 9.0 * parts.dice(n, c.seed + 119)
+        }
+    }
+    std.text.join(out, ";")
+}
+
+/// All of it as layers, in a group of their own.
+priv fn stand_things(mut s: state.State, c: City) {
+    let ids: Vec<u64> = []
+    let lists = c.furniture()
+    for i in 0..FURNITURE.len() {
+        let (asset, file, name, tall, mid) = FURNITURE[i]
+        for p in mut lists[i] { let a = kit.rad(p[3]); p[0] += std.f64.sin(a) * mid; p[2] += std.f64.cos(a) * mid }
+        s.project.assets.push(doc.Asset { id: asset, name: file.clone(), kind: "model", card: doc.Card { format: "3D model" } })
+        ids.push(stand(mut s, "clone-places|name=$name|model=${doc.model_part(asset)}|size=$tall|places=${parts.places_text(lists[i])}", 0))
+    }
+    ids.push(stand(mut s, "signals|name=Traffic lights|list=${c.signals_text()}", 0))
+    ids.push(stand(mut s, "cables|name=Cables|list=${c.cables()}", 0))
+    let g = s.project.make_group(ids, "In the streets")
+    for sc in mut s.project.scenes { for x in mut sc.groups { if x.id == g { x.label = 3; x.shut = true } } }
+}
+
+test "nothing in the streets of the city stands on a road or in a house" {
+    let c = city_plan(CITY_SEED)
+    let m = c.map()
+    let all = c.furniture()
+    let many: u64 = 0
+    for i in 0..6 { for p in all[i] {
+        many += 1
+        // Not what stands on the elevated road or hangs down at the towpath.
+        if p[1] > city_ground(p[0], p[2]) + 3.5 || p[1] < city_ground(p[0], p[2]) - 0.6 { continue }
+        assert m.look(m.s, p[0], p[2]) < 0.35 && m.look(m.c, p[0], p[2]) > -0.1
+    } }
+    assert c.cables().split(";").len() > 100 && c.signals_text().split(";").len() >= 24
+    assert many > 900 && all[6].len() > 200 && c.signal_posts().len() >= 12
+}

@@ -1,0 +1,110 @@
+/// Second take, in the same 3D layout. All world coordinates here are
+/// station units, and all peg distances are model units before projection.
+namespace arrival
+
+@derive(Copy)
+pub struct Take {
+    pub locked:bool = false
+    pub sparse:bool = false
+    pub smear:bool = false
+}
+
+const SCALE:f64 = 345.4
+
+fn station_view(scene:doc.Scene,f:u64) -> stage.View {
+    stage.View.new(stage.camera_pose(scene,seconds(f)),0.0,0.0,1280.0,720.0)
+}
+
+fn on_paper(v:stage.View,p:kit.V3) -> doc.Dot {
+    let q = v.screen(p)
+    doc.dot(q.x,q.y)
+}
+
+// Track the sole in the platform plane before applying the heel/toe roll.
+// The measured rig changes its right ankle after the stop, so each planted
+// shoe has a single world mark from its first heel strike to the last frame.
+fn tile(f:u64,near:bool) -> kit.V3 {
+    let step = if near {f} else {std.num.max(19,f)-18}
+    let w = cue([(3,0.0,0.0),(5,0.041,0.0),(8,0.225,0.0),(10,0.455,0.0),
+        (12,0.707,0.0),(15,0.943,0.0),(17,1.0,0.0)],step).x
+    let a = if near {kit.v3(-3.95403,0.0,-0.99857)} else {kit.v3(-3.14087,0.0,-1.07933)}
+    let b = if near {kit.v3(-1.67852,0.0,0.11009)} else {kit.v3(-1.42586,0.0,-0.24434)}
+    a.lerp(b,w)
+}
+fn plant(mut r:Row,v:stage.View,near:bool) {
+    let p = tile(r.f,near)
+    let dir = if near {kit.v3(0.25677,0.0,0.15861)} else {kit.v3(0.28307,0.0,0.10466)}
+    let a = on_paper(v,p)
+    let b = on_paper(v,p.add(dir))
+    let k = 1.0/v.unit_at(p)
+    if near { r.floor=a; r.ahead=b; r.heel_size=k }
+    else { r.far_floor=a; r.far_ahead=b; r.far_heel_size=k }
+}
+
+// Travel and weight are separate. The two lowest points come after the
+// heel contacts. After F37 the hips stay between the two loaded heels.
+fn support(f:u64) -> kit.V3 {
+    let path = cue([(1,-3.937,2.80),(4,-3.742,2.752),(10,-3.302,2.857),(13,-2.998,2.838),
+        (17,-2.624,2.752),(20,-2.365,2.691),(23,-2.112,2.741),(29,-1.657,2.863),
+        (33,-1.518,2.841),(37,-1.466,2.785),(39,-1.449,2.753),(44,-1.482,2.813),
+        (49,-1.506,2.786),(56,-1.482,2.767),(61,-1.500,2.784),(66,-1.592,2.697),
+        (70,-1.614,2.706),(76,-1.552,2.751),(85,-1.498,2.799),(92,-1.538,2.761),
+        (104,-1.476,2.811),(115,-1.520,2.795),(119,-1.526,2.795),(124,-1.511,2.773),
+        (137,-1.486,2.784),(146,-1.498,2.797),(152,-1.493,2.775),(159,-1.461,2.826),
+        (169,-1.457,2.854),(175,-1.477,2.825),(183,-1.534,2.752),(193,-1.476,2.869),
+        (205,-1.452,2.844),(216,-1.457,2.832)],f)
+    // Straighten the loaded leg on the stop. Dropping both hips straight
+    // to the rig's root would leave both knees bent for the rest of the cut.
+    let stand = cue([(32,0.0,0.0),(37,0.050,0.0),(44,0.047,0.0),(56,0.060,0.0),
+        (66,0.045,0.0),(85,0.059,0.0),(115,0.057,0.0),(150,0.060,0.0),
+        (169,0.011,0.0),(183,0.054,0.0),(193,0.008,0.0),(216,0.025,0.0)],f).x
+    kit.v3(path.x,path.y+stand,-0.042+0.48*(path.x+1.53))
+}
+
+// The station guide puts most of the upward dart on F165. Spread the
+// spacing across two wingbeats, feathering back to the exact guide at
+// F160 and F169. Do this before projecting either camera or drawing wings.
+fn ease_departure(mut rows:Vec<Row>) {
+    let guide:Vec<doc.Dot> = []
+    for f in 159..=170 {guide.push(rows[f-1].light)}
+    for f in 161..=168 {
+        let i=f-161
+        let mean=doc.Dot {}
+        for j in 0..5 {mean=lean_on(mean,guide[i+j],[1.0f64,2.0,3.0,2.0,1.0][j]/9.0)}
+        let amount=match f {161|168=>0.4,162|167=>0.8,_=>1.0}
+        rows[f-1].light=across(guide[i+2],mean,amount)
+    }
+}
+
+fn take_rows(sc:doc.Scene,options:Take) -> Vec<Row> {
+    let rows = blocking()
+    ease_departure(mut rows)
+    let wide = station_view(sc,43)
+    for r in mut rows {
+        let moving = station_view(sc,r.f)
+        let v = if options.locked {wide} else {moving}
+        let root = support(r.f)
+        r.second = true
+        r.sparse = options.sparse
+        r.smear = options.smear
+        r.hip = on_paper(v,root)
+        r.size = 1.0/(v.unit_at(root)*SCALE)
+        plant(mut r,v,true)
+        plant(mut r,v,false)
+        gesture(mut r,v.depth(root))
+        visitor(mut r,moving,v)
+    }
+    rows
+}
+
+pub fn revise(mut p:doc.Project,options:Take) {
+    let rows = take_rows(p.scenes[0],options)
+    if options.locked {
+        let cam = p.scenes[0].cam.clone()
+        for tr in mut p.scenes[0].cam.tracks {
+            let v = cam.num(tr.prop,seconds(43),0.0)
+            for key in mut tr.keys {key.value = .Num(v)}
+        }
+    }
+    expose(mut p,rows)
+}

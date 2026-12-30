@@ -1,0 +1,110 @@
+/// A tiny drawing desk. Enter strokes on a 1280-wide layout, then write
+/// ordinary pressure-sensitive Hemo marks on the 1920-wide camera paper.
+namespace desk
+
+pub struct Desk {
+    pub ink: Vec<doc.Trace> = []
+    u: f64 = 0.0
+    v: f64 = 0.0
+    x: f64 = 0.0
+    y: f64 = 0.0
+    a: f64 = 1.0
+    b: f64 = 0.0
+}
+
+pub fn Desk.place(mut d: Desk, u:f64, v:f64, x:f64, y:f64, s:f64, angle:f64) {
+    d.u = u
+    d.v = v
+    d.x = x
+    d.y = y
+    d.a = s*std.f64.cos(kit.rad(angle))
+    d.b = s*std.f64.sin(kit.rad(angle))
+}
+pub fn Desk.dot(d: Desk, x: f64, y: f64) -> doc.Dot {
+    let a = x-d.u
+    let b = y-d.v
+    doc.Dot { x: (a*d.a-b*d.b+d.x-640.0)*1.5, y: (360.0-a*d.b-b*d.a-d.y)*1.5, p:1.0 }
+}
+pub fn curve(p: str, d: Desk) -> Vec<doc.Dot> {
+    let w = p.replace("Q","Q ").replace("C","C ").replace("L","L ").replace("M","M ").replace("  "," ").split(" ")
+    let dots: Vec<doc.Dot> = []
+    let o = doc.Dot {}
+    let i = 0u64
+    while i < w.len() {
+        let which = w[i]
+        let n = if which == "C" { 3u64 } else if which == "Q" { 2u64 } else { 1u64 }
+        if n > 1 || which == "L" || which == "M" { i += 1 }
+        assert i+n*2 <= w.len()
+        let pt = [doc.Dot {}; 3]
+        for j in 0..n {
+            let a = kit.read_num(w[i],100000.0)
+            let b = kit.read_num(w[i+1],100000.0)
+            assert a < 20000.0 && b < 20000.0
+            pt[j] = d.dot(a,b)
+            i += 2
+        }
+        if n == 1 { dots.push(pt[0]) }
+        else {
+            let end = pt[n-1]
+            let p1 = if n == 3 { pt[0] } else { doc.dot((o.x+pt[0].x*2.0)/3.0,(o.y+pt[0].y*2.0)/3.0) }
+            let p2 = if n == 3 { pt[1] } else { doc.dot((end.x+pt[0].x*2.0)/3.0,(end.y+pt[0].y*2.0)/3.0) }
+            let count = std.num.clamp(std.f64.ceil(std.f64.sqrt((o.far(p1)+p1.far(p2)+p2.far(end))*0.83)).to_u64(),3,42)
+            for j in 1..=count {
+                let t = j.to_f64()/count.to_f64()
+                let h = 1.0-t
+                let a = h*h*h
+                let b = 3.0*h*h*t
+                let c = 3.0*h*t*t
+                let e = t*t*t
+                dots.push(doc.Dot { x:o.x*a+p1.x*b+p2.x*c+end.x*e, y:o.y*a+p1.y*b+p2.y*c+end.y*e, p:1.0 })
+            }
+        }
+        o = pt[n-1]
+    }
+    dots
+}
+pub fn Desk.f(mut d:Desk, col:u32, p:str) { let v = curve(p,d); d.ink.push(doc.Trace {kind:"f", color:col, dots:move v}) }
+pub fn Desk.g(mut d:Desk, c1:u32, c2:u32, y1:f64, y2:f64, p:str) {
+    let v = curve(p,d)
+    let a = d.dot(500.0,y1)
+    let b = d.dot(500.0,y2)
+    d.ink.push(doc.Trace {kind:"r",color:c1,color2:c2,a,b,dots:move v})
+}
+pub fn Desk.blob(mut d:Desk, col:u32, x:f64,y:f64,rx:f64,ry:f64,angle:f64) {
+    let v: Vec<doc.Dot> = []
+    let cs = std.f64.cos(kit.rad(angle))
+    let sn = std.f64.sin(kit.rad(angle))
+    for i in 0..32 {
+        let a = kit.TAU*i.to_f64()/32.0
+        let u = rx*std.f64.cos(a)
+        let b = ry*std.f64.sin(a)
+        v.push(d.dot(x+cs*u-sn*b,y+sn*u+cs*b))
+    }
+    d.ink.push(doc.Trace {kind:"f",color:col,dots:move v})
+}
+pub fn Desk.pen(mut d:Desk, col:u32, width:f64, from:f64, to:f64, p:str) {
+    let v = curve(p,d)
+    if v.len() == 2 {
+        let b = v[1]
+        v[1] = doc.dot((v[0].x+b.x)*0.5,(v[0].y+b.y)*0.5)
+        v.push(b)
+    }
+    let z = 0.0
+    for j in 1..v.len() { z += v[j-1].far(v[j]) }
+    let len = 0.0
+    for i in 0..v.len() {
+        if i != 0 { len += v[i-1].far(v[i]) }
+        let k = if z > 0.0 { len/z } else { 0.0 }
+        let pressure = 1.0-std.f64.max((1.0-from)*std.f64.max(1.0-k*3.0,0.0),(1.0-to)*std.f64.max(k*3.3-2.3,0.0))
+        v[i].p = pressure
+    }
+    d.ink.push(doc.Trace {kind:"l",color:col,size:width*1.5*std.f64.hypot(d.a,d.b),dots:move v})
+}
+pub fn Desk.l(mut d:Desk,col:u32,width:f64,p:str) { d.pen(col,width,0.16,0.08,p) }
+pub fn Desk.i(mut d:Desk,width:f64,p:str) { d.l(0x261A35FF,width,p) }
+pub fn Desk.s(mut d:Desk,col:u32,line:u32,width:f64,p:str) {
+    let v = curve(p,d)
+    d.ink.push(doc.Trace {kind:"f",color:col,dots:v.clone()})
+    v.push(v[0])
+    d.ink.push(doc.Trace {kind:"l",color:line,size:width*1.5*std.f64.hypot(d.a,d.b),dots:move v})
+}

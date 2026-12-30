@@ -1,0 +1,116 @@
+/// Second take. Scenes and plans stay ordinary editable hemo data.
+namespace demos
+
+pub fn arrival_ii() -> doc.Project { arrival_take(arrival.Take {}) }
+
+pub fn arrival_take(options: arrival.Take) -> doc.Project {
+    let p = platform(true,.Some(options))
+    arrival.release_accents(mut p)
+    // Run the same normalization as opening an example before saving from the CLI.
+    let s = state.State { batch:true }
+    studio.open_project(mut s,move p,"")
+    s.project.clone()
+}
+
+fn retake_boards(mut p:doc.Project,options:arrival.Take) {
+    p.scenes[0].brief.cut = "01 · Arrival II"
+    if options.locked { p.scenes[0].brief.layout = "Camera held at the wide mark. Check each boot against the tiles." }
+    // These six entries are successive beats of a single shot. Mark the
+    // moving detail that carries the viewer from one to the next.
+    let beats:[(str,str,str,str);6]=[
+        ("The empty seat ahead","Yoru walks into the light.","","walking"),
+        ("The eyes turn first","The walk finishes as the light draws closer.","walking","glance"),
+        ("Eyes squeeze shut, fist to chest","She recoils, then looks down at her fist.","glance","closed fist"),
+        ("The thumb comes away","She makes room for the visitor.","closed fist","open palm"),
+        ("The wings fold","She relaxes into a smile.","open palm","resting wings"),
+        ("Follow the light up","She is alone again and keeps a smaller smile.","resting wings","")
+    ]
+    let i=0u64
+    for m in mut p.boards[1].marks {
+        if m.kind!="frame" {continue}
+        let (notice,change,enter,leave)=beats[i]
+        m.notice=notice.clone()
+        m.change=change.clone()
+        m.enter=enter.clone()
+        m.leave=leave.clone()
+        i+=1
+    }
+    assert i==beats.len()
+    for (n,f,name) in [(10u64,27u64,"10  Model sheet"),(11,10,"11  Passing pose"),(12,86,"12  Reach")] {
+        let marks=arrival_guides(p.scenes[0],options,n,f)
+        p.boards.push(doc.Board {id:studio.mark_id(81000,n),name:name.clone(),kind:"cast",marks:move marks})
+    }
+}
+
+fn reconsider(sc:doc.Scene,opt:arrival.Take) -> Vec<doc.Mark> {
+    let k=Maker {next:1,seed:81005}
+    k.heading("05","THE HAND TURN",if opt.sparse {"Turn on twos. Cut the wait short."} else {"Flinch, hesitate, then invite."})
+    for l in sc.layers {
+        if !l.name.starts_with("B2 · ") {continue}
+        let beats:[(u64,str);4]=[(61,if opt.smear {"Smear"} else {"Flinch"}),(72,"Wait"),(76,"Turn"),(78,"Uncurl")]
+        if opt.sparse {beats=[(60,"Lift"),(68,"Wait"),(72,"Turn"),(76,"Uncurl")]}
+        for i in 0..beats.len() {
+            let (f,name)=beats[i]
+            let t=sc.seconds(f)
+            let x=i.to_f64()*284.0
+            let cx=640.0+l.num("x",t,0.0)/0.015
+            let cy=360.0-l.num("y",t,0.0)/0.015
+            let z=l.num("sx",t,1.0)
+            k.study(sc,f,"B2",name,"paper",x,114.0,268.0,228.0,cx,cy-22.0*z,455.0*z)
+            k.lettered(x,354.0,268.0,19.0,if i==0 {ARRIVAL_APRICOT} else {ARRIVAL_LILAC},"F$f    $name")
+        }
+        // Read the actual holds instead of drawing an idealised timing chart.
+        for row in 0..2 {
+            let first=58+15*row
+            let n=first
+            while n<first+15 {
+                let .Some(j)=l.cel_at(sc.seconds(n)) else {assert false;break}
+                let c=l.cels[j]
+                let last=std.num.min(first+15,l.cel_start(j)+1+c.hold)
+                let w=(last-n).to_f64()*74.5
+                let color=if c.role=="Smear" || c.role=="Breakdown" {ARRIVAL_APRICOT}
+                    else if c.hold>2 {ARRIVAL_LILAC} else if c.hold==2 {0xAEDEDEFF} else {0xF1EBDBFF}
+                let _tile=k.shape("swatch",(n-first).to_f64()*74.5,401.0+row.to_f64()*41.0,w-4.0,37.0,color,
+                    if last-n==1 {"$n"} else {"$n  ×${last-n}"})
+                n=last
+            }
+        }
+    }
+    if opt.sparse {
+        k.lesson(0.0,511.0,537.0,"B2    Short decision","The hand changes every other picture. The shoulder and camera keep moving. Watch the cuff when the fingers catch up.")
+    } else {
+        k.lesson(0.0,511.0,537.0,"B2    Six frames to decide","Hold the closed fist from F67 to F72. Her eyes drop to her hand. Lift the thumb at F75 and turn the palm on ones.")
+    }
+    k.lesson(579.0,511.0,541.0,"Trace the knuckles","Redraw the crossings. Between matching poses, pair the same finger contours. A change of silhouette needs a fresh key.")
+    k.endnote(674.0,"Hide C in Scene. Watch the change of mind at full speed before stepping through the hand drawings.")
+    k.list
+}
+
+fn arrival_guides(sc:doc.Scene,opt:arrival.Take,n:u64,f:u64) -> Vec<doc.Mark> {
+    let k=Maker {next:1,seed:81000+n}
+    let model=n==10
+    let title=if model {"Yoru · front, profile and three quarters"} else if f==10 {"Weight over the planted boot"} else {"The wrist leads the open fingers"}
+    k.heading("$n","MODEL AND POSE",title)
+    let art=if model {arrival.model_sheet()} else {arrival.pose_sheet(sc,opt,f)}
+    let d=Study {x:0.0,y:0.0,w:1280.0,h:720.0}
+    for mark in art {d.trace(mark,kit.M4.id())}
+    let id=0u64
+    let source=if model {"A1"} else if f==10 {"E1"} else {"B"}
+    for l in sc.layers {if l.name.starts_with("$source · ") {id=l.id;break}}
+    assert id!=0
+    let _art=k.add(doc.Mark {id:0,kind:"picture",look:"cel",ink:doc.cel_pack(d.art),
+        x:0.0,y:112.0,w:877.0,h:493.3125,scene:sc.id,at_frame:f,at_layer:id,text:title.clone()})
+    if model {
+        k.lesson(902.0,113.0,218.0,"Align the neck","Line up the crown, eyes, collar, belt, pelvis and heels. The torso is about 404 units long.")
+        k.lesson(902.0,368.0,218.0,"Keep the pin","The same gold thread marks the sleeve and the hem. Check the earring as the head turns.")
+        k.endnote(650.0,"Compare F27, F61, F86 and F119. A closer hand grows faster than her head during the push in.")
+    } else {
+        k.lesson(902.0,113.0,218.0,"F$f    Left to right","The posed guide, the exposed cels and a fresh drawing of the entire figure share one neck line.")
+        k.lesson(902.0,366.0,218.0,if f==10 {"Knee clearance"} else {"Below the crop"},
+            if f==10 {"The layered skirt rides higher over the bent knee. Find the weight on the far heel."}
+            else {"The lens angles the boot under the frame. Compare the shoulder, waist and elbow above it."})
+        k.endnote(650.0,if f==10 {"The coat continues past the belt in both versions. Inspect the seam as she changes support."}
+            else {"Her near sleeve crosses the coat. The far hand comes out from behind the skirt to balance the reach."})
+    }
+    k.list
+}

@@ -1,0 +1,60 @@
+/// Inspection data. Screen coordinates use 1280 × 720 layout pixels.
+/// Lengths use the actor's unscaled drawing units. Heel and toe gaps are
+/// signed distances normal to the platform, in output pixels.
+namespace arrival
+
+pub fn pose_log(sc:doc.Scene,opt:Take) -> str {
+    let rows = take_rows(sc,opt)
+    let old = blocking()
+    let wide = station_view(sc,43)
+    // Actual platform grout corner (i=8,j=7) and the end of the aerial
+    // on Windows below the tracks. A locked lens holds both still.
+    let grout = kit.v3(-1.18,0.0,0.15)
+    let windows = kit.v3(0.93375,1.33375,-12.0)
+    let out = "frame,scale,hand_ratio,head_x,head_y,neck_x,neck_y,head_to_neck,spine,pelvis_x,pelvis_y,lean,shoulder_x,shoulder_y,elbow_x,elbow_y,wrist_x,wrist_y,humerus,sleeve,forearm,upper_deg,lower_deg,wrist_deg,far_elbow_x,far_elbow_y,far_wrist_x,far_wrist_y,hip_x,hip_y,knee_x,knee_y,ankle_x,ankle_y,femur,tibia,far_hip_x,far_hip_y,far_knee_x,far_knee_y,far_ankle_x,far_ankle_y,far_femur,far_tibia,boot_scale,other_scale,heel_roll,other_roll,knee_lift,fly_x,fly_y,heel_gap,toe_gap,other_heel_gap,other_toe_gap,tile_x,tile_y,window_x,window_y,depth,rig_scale,rig_spine,rig_hand_ratio,stance_x,stance_y,stance_z,far_shoulder_x,far_shoulder_y\n"
+    for r in rows {
+        let (f,s)=(r.f,r.size)
+        let v=if opt.locked {wide} else {station_view(sc,f)}
+        let a=shoe(r,true)
+        let b=shoe(r,false)
+        let n=knee_for(r,a,true)
+        let m=knee_for(r,b,false)
+        let g=on_paper(v,grout)
+        let w=on_paper(v,windows)
+        let root=support(f)
+        let guide=old[f-1]
+        let vals:Vec<f64>=[
+            s,0.36+0.64*r.hand_size/s,r.head.x,r.head.y,r.neck.x,r.neck.y,
+            r.head.far(r.neck)/s,r.neck.far(r.hip)/s,r.hip.x,r.hip.y,body_lean(r),
+            r.upper.x,r.upper.y,r.arm.x,r.arm.y,r.palm.x,r.palm.y,
+            r.upper.far(r.arm)/s,yard(r,f,cloth(f)).len,r.arm.far(r.palm)/s,
+            axis(r.upper,r.arm),axis(r.arm,r.palm),axis(r.palm,r.finger)+11.85,
+            r.other_arm.x,r.other_arm.y,r.other_palm.x,r.other_palm.y,
+            r.thigh.x,r.thigh.y,n.x,n.y,a.ankle.x,a.ankle.y,
+            r.thigh.far(n)/s,n.far(a.ankle)/s,
+            r.far_thigh.x,r.far_thigh.y,m.x,m.y,b.ankle.x,b.ankle.y,
+            r.far_thigh.far(m)/s,m.far(b.ankle)/s,
+            a.k,b.k,a.roll,b.roll,knee_pressure(r),r.light.x,r.light.y,
+            1.5*a.k*a.gap(-8.0),1.5*a.k*a.gap(39.0),1.5*b.k*b.gap(-8.0),1.5*b.k*b.gap(39.0),
+            g.x,g.y,w.x,w.y,v.depth(root),guide.size,guide.neck.far(guide.hip)/guide.size,
+            guide.hand_size/guide.size,root.x,root.y,root.z,r.far_shoulder.x,r.far_shoulder.y]
+        out.push("$f")
+        for z in vals {out.push(",${kit.num(z,5)}")}
+        out.push("\n")
+    }
+    out
+}
+
+pub fn silhouette(mut p:doc.Project) {
+    let black:u32=0x141225FF
+    p.scenes[0].bg=0xF4EDE2FF
+    for l in mut p.scenes[0].layers {
+        let id = l.name.split(" ")[0]
+        if !l.registered() || id=="S" || id=="A7" || id=="C" { l.hidden=true; continue }
+        for c in mut l.cels {
+            let marks=doc.cel_marks(c.ink)
+            for a in mut marks { a.color=black; if a.kind=="r" {a.color2=black} }
+            c.ink=doc.cel_pack(marks)
+        }
+    }
+}

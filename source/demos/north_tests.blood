@@ -1,0 +1,140 @@
+namespace demos
+
+test "North keeps dialogue attached to the cut and offers alternate timings" {
+    let p = north()
+    assert p.scenes.len() == 5 && p.reel.shots.len() == 4 && p.takes.len() == 2
+    assert p.reel.shots[0].scene == p.active && p.boards.len() == 1
+    assert std.f64.abs(p.reel.length()-9.0)<0.0001
+    assert std.f64.abs(p.takes[1].reel.length()-9.5)<0.0001
+    for sc in p.scenes {
+        for l in sc.layers {
+            let count = 0u64
+            for c in l.cels { assert doc.valid_ink(c.ink,false); count += c.hold }
+            assert count == sc.pictures()
+        }
+    }
+    let page = studio.sound_page(p,true,p.active)
+    let voices = 0u64
+    for c in page.sound.cues {
+        if c.kind != "voice" {continue}
+        voices += 1
+        assert c.asset == 904001 || c.asset == 904002
+    }
+    assert voices == 2
+}
+
+// Read the ninth contour, the outer edge of the case, rather than consulting
+// the layout chart. Actual holds and quantisation are part of this test.
+priv fn case_y(sc:doc.Scene,f:u64) -> f64 {
+    let l=sc.layers[3]
+    let k=l.cel_at((f-1).to_f64()/24.0) ?? 0
+    let m=doc.cel_marks(l.cels[k].ink)
+    let (_left,lo,_right,hi)=m[8].edges()
+    360.0-(lo+hi)/3.0
+}
+
+// One correction changes a single height, with eased falloff to the adjacent
+// anchor drawings. Translate both hands, the case and its needle together.
+priv fn lift_case(mut sc:doc.Scene, a:u64, f:u64, b:u64, goal:f64) {
+    let dy=goal-case_y(sc,f)
+    for j in 0..6 {
+        let at=1u64
+        for c in mut sc.layers[j].cels {
+            if at>a && at<b {
+                let amt=n_arc(at.to_f64(),a.to_f64(),f.to_f64(),b.to_f64())
+                let marks=doc.cel_marks(c.ink)
+                for m in mut marks { m.shift(0.0,-1.5*dy*amt) }
+                c.ink=doc.cel_pack(marks)
+            }
+            at+=c.hold
+        }
+    }
+}
+
+test "North measures the offer, weight and settle on the cels in both takes" {
+    let p=north()
+    for i in [2u64,4u64] {
+        let s=p.scenes[i].clone()
+        let edits=0u64
+        let meet=case_y(s,25)
+        assert std.f64.abs(meet-330.0)<1.0
+        assert std.f64.abs(case_y(s,55)-282.0)<1.0
+        if case_y(s,13)>315.0 { lift_case(mut s,1,13,25,305.0); edits+=1 }
+        if case_y(s,31)<meet+22.0 { lift_case(mut s,25,31,41,365.0); edits+=1 }
+        if case_y(s,49)>case_y(s,55)-5.0 { lift_case(mut s,41,49,55,274.0); edits+=1 }
+        assert edits==if i==2 { 0u64 } else { 3u64 }
+        assert case_y(s,13)<=315.0 && case_y(s,25)==meet && case_y(s,31)>=meet+22.0
+        assert case_y(s,49)<=case_y(s,55)-5.0
+        for j in 0..6 {
+            let old=p.scenes[i].layers[j]
+            for k in 0..old.cels.len() { assert s.layers[j].cels[k].hold==old.cels[k].hold }
+        }
+    }
+}
+
+test "North checks the handoff and catches a loose centre pin on the edited cel" {
+    let d=studio.booted()
+    let p=north()
+    p.active=p.scenes[2].id
+    let a=studio.inspect_animation(p,d.g.ctx,false)
+    assert !a.partial && a.watch_samples==116
+    assert a.findings.is_empty()
+    let k=p.scenes[2].layers[2].cel_at(1.0) ?? 0
+    let ink=doc.cel_marks(p.scenes[2].layers[2].cels[k].ink)
+    ink[6].shift(20.0,0.0)
+    p.scenes[2].layers[2].cels[k].ink=doc.cel_pack(ink)
+    let b=studio.inspect_animation(p,d.g.ctx,false)
+    assert studio.has_evidence(b,p.scenes[2].layers[2].id,25,"detached mark")
+}
+
+test "North exposes a new acting drawing on every frame and leaves the background on its peg" {
+    let p=north()
+    let frames=0u64
+    for cut in 0..4 {
+        let sc=p.scenes[cut]
+        let n=sc.pictures()
+        let cast=Vec.filled<bool>(n,false)
+        for l in sc.layers {
+            if l.name=="Harbour" || l.name=="Channel" {
+                assert l.cels.len()==1 && l.cels[0].hold==n
+                continue
+            }
+            let at=0u64
+            for c in l.cels {
+                if !c.ink.is_empty() {
+                    assert c.hold==1
+                    if l.name=="Keeper" || l.name=="Ida" || cut==2 && l.name.starts_with("Hand · ") { cast[at]=true }
+                }
+                at+=c.hold
+            }
+            assert at==n
+        }
+        for exposed in cast { assert exposed }
+        frames+=n
+    }
+    assert frames==216
+}
+
+test "North records nine reviewed speech and eye changes and rechecks a changed cel" {
+    let d=studio.booted()
+    let p=north()
+    let r=studio.inspect_animation(p,d.g.ctx,true)
+    assert !r.partial && r.continuity_pairs==2391 && r.watch_samples==131
+    assert r.findings.is_empty() && r.continuity_intended==9 && r.reviewed.len()==9
+    for note in r.reviewed {
+        assert !note.change.reason.is_empty()
+        assert note.subject.contains("Speech") || note.subject.contains("Eye and brow") || note.subject.contains("Brow and eye")
+    }
+    p.active=p.scenes[1].id
+    let id=p.scenes[1].layers[3].id
+    p.scenes[1].layers[3].store_watches([doc.Watch {kind:"Reach",point:"9",first:40,last:54,limit:99.0}])
+    let check=studio.inspect_animation(p,d.g.ctx,false)
+    assert check.watch_samples==15 && studio.has_evidence(check,id,54,"Flat reach")
+    assert studio.has_evidence(check,id,54,"66.7%")
+    let voice=p.scenes[1].layers[5].id
+    let ink=doc.cel_marks(p.scenes[1].layers[5].cels[26].ink)
+    ink[0].shift(0.0,1.0)
+    p.scenes[1].layers[5].cels[26].ink=doc.cel_pack(ink)
+    let revised=studio.inspect_animation(p,d.g.ctx,false)
+    assert studio.has_evidence(revised,voice,27,"Size")
+}

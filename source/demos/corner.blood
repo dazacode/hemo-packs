@@ -1,0 +1,59 @@
+/// One street corner in full, for looking hard at houses and what stands before them: message project.demo|corner. It is not among the examples on Home (site/demos/corner).
+/// tools/world/corner.py builds its houses and says where everything stands (corner_data.blood).
+namespace demos
+
+/// A file of packs/city/houses by name: its number, the size at which it is as large as in the file, and its lowest corner and highest.
+pub struct Piece { pub id: u64 = 0, pub size: f64 = 1.0, pub box: [f64; 6] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] }
+pub fn city_piece(name: str) -> Piece {
+    for (id, own, b, _n) in city_files() { if own == name { return Piece { id: id, size: std.f64.max(b[4] - b[1], std.f64.max(b[3] - b[0], b[5] - b[2]) * 0.6), box: b } } }
+    Piece {}
+}
+/// Makes the files known to the project, those named.
+pub fn city_assets(mut s: state.State, names: Vec<str>) {
+    for (id, name, b, n) in city_files() {
+        if !names.contains(name) { continue }
+        s.project.assets.push(doc.Asset { id: id, name: "$name.glb", kind: "model", card: doc.Card { format: "glTF 2.0", low: [b[0], b[1], b[2]], high: [b[3], b[4], b[5]], triangles: n } })
+    }
+}
+
+priv fn build_corner(mut s: state.State) {
+    s.project.name = "A corner at night"
+    let cam = studio.scene(mut s, "The corner", 0x0B0E16FF, 60.0)
+    let names: Vec<str> = []
+    for (n, _x, _y, _z) in corner_houses() { names.push(n.clone()) }
+    for (n, _p) in corner_places() { names.push(n.clone()) }
+    city_assets(mut s, names)
+    let _sky = stand(mut s, night_sky(false), 0)
+    let ways: Vec<parts.Strip> = [
+        parts.Strip { kind: parts.ON_GROUND, wide: 12.6, end: 12.6, drive: 6.4, line: [kit.v3(-46.0, 0.0, -0.6), kit.v3(-20.0, 0.0, 0.0), kit.v3(4.0, 0.0, 0.0), kit.v3(40.0, 0.0, 1.0)] },
+        parts.Strip { kind: parts.ON_GROUND, wide: 8.0, end: 8.0, drive: 0.0, line: [kit.v3(1.8, 0.0, -4.0), kit.v3(-5.2, 0.0, -21.0), kit.v3(-14.0, 0.0, -42.0)] },
+    ]
+    let _w = stand(mut s, "streets|name=Streets|size=120|ways=${parts.strips_text(ways)}", 0)
+    let _l = stand(mut s, "lamps|name=Signs|list=$CORNER_LAMPS|walls=$CORNER_WALLS", 0)
+    let _p = stand(mut s, "masses|name=Ground|list=3A3835 -1 0.005 -46,-6.2 -46,-44 46,-44 46,-5;3A3835 -1 0.005 46,5.6 46,40 -46,40 -46,5.4", 0)
+    let houses: Vec<u64> = []
+    for (n, x, y, z) in corner_houses() {
+        let p = city_piece(n)
+        let id = stand(mut s, "${doc.model_part(p.id)}|name=$n|x=$x|y=${y + (p.box[4] - p.box[1]) * 0.5}|z=$z|ry=0", 0)
+        let _ok = s.project.edit(id) { mut l, mut _n => l.put_base("size", .Num(p.size)) }
+        houses.push(id)
+    }
+    let _g = s.project.make_group(houses, "Houses")
+    let pieces: Vec<u64> = []
+    for (n, places) in corner_places() {
+        let p = city_piece(n)
+        let id = stand(mut s, "clone-places|name=$n|model=${doc.model_part(p.id)}|places=$places", 0)
+        let _ok = s.project.edit(id) { mut l, mut _n => l.put_base("size", .Num(p.size)) }
+        pieces.push(id)
+    }
+    let _f = s.project.make_group(pieces, "What stands about")
+    let _c = s.project.edit(cam) { mut x, mut _n => x.name = "Corner" }
+    studio.keys(mut s, cam, "x 0 8.5; y 0 1.65; z 0 4.6; tx 0 -6; ty 0 6.2; tz 0 -9; fov 0 64")
+    let _a = camera(mut s, "Pavement", 10.0, 0.0, 0, "x 0 -22; y 0 1.65; z 0 -4.2; tx 0 -6; ty 0 2.6; tz 0 -5; fov 0 60")
+    let _b = camera(mut s, "Shop", 20.0, 0.0, 0, "x 0 -13; y 0 1.6; z 0 -0.5; tx 0 -12.4; ty 0 1.9; tz 0 -8; fov 0 58")
+    let _d = camera(mut s, "Alley", 30.0, 0.0, 0, "x 0 3; y 0 1.65; z 0 -3; tx 0 -8; ty 0 7; tz 0 -27; fov 0 62")
+    let _e = camera(mut s, "Across", 40.0, 0.0, 0, "x 0 16.5; y 0 9; z 0 2.5; tx 0 -8; ty 0 10; tz 0 -9; fov 0 60")
+    let _h = camera(mut s, "Above", 50.0, 0.0, 0, "x 0 26; y 0 44; z 0 34; tx 0 -8; ty 0 9; tz 0 -9; fov 0 46")
+    s.sel.clear()
+    s.t = 0.0
+}

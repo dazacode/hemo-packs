@@ -1,0 +1,50 @@
+/// Nine decisions made during the painted line check in Scene. These are
+/// saved evidence for the drawings we actually reviewed. Never recompute
+/// their signatures while building the demo. A revision must be checked.
+namespace demos
+
+fn north_review(mut l:doc.Layer,cut:u64,level:str) {
+    if cut==0 && level=="Speech" {
+        l.set_intentions([
+            doc.Intent {frame:14,kind:"Size",mark:3,
+                evidence:"8923648996676316853/10533582840861299699/4376913262943378734/13/6901747838083526124",
+                reason:"More teeth show on the opening of “does”."},
+            doc.Intent {frame:17,kind:"Size",mark:1,
+                evidence:"977684314815785706/4839330767794792451/0/16/13137302297404571965",
+                reason:"The mouth narrows on the end of “does”."},
+            doc.Intent {frame:24,kind:"Size",mark:3,
+                evidence:"14464104666538560554/3232206114808496213/0/23/12807192550654060697",
+                reason:"The lips round for the W in “work”."},
+            doc.Intent {frame:29,kind:"Size",mark:3,
+                evidence:"12027056102340890274/5952311054313402820/35015693837672277/28/7342366810175730576",
+                reason:"The vowel in “work” starts to close."},
+            doc.Intent {frame:33,kind:"Size",mark:1,
+                evidence:"13793153697471834394/7037574502072490367/0/32/16882917940622510166",
+                reason:"The lips release after the final K."}
+        ])
+    }
+    if cut==0 && level=="Eye and brow" {
+        l.set_intentions([
+            doc.Intent {frame:4,kind:"Size",mark:4,
+                evidence:"14504932125067501738/15583879757319920538/0/3/16462137456440594500",
+                reason:"Ida lifts her eyelid to look at him. More of the iris catches the light."}
+        ])
+    }
+    if cut==1 && level=="Speech" {
+        l.set_intentions([
+            doc.Intent {frame:27,kind:"Size",mark:2,
+                evidence:"466093047110997134/4915783858465480128/0/26/8660158580959883827",
+                reason:"The Keeper opens the vowel in “home”."},
+            doc.Intent {frame:31,kind:"Size",mark:2,
+                evidence:"5765029504641315274/1704353410898759303/0/30/8494464152201360734",
+                reason:"The mouth closes on the M in “home”."}
+        ])
+    }
+    if cut==1 && level=="Brow and eye" {
+        l.set_intentions([
+            doc.Intent {frame:38,kind:"Size",mark:4,
+                evidence:"280494678160345694/11617058364543423241/0/37/14225986669627760481",
+                reason:"The blink closes over the iris as he begins to reach."}
+        ])
+    }
+}

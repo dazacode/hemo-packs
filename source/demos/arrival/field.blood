@@ -1,0 +1,238 @@
+/// Full-figure tie-down studies in neck space. Feet, skirt, back and
+/// sleeves are single drawings against the posed guide. None of these
+/// outlines or folds are taken from the moving arm or leg cels.
+namespace arrival
+
+fn field_pin(mut d:desk.Desk,x:f64,y:f64) {
+    let (a,b)=(d.u,d.v)
+    d.u-=x
+    d.v-=y
+    d.s(SHADOW,SEAM,2.0,"-42 -27 L2 -5 L27 -27 L34 -5 L17 17 L4 39 L-11 18 L-46 0")
+    d.l(GOLD,2.9,"-43 -21 L3 -1 L27 -21")
+    d.s(0xE0A678FF,SEAM,1.8,"-15 3 L1 9 L16 2 L13 22 L6 24 L12 38 L2 31 L-7 38 L-5 26 L-20 18")
+    d.s(0xBB3F58FF,0x713148FF,1.75,"-12 14 L3 9 L13 14 L2 26")
+    d.blob(LIT,-1.0,14.0,3.4,2.0,-14.0)
+    d.u=a
+    d.v=b
+}
+
+fn field_belt(mut d:desk.Desk) {
+    d.s(SHADOW,SEAM,2.2,"-111 199 Q-4 239 119 205 L125 234 Q18 269 -116 231")
+    d.l(BRASS,2.3,"-109 225 Q8 257 120 229")
+    d.l(GOLD,1.6,"27 244 L5 279")
+    d.l(0xBB9DC7FF,1.8,"5 294 Q10 316 28 328 L43 344")
+    d.s(0xB9565CFF,GOLD,3.8,"-5 284 L6 275 L15 286 L4 297")
+    d.blob(LIT,3.0,281.0,2.3,3.1,-21.0)
+}
+
+// Side elevation at the stop. For the passing pose shorten the shin
+// against the same ankle band and roll the shoe through ten degrees.
+priv fn side_boot(mut d:desk.Desk,x:f64,y:f64,push:bool,far:bool) {
+    let (u,v,a,b)=(d.u,d.v,d.a,d.b)
+    d.u-=x
+    d.v-=y
+    let around=d.dot(0.0,0.0)
+    let (cx,cy)=(d.x,d.y)
+    d.place(0.0,0.0,640.0+around.x/1.5,360.0-around.y/1.5,a,if push {12.0} else {3.0})
+    d.s(if far {SHADOW} else {VELVET},SEAM,4.5,"-42 -21 L32 -18 Q37 21 68 47 L95 66 Q106 70 131 67 C168 68 177 113 132 136 L74 136 L32 103 L5 87 L0 136 L-28 136 L-29 80 L-48 41")
+    d.f(SEAM,"-41 62 L11 69 L75 93 L108 107 L154 99 L140 127 L80 136 L34 101 L1 88 L-25 85")
+    d.f(if far {0xB4978FFF} else {LIT},"-39 37 L3 21 L25 8 L32 20 L11 41 L68 75 L96 84 L54 79 L-31 53")
+    d.l(BRASS,5.1,"36 96 L79 129 L129 130 L153 113")
+    d.s(if far {0xC69E78FF} else {GOLD},SEAM,3.6,"-44 -28 Q-3 -18 35 -35 L34 -11 Q2 5 -44 -7")
+    d.l(LIT,3.2,"-41 -3 Q-5 4 36 -8")
+    d.l(SEAGLASS,3.0,"-42 3 L-43 49 L-32 77 L-26 130")
+    d.place(u,v,cx,cy,a,0.0)
+    assert b==0.0
+}
+
+priv fn field_legs(mut d:desk.Desk,pass:bool,profile:bool) {
+    if pass {
+        d.s(SHADOW,SEAM,4.1,"-49 474 C-22 714 48 737 69 835 Q55 922 39 1041 L35 1247 L110 1249 Q121 1114 168 951 L170 815 L149 765 L66 474")
+        d.f(VELVET,"102 867 Q156 878 153 914 Q126 1038 90 1163 L91 1187 L66 1171")
+        d.l(0x73668BFF,3.2,"58 1039 L45 1207")
+        side_boot(mut d,74.0,1246.0,false,true)
+        d.s(VELVET,SEAM,4.1,"-99 461 L-35 568 L137 664 L219 708 Q195 771 173 867 Q148 963 108 1118 L186 1111 L271 871 C296 792 352 710 324 650 L223 547 L-30 365")
+        d.f(SHADOW,"-70 459 L214 621 L262 684 L237 749 L251 758 Q199 850 156 1069 L126 1103 Q204 745 220 711 L95 655")
+        d.f(0x494566FF,"255 745 L277 683 L313 676 Q310 806 221 918 L250 812 L226 842")
+        d.l(0xACABCBFF,3.8,"202 752 L138 1021")
+        d.l(SEAM,3.4,"253 682 Q305 698 311 705")
+        side_boot(mut d,146.0,1110.0,true,false)
+    } else {
+        d.s(SHADOW,SEAM,4.2,"-13 587 L21 798 Q16 882 0 996 L-28 1253 L43 1248 L107 1037 L133 872 L139 768 L83 553")
+        d.f(0x31304EFF,"85 804 Q122 869 105 984 L30 1199 Q37 966 85 804")
+        d.l(0x6D678BFF,3.0,"78 881 Q104 869 124 885")
+        side_boot(mut d,13.0,1242.0,false,true)
+        let old=d.u
+        if profile {d.u-=32.0}
+        d.s(VELVET,SEAM,4.2,"-151 543 Q-102 756 -67 828 Q-103 912 -110 1031 Q-109 1115 -114 1265 L-43 1267 Q-28 1142 25 983 Q68 871 42 775 L-17 519")
+        d.f(SHADOW,"-103 701 Q-63 841 -31 858 L-51 919 L-68 1169 L-54 1241 L-107 1251 Q-93 1078 -92 982 L-65 832")
+        d.f(0x4F4E73FF,"-39 902 Q-11 845 29 878 L-11 969 L6 958 L-48 1115")
+        d.l(SEAM,3.2,"-57 818 Q-16 852 -25 890")
+        d.l(SEAGLASS,3.3,"-107 1180 Q-110 904 -62 841")
+        d.l(0xA9A7CDFF,2.7,"-32 891 Q-1 867 27 885")
+        side_boot(mut d,-75.0,1264.0,false,false)
+        d.u=old
+    }
+}
+
+fn field_back_arm(mut d:desk.Desk) {
+    d.s(SHADOW,SEAM,3.2,"57 20 Q106 17 126 65 L208 195 L204 218 L362 344 L256 435 Q182 383 118 269 L76 178")
+    d.f(VELVET,"152 139 L194 199 L158 235 L190 232 L250 365 L218 347 L151 249 L104 199")
+    d.l(0x71658AFF,2.6,"138 188 L180 212 L210 250 L256 277")
+    d.s(SEAM,INK,3.4,"223 435 Q244 338 334 326 L375 371 Q394 455 266 481")
+    d.s(0x2C253CFF,0xCF997EFF,3.2,"262 479 C271 411 328 371 369 373 Q376 453 262 479")
+    d.s(0xD88B7CFF,HAND_LINE,2.35,"271 420 L307 389 L362 437 L365 454 L401 468 Q422 489 388 482 L405 510 Q399 523 386 517 L374 524 L363 521 L354 532 L326 496")
+    d.f(HAND_DEEP,"275 419 L325 429 L350 470 L388 520 L355 524 L325 497")
+    d.l(HAND_LINE,2.4,"338 433 L355 459 L379 466")
+    d.l(HAND_LINE,2.5,"362 486 L388 515")
+    d.l(HAND_LINE,2.3,"346 489 L369 518")
+    d.f(SHADOW,"228 435 Q232 356 322 325 L371 373 C325 367 264 437 266 479")
+    d.l(BRASS,3.1,"249 451 Q259 386 351 349")
+    d.l(GOLD,2.2,"267 475 Q277 407 355 375")
+    thread(mut d,270.0,389.0,7.3,14.0)
+}
+
+// Passing pose and the invitation each have a continuous outline from
+// the outside of the collar, over the back and into the suspended hem.
+fn field_coat(mut d:desk.Desk,pass:bool) {
+    let upper=if pass {
+        "-37 -29 Q-135 -3 -101 195 C-173 274 -211 386 -242 476 Q-293 575 -433 668 L-408 721 L-449 824 L-336 799 L-325 831 L-234 810 L-89 819 L29 793 L69 806 Q125 834 191 797 L272 813 L359 801 Q318 775 325 651 Q268 471 153 284 L118 192 Q166 85 58 -3 L22 -14"
+    } else {
+        "-34 -23 Q-112 1 -103 200 Q-184 296 -194 399 Q-243 659 -341 813 L-299 829 L-314 921 L-233 887 L-197 910 Q-174 876 -119 857 L-55 843 Q-1 815 52 839 L76 825 L170 837 L257 823 L311 859 L269 756 C215 514 199 383 115 219 L127 132 Q102 40 43 -3 L15 -13"
+    }
+    d.s(NIGHT,SEAM,4.0,upper)
+    d.f(SHADOW,"-80 9 L-45 48 L-28 135 L47 203 L-1 227 L-96 196 Q-106 81 -80 9")
+    d.f(VELVET,"-10 13 Q94 27 116 120 L92 148 L49 117 L62 112")
+    d.f(SEAM,"-51 142 C-6 191 89 183 118 138 L93 169 L109 165 Q63 212 -34 171")
+    d.l(0x7B7499FF,2.8,"-7 22 L42 85 Q78 138 74 184")
+    d.l(0xF3D4ABFF,3.0,"48 0 Q103 42 122 130")
+    if pass {
+        d.f(SHADOW,"-103 240 Q-199 332 -225 487 C-253 578 -376 620 -422 675 L-399 726 L-441 812 L-336 789 L-296 722 L-332 730 L-214 618 L-134 483 L-156 576 L-85 370")
+        d.f(BLUE,"-56 253 Q-84 548 -222 707 L-147 640 L-92 662 L-111 646 L-7 565 L-22 547")
+        d.f(VELVET,"-3 279 Q18 655 -64 802 L84 793 L39 590 L78 647 L36 470")
+        d.f(BLUE,"54 241 C165 499 241 538 250 723 L205 663 L221 718 L111 568 L146 564")
+        d.l(0xBBB1D3FF,3.0,"45 244 L88 411 L178 803")
+        d.pen(GOLD,3.7,0.9,0.13,"-139 808 Q-28 821 29 793 L69 806 Q125 834 190 797 L247 808")
+        d.pen(SEAGLASS,4.4,0.4,0.25,"-94 199 C-171 266 -204 368 -242 476 Q-293 575 -433 668 L-408 721 L-449 824")
+        d.l(0x8D7D9AFF,2.9,"108 704 Q153 649 201 678")
+        thread(mut d,105.0,487.0,14.0,23.0)
+        thread(mut d,157.0,707.0,9.0,16.0)
+    } else {
+        d.f(SHADOW,"-100 241 C-222 427 -194 671 -325 807 L-295 825 L-308 913 L-234 878 L-201 897 L-125 795 L-42 391")
+        d.f(BLUE,"-66 249 L-115 536 L-174 685 L-124 631 L-132 688 L-88 592 L-76 625")
+        d.f(0x3F3D5BFF,"-16 253 Q-26 551 8 724 L47 793 L24 599 L50 704 L18 435")
+        d.f(VELVET,"10 296 L62 514 L59 475 L168 826 L203 823 Q153 533 94 386 L105 404 L71 278")
+        d.f(0x302C46FF,"149 421 L189 662 L241 788 L223 713 L270 788 Q210 496 149 421")
+        d.l(0xBBB1D3FF,3.5,"44 247 Q65 484 144 830")
+        d.pen(GOLD,3.9,0.35,0.1,"-196 907 L-123 857 L-55 843 Q-1 815 52 839 L76 825 L169 836")
+        d.pen(SEAGLASS,4.0,0.7,0.2,"-103 200 Q-184 296 -194 399 Q-243 659 -341 813 L-299 829 L-314 921")
+        d.l(0x7A79A2FF,3.5,"-270 792 Q-167 631 -101 364")
+        thread(mut d,74.0,458.0,14.0,26.0)
+        thread(mut d,114.0,691.0,8.0,15.5)
+    }
+    field_belt(mut d)
+}
+
+fn field_sleeve(mut d:desk.Desk,reach:bool) {
+    if !reach {
+        d.s(NIGHT,SEAM,4.0,"-45 -13 C-129 7 -88 94 -113 227 Q-121 303 -69 487 Q-3 511 88 458 L47 350 L4 238 L8 117 Q35 34 -45 -13")
+        d.f(SHADOW,"-89 65 L-77 125 L-71 101 L-56 244 L-80 277 L-49 269 L-23 438 L-68 469 L-106 253")
+        d.f(BLUE,"-42 148 L-5 246 L-42 218 L-25 244 L-75 270 L-47 202")
+        d.l(SEAGLASS,3.5,"-55 -10 Q-108 17 -93 122 L-110 238")
+        d.l(0x766F97FF,3.4,"-89 276 L-35 252 L-6 274")
+        d.l(0xAAA7CDFF,2.5,"-51 265 Q-14 325 -11 387")
+        d.f(BLUE,"-18 251 Q10 308 41 372 L26 328 L-19 343")
+        d.s(0x39314CFF,SEAM,3.2,"-68 469 C-85 405 39 377 79 422 Q129 492 7 509 Q-60 514 -68 469")
+        d.s(SKIN,HAND_LINE,2.75,"-17 428 L41 414 L62 475 L70 518 L66 578 Q58 592 51 581 Q46 602 34 594 L22 581 L16 574 L12 553 L5 531 Q-9 539 -13 522 L-2 491")
+        d.f(0xDB867AFF,"-12 431 L43 456 L49 493 L28 489 L49 583 L24 579 L10 528 L-10 514")
+        d.l(HAND_LINE,2.5,"19 479 Q13 517 -3 526")
+        d.l(HAND_LINE,2.25,"51 508 L52 582")
+        d.l(HAND_CUT,2.4,"29 511 L34 590")
+        d.s(SHADOW,SEAM,3.5,"-100 403 C-72 368 3 345 66 383 L91 441 Q45 405 -6 426 Q-54 438 -68 478")
+        d.l(GOLD,3.8,"-78 444 Q-12 370 77 409")
+        d.l(SEAGLASS,3.4,"-95 405 Q-19 341 59 382")
+        thread(mut d,-29.0,397.0,9.0,13.0)
+        thread(mut d,7.0,390.0,6.0,9.0)
+        thread(mut d,-12.0,305.0,10.0,17.0)
+    } else {
+        d.f(0x0F0D23EA,"-83 44 Q-137 170 -92 258 Q-26 363 165 270 L183 170 L-13 224")
+        d.s(NIGHT,SEAM,3.65,"-47 -18 Q-125 11 -89 122 Q-71 178 -52 252 Q-33 324 34 301 L226 241 Q306 207 245 114 L146 104 L22 180 L1 73")
+        d.f(SHADOW,"-70 51 Q-61 172 -26 209 L-29 165 L-14 187 L-15 161 L26 194 Q32 249 123 212 L152 232 L159 260 L29 298 Q-38 326 -51 239")
+        d.f(BLUE,"-42 116 L-31 153 L-27 139 L-1 180 L8 165 L40 178 L11 204 L1 192 L-25 223")
+        d.f(VELVET,"-3 250 Q63 168 144 139 L188 206 L63 261 L96 237 L29 260 L58 232")
+        d.l(0x625E92FF,3.4,"-17 229 Q61 152 152 130")
+        d.l(SEAGLASS,3.5,"-49 -15 Q-117 -4 -94 95 L-65 194")
+        d.l(0x9E93ACFF,3.2,"-39 271 Q-8 331 115 258")
+        d.l(SEAM,3.0,"-27 205 L15 179 L37 187 L58 165")
+        d.l(0xA3ABDDFF,2.5,"8 245 C27 190 79 179 89 206")
+        thread(mut d,52.0,216.0,9.5,17.0)
+        d.s(0x342A43FF,SEAM,4.0,"181 69 C256 38 324 190 258 222 L213 245 L142 120")
+        d.f(0x554766FF,"193 72 Q253 68 269 150 L242 128 L239 149 L189 131")
+        d.s(0xEEA188FF,HAND_LINE,2.4,"238 122 Q270 97 279 68 Q285 54 296 57 L298 69 L311 51 Q327 46 326 60 L308 111 L252 142")
+        d.s(0xFFCA9FFF,HAND_LINE,2.6,"248 127 L310 79 L339 39 Q351 26 357 38 L346 68 Q315 108 302 118 L259 152")
+        d.s(SKIN,HAND_LINE,2.8,"173 138 Q210 144 226 130 Q252 120 271 118 Q305 109 323 84 L349 50 C365 37 371 52 359 66 L337 99 L299 129 Q259 158 215 176 L176 189")
+        d.f(0xD48775FF,"166 147 L202 147 L234 159 Q291 138 307 118 L330 107 L301 126 L270 148 L214 176 L175 187")
+        d.l(HAND_CUT,1.9,"248 139 Q266 126 277 129")
+        d.s(0xFFCFADFF,HAND_LINE,2.2,"187 150 Q222 147 254 126 L274 121 Q290 121 277 134 L246 155 L202 166")
+        d.f(HAND_DEEP,"172 141 L203 140 L215 177 L175 188")
+        d.l(LIT,3.3,"225 131 L260 119 L271 118")
+        d.s(SHADOW,SEAM,3.1,"123 107 L192 66 C158 102 198 218 257 225 L184 255 Q110 234 123 107")
+        d.l(GOLD,3.8,"151 90 Q128 161 213 243")
+        d.l(0xACB6FCFF,3.6,"192 71 C159 105 197 214 254 224")
+        d.l(0x8892BBFF,2.5,"116 117 L64 149 L23 187")
+        thread(mut d,162.0,156.0,8.0,14.0)
+        thread(mut d,186.0,207.0,6.0,9.0)
+    }
+    d.f(0x423F60FF,"-87 52 Q-67 4 -11 26 L1 47 L-31 31 L-9 55 L-50 43")
+    d.s(SEAM,SEAM,2.5,"-90 101 Q-25 122 5 92 L7 106 Q-14 137 -90 115")
+    d.l(0xC99F89FF,2.7,"-88 102 Q-30 120 3 95")
+    d.l(0xA3AEE4FF,3.1,"-86 114 Q-34 134 5 108")
+    d.l(0xD4B3A8FF,2.3,"-61 78 Q-49 52 -19 57 Q-41 69 -23 89")
+    d.l(0xA4ADE2FF,2.8,"-72 74 Q-66 110 -15 77")
+    thread(mut d,-57.0,65.0,8.5,17.0)
+    thread(mut d,-36.0,90.0,4.2,9.5)
+}
+
+@derive(Copy, Eq)
+enum Figure { Profile, Quarter, Passing, Reach }
+
+fn field_figure(mut d:desk.Desk,x:f64,y:f64,s:f64,study:Figure) {
+    let pass=study==.Passing
+    let reach=study==.Reach
+    let profile=pass || study==.Profile
+    d.place(0.0,0.0,x,y,s,0.0)
+    field_legs(mut d,pass,profile)
+    if !profile {field_back_arm(mut d)}
+    let begin=d.ink.len()
+    field_coat(mut d,pass)
+    // Narrow the profile across the ribs and shoulders. Leave the hem
+    // and collar alone so both meet their model-sheet registration marks.
+    if profile && !pass {
+        let axis=(x-640.0)*1.5
+        for i in begin..d.ink.len() {
+            for q in mut d.ink[i].dots {
+                let h=((360.0-y)*1.5-q.y)/(s*1.5)
+                let amount=kit.clamp((535.0-h)/312.0,0.0,1.0)
+                q.x=kit.lerp(q.x,axis+(q.x-axis)*0.80+16.0*s,amount)
+            }
+        }
+    }
+    d.place(485.0,298.0,x+if profile {0.0} else {15.0*s},y-78.0*s,s,if pass {-2.0} else if reach {-2.5} else {0.0})
+    let look=Look {lid:if reach {0} else {1},x:if reach {5.0} else {2.5},y:1.0}
+    if profile {
+        turned_head(mut d,true)
+        turned_face(mut d,look,true)
+        turned_hair(mut d,true)
+        hoop(mut d,geo.p2(330.0,247.0),geo.p2(326.0,254.0),geo.p2(329.0,262.0))
+    } else {
+        head_base(mut d,0)
+        face(mut d,look)
+        bangs(mut d)
+        hoop(mut d,geo.p2(378.0,251.0),geo.p2(378.0,258.0),geo.p2(380.0,265.0))
+        sweep(mut d,geo.p2(601.0,159.0),geo.p2(609.0,255.0),geo.p2(579.0,380.0),false)
+    }
+    d.place(0.0,0.0,x,y,s,0.0)
+    field_pin(mut d,22.0,9.0)
+    if profile && !pass {d.u-=32.0}
+    field_sleeve(mut d,reach)
+}

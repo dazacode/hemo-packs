@@ -1,0 +1,16 @@
+/// A more gradual change of screen size during the approach. The main move
+/// travels farther in depth early on, then eases onto the hand. Both the
+/// reference and the final artwork use the same lens marks.
+namespace arrival
+
+pub fn approach(mut cam:doc.Layer) {
+    for tr in mut cam.tracks {
+        for k in mut tr.keys {
+            if doc.same_time(k.t,42.0 / 24.0) {
+                k.ease = .Custom { x1:0.302, y1:0.0, x2:0.525, y2:1.0 }
+            } else if doc.same_time(k.t,116.0 / 24.0) {
+                k.ease = .Custom { x1:0.42, y1:0.0, x2:0.64, y2:1.0 }
+            }
+        }
+    }
+}

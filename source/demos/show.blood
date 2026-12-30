@@ -1,0 +1,155 @@
+/// The example about 3D models: a stage with sixteen files on it, and nearly nothing else. Momo, the booth and the mirror ball are made
+/// by the scripts in tools/blender; the others are free models from the internet (CREDITS.md in the hemo-packs repository). Every file is one layer:
+/// its dances are actions, its face is sliders, its colours can be changed, and layers and cameras hang on its bones.
+namespace demos
+
+/// The assets this example brings: the same numbers are in site/demos/show/demo.json.
+pub const MOMO: u64 = 900001
+priv const CAST: [(u64, str); 13] = [
+    (900002, "robot.glb"), (900003, "mage.glb"), (900004, "barbarian.glb"), (900005, "skeleton.glb"),
+    (900006, "pug.fbx"), (900007, "llama.fbx"), (900008, "sheep.fbx"),
+    (900009, "stage.fbx"), (900010, "truss.fbx"), (900011, "speaker.fbx"), (900012, "light.fbx"),
+    (900013, "booth.glb"), (900014, "ball.glb"),
+]
+priv const SHOW: f64 = 13.0
+/// What is in the file, so that the project makes sense before it has arrived. Opening it brings the full card.
+priv const MOMO_CARD: str = r#"{"format":"VRM 1.0","clips":[{"name":"Dance","length":2},{"name":"Idle","length":2.4},{"name":"Jump","length":1.4},{"name":"Wave","length":2}],"faces":[{"name":"happy","group":"mood"},{"name":"surprised","group":"mood"},{"name":"aa","group":"mouth"},{"name":"blink","group":"eyes"}],"shapes":["blink","happy","surprised","aa"],"bones":[{"name":"Hand.L","limb":"leftHand"},{"name":"Fore.L","limb":"leftLowerArm"},{"name":"Arm.L","limb":"leftUpperArm"},{"name":"Hand.R","limb":"rightHand"},{"name":"Fore.R","limb":"rightLowerArm"},{"name":"Arm.R","limb":"rightUpperArm"},{"name":"Head","limb":"head"},{"name":"Spine","limb":"spine"},{"name":"Foot.L","limb":"leftFoot"},{"name":"Shin.L","limb":"leftLowerLeg"},{"name":"Thigh.L","limb":"leftUpperLeg"},{"name":"Foot.R","limb":"rightFoot"},{"name":"Shin.R","limb":"rightLowerLeg"},{"name":"Thigh.R","limb":"rightUpperLeg"},{"name":"Hips","limb":"hips"}],"materials":[{"name":"Fur","color":4294371839,"look":"toon","picture":false},{"name":"Suit","color":894957055,"look":"toon","picture":false},{"name":"Scarf","color":4029886463,"look":"toon","picture":false},{"name":"Pink","color":4288653567,"look":"toon","picture":false},{"name":"Ink","color":387259647,"look":"toon","picture":false},{"name":"Shine","color":4294967295,"look":"toon","picture":false},{"name":"Mouth","color":2384475903,"look":"toon","picture":false},{"name":"Gold","color":4291509759,"look":"toon","picture":false}],"pieces":[{"name":"Momo","hidden":false},{"name":"Momo 2","hidden":false},{"name":"Momo 3","hidden":false},{"name":"Momo 4","hidden":false},{"name":"Momo 5","hidden":false},{"name":"Momo 6","hidden":false},{"name":"Momo 7","hidden":false},{"name":"Momo 8","hidden":false}],"sways":true,"low":[-0.447,-0.002,-0.4499],"high":[0.447,1.2549,0.2575],"triangles":28180,"vertices":14390,"title":"Momo","author":"hemo"}"#
+
+/// Lets an animation of the file run from `from` to `to`; it flows out of the one before.
+priv fn act_of(mut s: state.State, id: u64, name: str, from: f64, to: f64, fields: Vec<(str, str)>) {
+    let c = s.project.add_clip(id, "a.$name", from, to - from)
+    let _e = s.project.set_clip(c, "ease", "linear")
+    for (k, v) in fields { let _ok = s.project.set_clip(c, k, v) }
+}
+/// Hangs a layer or a camera on a bone. `hold` is where it sits there.
+priv fn on_bone(mut s: state.State, id: u64, on: u64, joint: str, hold: Vec<f64>) {
+    let at = s.at()
+    for l in mut s.project.scenes[at].layers { if l.id == id { l.parent = on; l.joint = joint.clone(); l.hold = hold.clone() } }
+    for l in mut s.project.scenes[at].more { if l.id == id { l.parent = on; l.joint = joint.clone(); l.hold = hold.clone() } }
+}
+/// A file of the cast as a layer. `line` is what layer.add takes after the part.
+priv fn enter(mut s: state.State, file: str, line: str, on: u64) -> u64 {
+    for i in 0..CAST.len() { if CAST[i].1 == "$file.glb" || CAST[i].1 == "$file.fbx" { return stand(mut s, "${doc.model_part(CAST[i].0)}|$line", on) } }
+    0
+}
+/// Another colour for one material of a file.
+priv fn dye(mut s: state.State, id: u64, key: str, color: u32) { let _ok = s.project.edit(id) { mut l, mut _n => l.put_base(key, .Color(color)) } }
+
+priv fn build_show(mut s: state.State) {
+    s.project.name = "Momo's show"
+    let cam = studio.scene(mut s, "The show", 0xFF7FA3FF, SHOW)
+    let c = std.json.decode<doc.Card>(MOMO_CARD) catch { _ => return }
+    s.project.assets.push(doc.Asset { id: MOMO, name: "momo.vrm", kind: "model", card: move c })
+    for i in 0..CAST.len() { s.project.assets.push(doc.Asset { id: CAST[i].0, name: CAST[i].1.clone(), kind: "model", card: doc.Card { format: "3D model" } }) }
+
+    // The set. The props come white: their one material is coloured here.
+    let set: Vec<u64> = []
+    set.push(enter(mut s, "stage", "name=Stage|size=14.6|sy=0.4|y=-3.74", 0))
+    set.push(enter(mut s, "truss", "name=Truss|size=15.6|y=2.4|z=-5.4", 0))
+    set.push(stand(mut s, "text|name=Name|text=momo|font=Anton|size=4.6|depth=0.8|tracking=0.03|color=FFFFFF|rough=60|y=1.9|z=-6.6", 0))
+    for x in [-10.4f64, 10.4] { set.push(enter(mut s, "speaker", "name=Speaker|size=6|x=$x|y=0|z=-2.4|ry=${0.0 - x * 2.2}", 0)) }
+    let ball = enter(mut s, "ball", "name=Mirror ball|size=4.4|y=6.1|z=-3.4", 0)
+    act_of(mut s, ball, "Scene", 0.0, SHOW, [("speed", "60")])
+    set.push(ball)
+
+    // Lamps on nulls that swing, each with its beam.
+    let lamps: Vec<u64> = []
+    for k in 0..4 {
+        let x = [-9.0f64, -3.6, 3.6, 9.0][k]
+        let tint: str = ["FFCB3D", "FFFFFF", "7CC6F2", "FFCB3D"][k]
+        let swing = stand(mut s, "null|name=Lamp ${k + 1} turns|x=$x|y=7.2|z=-4.4", 0)
+        let a = if k % 2 == 0 { 24.0f64 } else { -24.0f64 }
+        studio.keys(mut s, swing, "rz 0 $a inout; rz 2 ${0.0 - a} inout; rz 4 $a inout; rz 6 ${0.0 - a} inout; rz 8 $a inout; rz 10 ${0.0 - a} inout; rz 12 $a; rx 0 12")
+        lamps.push(swing)
+        lamps.push(enter(mut s, "light", "name=Lamp|size=1.5|rx=180|y=-0.4", swing))
+        lamps.push(stand(mut s, "cone|name=Beam|size=1.7|h=10.6|y=-6.2|color=$tint|glow=100|opacity=15|shadow=0", swing))
+    }
+
+    // Behind the decks.
+    let booth = enter(mut s, "booth", "name=Booth|size=3.3|x=5.6|y=-1.8|z=-1.6|ry=-20", 0)
+    act_of(mut s, booth, "Scene", 0.0, SHOW, [])
+    let dj = enter(mut s, "robot", "name=Robot|size=5|x=6.3|y=-0.5|z=-3.5|ry=-20", 0)
+    act_of(mut s, dj, "Dance", 0.0, 9.8, [])
+    act_of(mut s, dj, "ThumbsUp", 9.4, 11.2, [("fade", "0.4")])
+    act_of(mut s, dj, "Dance", 10.8, SHOW, [("fade", "0.4")])
+    studio.keys(mut s, dj, "m.Surprised 3 0; m.Surprised 3.4 100; m.Surprised 4.4 100; m.Surprised 4.7 0")
+
+    for (id, key, color) in [(set[0], "mat.Material.color", 0xFFCB3DFFu32), (set[1], "mat.Material.color", 0x3557F5FF), (set[3], "mat.Material.color", 0xF0332FFF), (set[4], "mat.Material.color", 0xF0332FFF), (dj, "mat.Main.color", 0x22B573FF)] { dye(mut s, id, key, color) }
+    for k in 0..4 { dye(mut s, lamps[k * 3 + 1], "mat.Material.color", 0x141414FF) }
+
+    // The crew.
+    let crew: Vec<u64> = [booth, dj]
+    for (file, title, x, z, ry, from) in [("mage", "Mage", -4.1f64, -1.0f64, 14.0f64, 0.0f64), ("skeleton", "Skeleton", -6.9, 0.4, 22.0, 0.5), ("barbarian", "Barbarian", -7.4, -3.3, 18.0, 0.9)] {
+        let id = enter(mut s, file, "name=$title|size=4.3|x=$x|y=-0.85|z=$z|ry=$ry", 0)
+        act_of(mut s, id, "Cheer", 0.0, 6.6, [("from", "$from")])
+        act_of(mut s, id, if file == "skeleton" { "Taunt" } else { "Spellcasting" }, 6.4, 10.2, [("fade", "0.3")])
+        act_of(mut s, id, "Cheer", 10.0, SHOW, [("from", "$from"), ("fade", "0.3")])
+        crew.push(id)
+    }
+
+    let star = stand(mut s, "${doc.model_part(MOMO)}|name=Momo|size=6|z=1.6", 0)
+    act_of(mut s, star, "Idle", 0.0, SHOW, [])
+    act_of(mut s, star, "Jump", 0.0, 1.4, [("once", "1"), ("fade", "0.1")])
+    act_of(mut s, star, "Wave", 1.2, 3.2, [("fade", "0.3")])
+    act_of(mut s, star, "Dance", 2.9, 11.4, [("fade", "0.4")])
+    act_of(mut s, star, "Jump", 11.2, 12.6, [("once", "1"), ("fade", "0.2")])
+    studio.keys(mut s, star, "f.happy 0 0; f.happy 1.1 0; f.happy 1.5 100; f.happy 3.2 100; f.happy 3.6 30; f.happy 9.2 30; f.happy 9.6 100; f.surprised 0.05 0; f.surprised 0.3 90; f.surprised 0.95 90; f.surprised 1.2 0")
+    for t in [2.35f64, 5.4, 6.3, 8.3, 10.4] { studio.keys(mut s, star, "f.blink $t 0; f.blink ${t + 0.07} 100; f.blink ${t + 0.17} 0") }
+    for k in 0..8 { let t = 9.6 + 0.25 * k.to_f64(); studio.keys(mut s, star, "f.aa $t 0; f.aa ${t + 0.1} 80; f.aa ${t + 0.22} 0") }
+
+    let mic = stand(mut s, "null|name=Microphone|x=-1.42|y=0.42|z=0.86|rx=10|rz=30", 0)
+    let _g = stand(mut s, "capsule|name=Grip|size=0.13|length=0.95|split=0|y=-0.05|color=141414|rough=50", mic)
+    let _h = stand(mut s, "sphere|name=Head|size=0.3|y=0.62|color=F0332F|rough=45", mic)
+    on_bone(mut s, mic, star, "Hand.R", [-0.265473, -0.480167, 0.836041, 0.0, 0.026552, 0.863185, 0.504188, 0.0, -0.963753, 0.156047, -0.216403, 0.0, 0.265402, -1.081912, 1.287073, 1.0])
+
+    // The public, from cloners: one file each, everybody a little later than the one before.
+    let public_: Vec<u64> = []
+    for (file, title, x, y, z, size, cols, gap) in [("pug", "Pugs", -4.6f64, -3.35f64, 8.6f64, 2.2f64, 4u64, 2.3f64), ("sheep", "Sheep", 5.2, -3.25, 8.9, 2.4, 3, 2.8), ("llama", "Llamas", 0.0, -2.9, 10.6, 3.4, 2, 17.0)] {
+        for i in 0..CAST.len() { if CAST[i].1 == "$file.fbx" {
+            public_.push(stand(mut s, "clone-linear|name=$title|source=Model|model=${doc.model_part(CAST[i].0)}|clip=Jump|play=Loop|delay=0.17|count=$cols|dx=$gap|size=$size|x=$x|y=$y|z=$z|ry=180|jitter=6", 0))
+        } }
+    }
+
+    for (name, ids, color) in [("Set", set, 1u64), ("Lamps", lamps, 3u64), ("Crew", crew, 4u64), ("Public", public_, 6u64)] {
+        let g = s.project.make_group(ids, name)
+        for sc in mut s.project.scenes { for x in mut sc.groups { if x.id == g { x.label = color; x.shut = true } } }
+    }
+
+    // 1: over the public to the star, who lands and waves.
+    studio.keys(mut s, cam, "x 0 -4 out; x 3 1.4; y 0 1.6 out; y 3 0.9; z 0 21 out; z 3 11.4; tx 0 0; ty 0 1.2 out; ty 3 0.7; tz 0 1.6; fov 0 42")
+    // 2: the robot at the decks.
+    let _d = camera(mut s, "At the decks", 3.0, 0.0, 0, "x 3 9.4; x 4.8 7; y 3 2.3; y 4.8 1.5; z 0 4.6; tx 0 5.8; ty 0 0; tz 0 -2.6; fov 0 52")
+    // 3: bolted to Momo's head, so the head stands still and the show goes round it.
+    let on_head = camera(mut s, "On Momo's head", 4.8, 0.0, star, "x 4.8 1.4; x 6.8 -1.4; y 0 1.6; z 0 6.4; tx 0 0; ty 0 0.95; tz 0 0; fov 0 48")
+    on_bone(mut s, on_head, star, "Head", [0.999025, -0.036364, 0.025026, 0.0, 0.03658, 0.999297, -0.008239, 0.0, -0.024709, 0.009147, 0.999653, 0.0, 0.15834, 0.026578, -0.466744, 1.0])
+    // 4: along the crew and out over everything.
+    let _w = camera(mut s, "Along the crew", 6.8, 0.0, 0, "x 6.8 -11 inout; x 9.8 4; y 6.8 0.2 inout; y 9.8 4.6; z 6.8 6.4 inout; z 9.8 20; tx 6.8 -5 inout; tx 9.8 0; ty 0 0.4; tz 6.8 -1.5 inout; tz 9.8 0; fov 0 48")
+    // 5: from the third row, for the last jump.
+    let _l = camera(mut s, "Third row", 9.8, 0.0, 0, "x 9.8 -3 out; x 12.8 0; y 9.8 -1.4; y 12.8 -0.4; z 9.8 16 out; z 12.8 17.4; tx 0 0; ty 0 1.4; tz 0 0; fov 0 46")
+    if s.project.scene_at(s.project.active) is .Some(i) {
+        s.project.scenes[i].cam.put_base("ground", .Text("Floor"))
+        for l in mut s.project.scenes[i].more { l.put_base("ground", .Text("Floor")) }
+    }
+    s.sel.clear()
+    s.t = 0.0
+}
+
+test "a cloner told to copy models takes the first there is, and says when there is none" {
+    let s = state.State { project: starter("show") }
+    studio.fresh(mut s, 0.0)
+    assert studio.layers_message(mut s, "layer.add", ["clone-grid"])
+    let id = studio.last(s)
+    assert studio.layers_message(mut s, "prop", ["$id", "source", "Model"])
+    assert s.project.layer(id) is .Some(l) && l.text("model", 0.0) == doc.model_part(MOMO) && l.text("source", 0.0) == "Model"
+    let bare = state.State { project: starter("orbit") }
+    studio.fresh(mut bare, 0.0)
+    assert studio.layers_message(mut bare, "layer.add", ["clone-grid"])
+    let other = studio.last(bare)
+    assert studio.layers_message(mut bare, "prop", ["$other", "source", "Model"])
+    assert bare.project.layer(other) is .Some(l) && l.text("source", 0.0) != "Model" && !bare.toast.is_empty()
+}
+test "the show hangs a microphone and a camera on bones the file has" {
+    let p = starter("show")
+    for l in p.scenes[0].layers { if !l.joint.is_empty() { assert studio.has_bone(p, p.scenes[0], l.parent, l.joint) && l.hold.len() == 16 } }
+    assert p.scenes[0].more[1].joint == "Head"
+}

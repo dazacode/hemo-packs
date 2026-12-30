@@ -1,0 +1,97 @@
+namespace arrival
+
+// The weight drawing comes first. Keep both feet on the platform. Travel and
+// height are relative to the planted figure, independent of the moving lens.
+fn pelvis(f:u64) -> doc.Dot {
+    cue([(1,-12.0,0.0),(4,-6.0,12.0),(9,7.0,-11.0),(14,11.0,-6.0),(19,1.0,12.0),
+        (23,-10.0,8.0),(28,-5.0,-10.0),(32,8.0,-5.0),(38,18.0,16.0),(45,11.0,3.0),
+        (50,16.0,8.0),(57,24.0,13.0),(61,13.0,7.0),(65,-22.0,20.0),(69,-28.0,25.0),
+        (76,-12.0,10.0),(86,-9.0,1.0),(92,-18.0,11.0),(103,12.0,-4.0),(112,7.0,3.0),
+        (119,0.0,0.0),(125,3.0,4.0),(135,14.0,10.0),(144,12.0,6.0),(151,9.0,15.0),
+        (158,18.0,3.0),(165,28.0,-8.0),(172,23.0,-12.0),(180,10.0,12.0),(185,-4.0,24.0),
+        (192,-11.0,7.0),(199,-3.0,-1.0),(210,4.0,4.0),(216,6.0,3.0)],f)
+}
+
+fn ribs(f:u64) -> doc.Dot {
+    cue([(1,13.0,4.0),(5,24.0,17.0),(11,20.0,-6.0),(18,6.0,7.0),(22,24.0,16.0),
+        (28,17.0,-4.0),(34,11.0,-6.0),(39,32.0,17.0),(45,16.0,-3.0),(50,27.0,13.0),
+        (55,37.0,11.0),(58,27.0,6.0),(62,-43.0,-13.0),(65,-51.0,8.0),(69,-38.0,19.0),
+        (74,-20.0,13.0),(80,2.0,8.0),(86,15.0,2.0),(91,-6.0,10.0),(94,-11.0,14.0),
+        (101,27.0,-3.0),(105,28.0,-5.0),(113,8.0,0.0),(119,0.0,0.0),(123,12.0,11.0),
+        (128,24.0,5.0),(136,36.0,12.0),(143,29.0,9.0),(150,13.0,20.0),(153,17.0,20.0),
+        (160,35.0,4.0),(167,45.0,-14.0),(171,42.0,-13.0),(176,18.0,0.0),
+        (182,-13.0,30.0),(185,-22.0,31.0),(190,-27.0,4.0),(196,-16.0,-5.0),(210,-3.0,4.0),(216,3.0,0.0)],f)
+}
+
+// Space the swing by its angle through the arc. The sleeve closes after
+// the wrist. Keep the firefly in exactly the same place on the open palm.
+fn perform(mut rows:Vec<Row>) {
+    let sweep_keys:Vec<(u64,f64,f64)> = [
+        (1,-17.0,-26.0),(5,-20.0,-27.0),(11,-6.0,-8.0),(16,-2.0,4.0),(20,-1.0,8.0),
+        (25,4.0,10.0),(30,-11.0,-13.0),(34,-14.0,-20.0),(39,-12.0,-11.0),(44,-1.0,2.0),
+        (50,8.0,9.0),(56,3.0,3.0),(59,0.0,-2.0),(61,-1.0,-7.0),(65,5.0,-18.0),
+        (69,12.0,-22.0),(72,10.0,-19.0),(78,3.0,-8.0),(86,-3.0,0.0),(92,5.0,3.0),
+        (100,-5.0,-1.0),(107,-2.0,1.0),(116,0.0,0.0),(127,0.0,0.0),(138,2.5,0.0),
+        (148,0.0,0.0),(171,0.0,0.0),(175,-5.0,-3.0),(183,-3.0,7.0),(190,7.0,6.0),
+        (200,-7.0,-9.0),(209,-5.0,-5.0),(216,-6.0,-7.0)]
+    let shrug:Vec<(u64,f64,f64)> = [(1,12.0,7.0),(8,8.0,-7.0),(19,-12.0,4.0),(29,5.0,-7.0),
+        (38,16.0,8.0),(45,7.0,0.0),(53,0.0,5.0),(58,4.0,3.0),(63,-12.0,-19.0),(69,-8.0,-11.0),
+        (80,5.0,3.0),(90,4.0,3.0),(100,14.0,-5.0),(109,8.0,0.0),(119,0.0,0.0),(126,1.0,3.0),
+        (136,6.0,-4.0),(148,0.0,0.0),(157,0.0,0.0),(167,9.0,-6.0),(177,-3.0,6.0),
+        (184,-15.0,8.0),(194,-6.0,-6.0),(209,0.0,3.0),(216,1.0,1.0)]
+    let glance:Vec<(u64,f64,f64)> = [(1,5.0,2.0),(8,10.0,6.0),(15,6.0,1.0),(21,7.0,8.0),
+        (27,6.0,-4.0),(39,4.0,4.0),(49,4.0,4.0),(57,2.0,-1.0),(60,-7.0,-4.0),
+        (65,0.0,0.0),(74,6.0,4.0),(88,3.0,3.0),(103,3.0,0.0),(119,0.0,0.0),(133,0.0,2.0),
+        (144,4.0,-1.0),(154,1.0,1.0),(162,3.0,-1.0),(170,0.0,-1.0),(178,6.0,3.0),
+        (183,10.0,6.0),(189,1.0,-1.0),(202,0.0,0.0),(216,-2.0,1.0)]
+    let drag = sim.strand(sim.Pins {root:geo.P2 {},bend:geo.P2 {},tip:geo.P2 {}})
+    for r in mut rows {
+        let f = r.f
+        let s = r.size
+        let hip = pelvis(f)
+        let rib = ribs(f)
+        let gaze = cue(glance,f)
+        let pivot = geo.p2(hip.x,hip.y)
+        let up = geo.p2(rib.x,rib.y-242.0)
+        let face = geo.p2(up.x+gaze.x,up.y+gaze.y-78.0)
+        let rest = sim.Pins {root:pivot,bend:up,tip:face}
+        if f==1 { drag=sim.strand(rest) }
+        drag.advance(rest,24.0,sim.Spring {rate:22.0,drag:19.0,angle:12.0},0.0,sim.Fence {})
+        rib.x += (drag.pose.bend.x-up.x)*0.36
+        gaze.x += (drag.pose.tip.x-face.x)*0.21
+        let base = r.neck
+        let hand = r.palm
+        let tilt = cue(sweep_keys,f)
+        let sleeve = cue(shrug,f)
+        let a = axis(r.upper,r.arm)
+        let b = axis(r.arm,r.palm)
+        let c = axis(r.palm,r.finger)
+        let len = r.upper.far(r.arm)
+        let fore = r.arm.far(r.palm)
+        r.hip = lean_on(r.hip,hip,s)
+        r.thigh = lean_on(r.thigh,hip,s)
+        r.far_thigh = lean_on(r.far_thigh,hip,s)
+        r.knee = lean_on(r.knee,hip,s*0.42)
+        r.far_knee = lean_on(r.far_knee,hip,s*0.42)
+        r.neck = lean_on(r.neck,rib,s)
+        r.head = lean_on(lean_on(r.head,rib,s),gaze,s)
+        r.upper = lean_on(lean_on(r.upper,rib,s),sleeve,s)
+        r.arm = reach(r.upper,a+tilt.x,len)
+        r.palm = reach(r.arm,b+tilt.y,fore)
+        r.finger = reach(r.palm,c+tilt.y*0.81,102.0*s)
+        let slip = doc.dot(r.palm.x-hand.x,r.palm.y-hand.y)
+        let weight = cue([(107,0.0,0.0),(116,1.0,0.0),(165,1.0,0.0),(177,0.0,0.0)],f).x
+        r.light = lean_on(r.light,slip,weight)
+        r.dx = lean_on(r.dx,slip,weight)
+        r.dy = lean_on(r.dy,slip,weight)
+        // Oppose the reaching arm with the far shoulder rather than letting
+        // the free hand drift along with the hips.
+        let far = cue([(1,12.0,0.0),(7,14.0,8.0),(18,-2.0,-3.0),(27,2.0,3.0),(35,11.0,8.0),
+            (45,-4.0,-5.0),(56,-2.0,-1.0),(65,-13.0,-10.0),(79,6.0,-3.0),(99,12.0,3.0),
+            (119,0.0,0.0),(140,6.0,3.0),(167,5.0,1.0),(183,-15.0,-8.0),(195,2.0,0.0),(216,0.0,0.0)],f)
+        let far_axis = axis(r.other_arm,r.other_palm)
+        let other = r.other_arm.far(r.other_palm)
+        r.other_arm = reach(r.neck,axis(base,r.other_arm)+far.x,base.far(r.other_arm))
+        r.other_palm = reach(r.other_arm,far_axis+far.y,other)
+    }
+}

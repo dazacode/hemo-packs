@@ -1,0 +1,63 @@
+/// Renders the whole review of Arrival II: blood run tools/arrival -- review [OUT] [WORK]. Build a release of hemo first (tools/build).
+/// OUT receives the delivery files, WORK keeps every full-size intermediate so an A/B can be rerun blind. Needs node and ffmpeg.
+namespace proof
+
+pub struct Broke { pub why: str }
+
+priv fn go(program: str, args: Vec<str>) needs { std.sys.Process } fails { std.sys.IoError, Broke } {
+    let c = std.sys.command(program)
+    for a in args { std.sys.arg(mut c, a) }
+    c.stdout = .Inherit
+    c.stderr = .Inherit
+    let done = std.sys.Process.run_status(c)?
+    if !(done.status is .Code { code: 0 }) { fail Broke { why: "$program ${std.text.join(args, " ")} went wrong." } }
+}
+priv fn movie(args: Vec<str>) needs { std.sys.Process } fails { std.sys.IoError, Broke } {
+    let all: Vec<str> = ["-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
+    for a in args { all.push(a.clone()) }
+    go("ffmpeg", all)?
+}
+priv fn render(args: Vec<str>) needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError, Broke } {
+    let all: Vec<str> = ["tools/arrival/render.mjs"]
+    for a in args { all.push(a.clone()) }
+    for a in ["--site", std.sys.Env.var("SITE") ?? "site", "--wasm", std.sys.Env.var("WASM") ?? "site/hemo.wasm"] { all.push(a.clone()) }
+    go("node", all)?
+}
+priv fn take(path: str, words: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError, Broke } {
+    let .Some(text) = made(words) else { fail Broke { why: "No such take." } }
+    std.sys.Fs.write_atomic(path, std.bytes.of_str(text).view_of())?
+}
+
+fn review(out: str, work: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Broke } {
+    let review = "$out/review"
+    for d in [out.clone(), review.clone(), work.clone()] { std.sys.Fs.make_dir_all(d)? }
+    std.sys.Stdio.write_out("Review intermediates in $work\n")?
+    let film = "$out/Arrival-II.hemo.json"
+    take(film, [])?
+    render([film.clone(), "$out/Arrival-II.mp4", "--exact"])?
+    for option in ["locked", "sparse", "smear", "silhouette"] {
+        take("$work/$option.hemo.json", ["--$option"])?
+        render(["$work/$option.hemo.json", "$work/$option.mp4", "--exact"])?
+    }
+    render([film.clone(), "$work/hidden.mp4", "--hide", "C"])?
+    render([film.clone(), "$work/cast", "--hide", "C", "--frames", "86,91,119"])?
+    render([film.clone(), "$work/flat", "--hide", "C,A7", "--frames", "86,91,119"])?
+    render([film.clone(), "$work/release", "--exact", "--frames", "137,152,161,163,165,168,173"])?
+    take("$work/studies.hemo.json", ["--locked", "--studies"])?
+    render(["$work/studies.hemo.json", "$work/plates", "--frames", "1,2,3"])?
+    for (from, to) in [("F1", "model"), ("F2", "passing"), ("F3", "reach")] { std.sys.Fs.write_atomic("$review/$to.png", std.sys.Fs.read("$work/plates/$from.png")?)? }
+    take("$work/moving.csv", ["--metrics"])?
+    take("$work/locked.csv", ["--metrics", "--locked"])?
+
+    // Same gate, speed and start for all panels: together, the short passage at its real rate, the smear, the shadow and the release.
+    // The last shows five frames of the finished shot on each row, with the flagged one in the middle.
+    movie(["-i", "$out/Arrival-II.mp4", "-i", "$work/locked.mp4", "-i", "$work/hidden.mp4", "-i", "$work/silhouette.mp4", "-filter_complex", "[0:v]scale=800:450[a];[1:v]scale=800:450[b];[2:v]scale=800:450[c];[3:v]hflip,scale=800:450[d];[a][b][c][d]xstack=inputs=4:layout=0_0|800_0|0_450|800_450[v]", "-map", "[v]", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "17", "-movflags", "+faststart", "-an", "$review/registration.mp4"])?
+    movie(["-i", "$work/sparse.mp4", "-i", "$out/Arrival-II.mp4", "-filter_complex", "[0:v]trim=start_frame=51:end_frame=95,setpts=PTS-STARTPTS,crop=810:810:460:36[a];[1:v]trim=start_frame=51:end_frame=95,setpts=PTS-STARTPTS,crop=810:810:460:36[b];[a][b]hstack,loop=loop=2:size=44:start=0,setpts=N/(24*TB)[v]", "-map", "[v]", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart", "-an", "$review/timing.mp4"])?
+    movie(["-i", "$work/smear.mp4", "-i", "$out/Arrival-II.mp4", "-filter_complex", "[0:v]trim=start_frame=59:end_frame=62,crop=397:405:557:146,scale=510:520,tile=3x1:padding=2[a];[1:v]trim=start_frame=59:end_frame=62,crop=397:405:557:146,scale=510:520,tile=3x1:padding=2[b];[a][b]vstack[v]", "-map", "[v]", "-frames:v", "1", "$review/smear.png"])?
+    movie(["-i", "$work/flat/F86.png", "-i", "$work/cast/F86.png", "-i", "$work/flat/F91.png", "-i", "$work/cast/F91.png", "-i", "$work/flat/F119.png", "-i", "$work/cast/F119.png", "-filter_complex", "[0:v]crop=900:672:470:340[a];[1:v]crop=900:672:470:340[b];[2:v]crop=900:672:470:398[c];[3:v]crop=900:672:470:398[d];[4:v]crop=900:672:470:398[e];[5:v]crop=900:672:470:398[f];[a][b][c][d][e][f]xstack=inputs=6:layout=0_0|900_0|0_672|900_672|0_1344|900_1344,hue=s=0[v]", "-map", "[v]", "-frames:v", "1", "$review/shadow.png"])?
+    movie(["-i", "$work/release/F152.png", "-i", "$work/release/F161.png", "-i", "$work/release/F163.png", "-i", "$work/release/F165.png", "-i", "$work/release/F168.png", "-i", "$work/release/F173.png", "-filter_complex", "[0:v][1:v][2:v][3:v][4:v][5:v]concat=n=6:v=1:a=0,crop=1620:1080:254:0,scale=600:400,tile=3x2:padding=3:color=white[v]", "-map", "[v]", "-frames:v", "1", "$review/release.png"])?
+    movie(["-i", "$out/Arrival-II.mp4", "-filter_complex", "[0:v]split=5[a][b][c][d][e];[a]trim=start_frame=57:end_frame=62,setpts=PTS-STARTPTS,crop=264:176:606:384,tile=5x1:padding=2[arm];[b]trim=start_frame=62:end_frame=67,setpts=PTS-STARTPTS,crop=264:176:1092:200,tile=5x1:padding=2[beat];[c]trim=start_frame=116:end_frame=121,setpts=PTS-STARTPTS,crop=264:176:1042:552,tile=5x1:padding=2[land];[d]trim=start_frame=116:end_frame=121,setpts=PTS-STARTPTS,crop=264:176:690:342,tile=5x1:padding=2[chin];[e]trim=start_frame=180:end_frame=185,setpts=PTS-STARTPTS,crop=264:176:612:426,tile=5x1:padding=2[blink];[arm][beat][land][chin][blink]vstack=inputs=5[v]", "-map", "[v]", "-frames:v", "1", "$review/continuity.png"])?
+    go("node", ["tools/arrival/track.mjs", review.clone()])?
+    go("node", ["tools/arrival/verify.mjs", out.clone(), work.clone(), std.sys.Env.var("WASM") ?? "site/hemo.wasm"])?
+    go("node", ["tools/arrival/play.mjs", out.clone()])?
+}

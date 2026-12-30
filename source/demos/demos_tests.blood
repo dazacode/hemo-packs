@@ -1,0 +1,51 @@
+namespace demos
+
+test "the fair and the show open with layers the registry knows" {
+    for (key, more) in [("fair", 3u64), ("show", 4u64)] {
+        let p = starter(key)
+        assert p.scenes[0].layers.len() > 8 && p.scenes[0].more.len() == more
+        for sc in p.scenes { for l in sc.layers { assert parts.define(p, l.part).is_some() && !parts.old_keys().contains(l.part) } }
+    }
+}
+
+test "the anime duel opens as a reel whose shots all show a scene, made of layers the registry knows" {
+    let p = starter("anime")
+    assert p.scenes.len() == 40 && p.reel.length() > 41.0 && p.reel.length() < 42.0
+    for sh in p.reel.shots { assert sh.scene == 0 || p.scene_at(sh.scene).is_some() }
+    for sc in p.scenes { for l in sc.layers { assert parts.define(p, l.part).is_some() } }
+}
+
+/// An example opened as the page does it: its project is a file. It opens as it was filmed, on the timeline.
+fn open_as_file(mut d: studio.Studio, key: str) {
+    d.send("demos|[{\"key\":\"$key\",\"name\":\"$key\",\"pack\":\"$key\",\"open\":{\"scene\":true,\"look\":\"camera\",\"t\":0}}]")
+    d.send("pack.is|$key|1|1")
+    d.send("project.demo|$key")
+    d.send("demo.is|$key|${doc.save(starter(key))}")
+}
+
+test "production tools stay in Scene and the acted examples open on the timeline, a click from their sheet" {
+    let d = studio.booted()
+    for key in ["drawn", "arrival2", "visit", "quiet"] {
+        open_as_file(mut d, key)
+        assert !d.s.sheet && panel.timeline(d.s).contains("data-do='sheet.toggle'")
+    }
+    d.send("sheet.toggle")
+    assert d.s.sheet && !d.s.reel && !d.s.sketch.on && d.s.look == .Camera && !d.s.song_due
+    let id = d.s.project.scenes[0].layers[0].id
+    let p = d.s.project.clone()
+    d.send("sheet.go|69|$id")
+    d.send("sheet.read")
+    assert d.s.toast.contains("Hesitate")
+    d.send("sheet.inspect")
+    assert d.s.dialog == .Inspection && d.s.inspection.findings.is_empty() && d.s.inspection.seen
+    d.send("dialog|none")
+    d.send("reel|on")
+    d.send("sheet.key|$id|1|note|Do not write")
+    d.send("sheet.set|cut|Do not write")
+    assert d.s.reel && d.s.project == p
+    d.send("reel|off")
+    d.s.sketch.on = true
+    d.send("sheet.key|$id|1|note|Do not write")
+    d.send("reference.paper|1|12|2")
+    assert d.s.project == p
+}

@@ -1,0 +1,164 @@
+/// Action drawings in wrist space. Topology changes get new drawings.
+/// Only the explicitly paired contours of a side of a turn are tweened.
+namespace arrival
+
+fn retake_keys(original:Vec<u64>,sparse:bool) -> Vec<u64> {
+    let keys:Vec<u64> = []
+    for n in original { if n<58 {keys.push(n)} }
+    for n in 58..86 {
+        if sparse {
+            if n%2==0 {keys.push(n)}
+        } else if n<=65 || n==67 || n==73 || n>=75 {keys.push(n)}
+    }
+    for n in original { if n>=86 {keys.push(n)} }
+    keys
+}
+
+fn catch_fist(mut d:desk.Desk) {
+    // F61, the last instant of seeing the back of the knuckles. The
+    // forearm is still rising. The little finger tucks under the ring.
+    d.s(SKIN,HAND_LINE,2.2,"673 473 L713 470 Q734 451 757 451 L779 449 L802 457 L817 476 Q824 489 817 501 L811 510 L803 510 Q798 523 786 520 Q778 532 761 528 L741 526 L713 516 L676 524")
+    d.f(0xEA9179FF,"677 486 L737 476 L757 467 L787 470 L813 475 L819 489 L811 505 L806 508 L797 508 L795 516 L783 519 L774 526 L747 524 L714 514 L677 523")
+    d.f(HAND_DEEP,"676 484 L737 479 L771 468 L785 486 L762 482 L751 492 L775 508 L783 515 L772 526 L744 521 L711 515 L676 523")
+    d.l(HAND_LINE,2.15,"785 463 Q804 476 806 486 L804 507")
+    d.l(HAND_LINE,1.9,"777 478 Q791 496 787 510 L785 521")
+    d.l(HAND_LINE,1.55,"755 496 Q771 511 763 523")
+    d.f(0xFFD2AAFF,"715 472 C735 454 751 451 766 457 L794 468 C810 476 804 492 789 487 L764 476 Q741 500 717 501")
+    d.pen(HAND_LINE,2.15,0.16,0.11,"720 471 Q743 448 765 456 L795 468 C812 478 802 495 786 486 L765 477 Q738 503 720 500")
+    d.f(PALE,"726 467 Q748 448 763 456 L784 465 L752 458 L743 461")
+    d.l(HAND_CUT,1.4,"779 465 Q774 469 775 476")
+    d.l(LIT,2.15,"734 457 Q753 446 781 449")
+}
+
+fn first_pad(mut d:desk.Desk) {
+    // F76, a new notch between the thumb and the middle knuckle. Still
+    // edge-on, with two pads hidden, so there is no mate for F75's outline.
+    d.s(0xD4867BFF,HAND_LINE,1.8,"748 481 L764 460 L770 449 Q782 440 792 449 L807 469 L788 495")
+    d.s(0xF6AA8AFF,HAND_LINE,1.85,"760 481 L784 449 Q793 431 805 444 L819 463 Q823 482 805 497 L778 500")
+    d.s(SKIN,HAND_LINE,2.1,"674 473 Q715 477 738 468 L765 464 L781 470 L797 466 L808 458 L805 448 C800 438 810 431 818 440 L831 459 Q835 479 821 496 L804 513 Q795 521 781 521 L761 526 L733 521 L712 519 L675 527")
+    d.f(0xE69E86FF,"677 488 Q731 476 760 484 L785 496 L814 481 L828 464 L831 473 L819 494 L802 512 L783 519 L758 525 L715 517 L678 526")
+    d.f(HAND_DEEP,"674 481 L725 483 L751 478 L745 492 L785 504 L769 519 L743 521 L711 517 L676 525")
+    d.l(HAND_LINE,1.9,"803 461 Q813 470 810 487 L807 505")
+    d.l(HAND_LINE,1.75,"787 476 Q796 488 791 506 L787 519")
+    d.l(HAND_CUT,1.5,"765 498 Q777 506 771 519")
+    d.l(HAND_CUT,1.6,"813 459 L820 460")
+    d.f(0xFFD5AEFF,"713 480 Q724 460 750 441 L774 432 C788 426 794 442 782 448 L761 454 L754 470 Q746 486 727 492")
+    d.pen(HAND_LINE,2.0,0.2,0.1,"720 472 Q736 450 751 441 L773 432 C789 425 796 441 782 448 L762 454 Q751 484 729 491")
+    d.f(PALE,"732 459 L752 441 L773 432 L784 434 L760 443 L746 456")
+    d.l(HAND_CUT,1.45,"761 439 Q765 442 765 450")
+    d.l(LIT,2.5,"813 439 Q827 445 831 461")
+}
+
+fn separate_pads(mut d:desk.Desk) {
+    // F78, the index clears the middle finger. The two shorter fingers
+    // are still overlapping and must not slide through the thumb.
+    d.s(0xE49279FF,HAND_LINE,1.7,"752 472 L781 451 L777 435 C775 426 784 423 790 430 L800 445 Q806 465 782 485 L766 493")
+    d.s(0xEFA487FF,HAND_LINE,1.8,"762 479 L792 455 L799 443 L793 428 C791 418 802 416 808 423 L818 443 Q818 465 790 488 L770 495")
+    d.s(0xFFCB9FFF,HAND_LINE,1.85,"771 481 L805 456 L816 440 L816 421 C817 411 829 410 832 419 L837 437 Q839 462 802 491 L784 496")
+    d.s(SKIN,HAND_LINE,2.0,"673 473 Q711 478 732 472 Q756 464 775 469 L792 476 Q816 471 832 452 L842 429 C848 419 858 425 856 435 L844 466 Q834 492 800 509 L783 517 Q762 525 738 518 L716 519 L675 528")
+    d.f(0xEFA88BFF,"678 489 L748 489 L782 503 Q826 494 851 437 L843 464 Q822 508 782 516 L751 521 L720 518 L676 526")
+    d.f(HAND_DEEP,"675 476 L704 485 L729 481 L743 494 L779 504 L763 516 L721 518 L676 527")
+    d.l(HAND_CUT,1.55,"783 479 Q795 481 806 478")
+    d.l(HAND_LINE,1.6,"793 491 Q807 483 816 486")
+    d.l(HAND_CUT,1.45,"830 458 Q836 462 840 460")
+    d.f(0xFFCEAAFF,"711 482 Q731 465 742 446 L765 432 C779 426 786 441 775 449 L756 468 Q752 488 734 499 L716 502")
+    d.pen(HAND_LINE,2.05,0.14,0.15,"717 477 Q733 462 743 446 L765 432 C780 425 787 441 774 450 L756 468 Q753 488 732 499")
+    d.f(PALE,"729 466 L743 446 L765 432 L774 433 L745 456")
+    d.f(0xED9F84FF,"748 460 L773 446 L756 469 L748 488 L734 496")
+    d.l(HAND_CUT,1.45,"750 443 Q756 446 758 453")
+    d.l(LIT,2.25,"843 429 Q857 420 854 439")
+}
+
+// Distances along an authored contour. Both ends use the union of the
+// breakpoints. A long, straight edge never erases a corner at the other end.
+fn lengths(path:Vec<doc.Dot>) -> Vec<f64> {
+    let dist:Vec<f64> = [0.0]
+    for i in 1..path.len() {dist.push(dist[i-1]+path[i].far(path[i-1]))}
+    let total = dist[path.len()-1]
+    assert total>0.0
+    for x in mut dist { x /= total }
+    dist
+}
+
+fn sample_path(path:Vec<doc.Dot>,dist:Vec<f64>,i:u64,t:f64) -> doc.Dot {
+    if i==0 || t==dist[i] {return path[i]}
+    assert dist[i]>dist[i-1]
+    let u = (t-dist[i-1])/(dist[i]-dist[i-1])
+    let q = across(path[i-1],path[i],u)
+    q.p = kit.lerp(path[i-1].p,path[i].p,u)
+    q
+}
+
+fn mate(mut a:doc.Trace,mut b:doc.Trace) {
+    assert a.kind==b.kind && (a.kind=="f" || a.kind=="l")
+    let x = lengths(a.dots)
+    let y = lengths(b.dots)
+    let (i,j) = (0u64,0u64)
+    let left:Vec<doc.Dot> = []
+    let right:Vec<doc.Dot> = []
+    while i<x.len() && j<y.len() {
+        let t = std.f64.min(x[i],y[j])
+        left.push(sample_path(a.dots,x,i,t))
+        right.push(sample_path(b.dots,y,j,t))
+        if x[i]==t {i+=1}
+        if y[j]==t {j+=1}
+    }
+    a.dots=move left
+    b.dots=move right
+}
+
+fn matched_roll(mut d:desk.Desk,a:u64,b:u64,amount:f64) {
+    let first = desk.Desk {}
+    first.place(760.0,503.0,640.0,360.0,1.0,0.0)
+    let last = desk.Desk {}
+    last.place(760.0,503.0,640.0,360.0,1.0,0.0)
+    if a==58 {
+        loose_hand(mut first,true)
+        gather_hand(mut last)
+        last.l(PALE,2.6,"728 466 Q751 450 794 459")
+    } else if a==62 {
+        fist_key(mut first,a)
+        fist_key(mut last,b)
+    } else {
+        finger_roll(mut first,a)
+        finger_roll(mut last,b)
+    }
+    assert first.ink.len()==last.ink.len()
+    for i in 0..first.ink.len() {
+        mate(mut first.ink[i],mut last.ink[i])
+        first.ink[i].color=kit.mix(first.ink[i].color,last.ink[i].color,amount)
+    }
+    let pair = parts.Matched {left:move first.ink,right:move last.ink}
+    if pair.ink(amount,0.0) is .Some(ink) {d.ink=doc.cel_marks(ink)}
+    else {assert false}
+}
+
+fn unfurl(mut d:desk.Desk,f:u64) {
+    match f {
+        59 => matched_roll(mut d,58,60,0.46)
+        61 => catch_fist(mut d)
+        63 => matched_roll(mut d,62,73,0.54)
+        64 => fist_key(mut d,73)
+        65 => matched_roll(mut d,62,73,0.76)
+        76 => first_pad(mut d)
+        78 => separate_pads(mut d)
+        // The pad turns edge-on here. Matching the ends folds its highlight.
+        80 => finger_roll(mut d,80)
+        82 => matched_roll(mut d,81,83,0.56)
+        84 => matched_roll(mut d,83,86,0.46)
+        85 => matched_roll(mut d,83,86,0.80)
+        88 => matched_roll(mut d,86,90,0.53)
+        156|165|167|168|169 => follow_hand(mut d,f,true)
+        _ => hand_acting(mut d,f)
+    }
+    // The foreshortened wrist turns toward the viewer as it leaves
+    // the cuff. Give the forearm a little more volume at the opening.
+    if f>=154 && f<179 {
+        let turn=cue([(152,0.0,0.0),(159,0.21,0.0),(167,0.29,0.0),(173,0.21,0.0),(179,0.0,0.0)],f).x
+        for mark in mut d.ink {
+            for q in mut mark.dots {
+                q.y+=(q.y-4.0)*turn*kit.clamp((6.0-q.x)/80.0,0.0,1.0)
+            }
+        }
+    }
+}

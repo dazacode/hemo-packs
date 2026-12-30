@@ -1,0 +1,10 @@
+namespace demos
+
+test "the people of the city are as many as asked for and leave each other room" {
+    let line = city_people(city_plan(CITY_SEED), 1500)
+    let (w, l, s): (str, str, str) = ("", "", "")
+    for q in line.split("|") { if q.starts_with("walks=") { w = "${q[6..q.len()]}" }; if q.starts_with("lights=") { l = "${q[7..q.len()]}" }; if q.starts_with("stays=") { s = "${q[6..q.len()]}" } }
+    let (n, x) = parts.crush_of(w, l, s, 1500, 30.0, 0.3)
+    assert n == 1500
+    assert x < 0.004
+}

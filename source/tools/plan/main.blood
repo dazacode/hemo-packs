@@ -1,0 +1,4 @@
+/// Writes the plan of the city as JSON: blood run tools/plan > plan.json
+namespace plan
+
+pub fn main() fails { std.sys.IoError } { provide { std.sys.Host } { std.sys.Stdio.write_out(demos.city_json())? } }

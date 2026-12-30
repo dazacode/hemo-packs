@@ -1,0 +1,18 @@
+/// Puts marks on a board, one after the other.
+namespace demos
+
+struct Maker { list: Vec<doc.Mark> = [], next: u64, seed: u64 }
+fn Maker.add(mut k: Maker, m: doc.Mark) -> u64 {
+    let n = m.clone()
+    n.id = studio.mark_id(k.seed, k.next)
+    k.next += 1
+    let id = n.id
+    k.list.push(move n)
+    id
+}
+fn Maker.text(mut k: Maker, x: f64, y: f64, w: f64, size: f64, text: str) { let _i = k.add(doc.Mark { id: 0, kind: "text", x: x, y: y, w: w, h: size * 1.3, size: size, text: text.clone() }) }
+fn Maker.note(mut k: Maker, x: f64, y: f64, w: f64, h: f64, c: u32, text: str) -> u64 { k.add(doc.Mark { id: 0, kind: "note", x: x, y: y, w: w, h: h, color: c, text: text.clone() }) }
+fn Maker.shape(mut k: Maker, look: str, x: f64, y: f64, w: f64, h: f64, c: u32, text: str) -> u64 { k.add(doc.Mark { id: 0, kind: "shape", look: look.clone(), x: x, y: y, w: w, h: h, color: c, text: text.clone() }) }
+fn Maker.frame(mut k: Maker, x: f64, y: f64, len: f64, move_: str, text: str) -> u64 { k.add(doc.Mark { id: 0, kind: "frame", look: move_.clone(), x: x, y: y, w: 320.0, h: 180.0, len: len, text: text.clone() }) }
+fn Maker.line(mut k: Maker, a: u64, z: u64, look: str, c: u32, text: str) { let _i = k.add(doc.Mark { id: 0, kind: "line", look: look.clone(), from: a, to: z, color: c, size: 4.0, text: text.clone() }) }
+fn Maker.pin(mut k: Maker, look: str, x: f64, y: f64, text: str) -> u64 { k.add(doc.Mark { id: 0, kind: "pin", look: look.clone(), x: x - 17.0, y: y - 17.0, w: 34.0, h: 34.0, text: text.clone() }) }

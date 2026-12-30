@@ -1,0 +1,4 @@
+Package { name: "desk", version: "0.1.0", deps: [
+    Dep { name: "doc", source: .Path {path: "../../core/doc"} }
+    Dep { name: "kit", source: .Path {path: "../../core/kit"} }
+] }

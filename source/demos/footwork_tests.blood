@@ -1,0 +1,50 @@
+/// Regression for the two short walks as actually trimmed in the film.
+namespace demos
+
+test "footwork survives the edit with both passing poses, planted feet and a registered reflection" {
+    let p = starter("anime")
+    let checked = 0u64
+    for sh in p.reel.shots {
+        let .Some(idx) = p.scene_at(sh.scene) else { continue }
+        let sc = p.scenes[idx]
+        if sc.name != "13 Down" && sc.name != "23a Over the water" { continue }
+        let hero = sc.name == "23a Over the water"
+        let actor = if hero { "Ren" } else { "Yoru" }
+        for l in sc.layers { if l.name == actor {
+            for twin in sc.layers { if twin.name == "$actor below" {
+                let highest = [0.0f64; 2]
+                let fixed = kit.V3 {}
+                let toe = kit.V3 {}
+                let beat = -1.0
+                let travel = 0.0
+                let last = kit.V3 {}
+                let start = kit.V3 {}
+                for i in 0..std.f64.ceil(sh.len * 24.0).to_u64() {
+                    let t = sh.scene_time(i.to_f64() / 24.0)
+                    let at = fx.held(l, l.fx, t)
+                    let span = parts.step_time(l, at)
+                    assert span > 0.0 && span == parts.step_time(twin, at)
+                    assert parts.step_reach(l, at) <= parts.STEP_REACH
+                    let (_s, body, _size) = pencil_pose(sc, l, t, hero)
+                    let (_r, below, _size2) = pencil_pose(sc, twin, t, hero)
+                    let n = std.f64.floor((at - l.start) / span)
+                    let side = n.to_u64() % 2
+                    if n != beat { fixed = body.an[side]; toe = body.tip[side]; beat = n }
+                    assert fixed.sub(body.an[side]).length() < 0.00001
+                    assert toe.sub(body.tip[side]).length() < 0.00001
+                    for k in 0..2 {
+                        assert below.an[k].mul(kit.v3(1.0, -1.0, 1.0)).sub(body.an[k]).length() < 0.00001
+                        highest[k] = std.f64.max(highest[k], body.an[k].y - fixed.y)
+                    }
+                    if i == 0 { start = body.hip }
+                    travel = body.hip.sub(start).length()
+                    last = body.an[0].sub(body.an[1])
+                }
+                assert travel > 1.5 && highest[0] > 0.1 && highest[1] > 0.1
+                if hero { assert std.f64.abs(last.y) < 0.00001 && std.f64.abs(last.x) < 0.00001 }
+                checked += 1
+            } }
+        } }
+    }
+    assert checked == 2
+}

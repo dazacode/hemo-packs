@@ -1,0 +1,170 @@
+/// The example about nulls and cameras: a wheel at a fair. One null turns it, the cabins hang on that and stay level,
+/// and each of the four cameras hangs on something else.
+namespace demos
+
+priv const WHEEL: f64 = 4.2
+/// Degrees a second, and when it begins to come to rest.
+priv const PACE: f64 = 40.0
+priv const LONG: f64 = 13.0
+
+/// One more layer in the open scene, under another when `on` is not 0.
+priv fn stand(mut s: state.State, line: str, on: u64) -> u64 {
+    studio.fresh(mut s, 0.0)
+    // Solids start out turned, to show their sides: here they stand straight unless told otherwise.
+    let own = line.split("|")
+    if studio.one_of(own[0], "box torus cone capsule") { for key in ["rx", "ry", "rz"] {
+        let told = false
+        for w in own { if w.starts_with("$key=") { told = true } }
+        if !told { own.push("$key=0") }
+    } }
+    let _ok = studio.layers_message(mut s, "layer.add", own)
+    let id = studio.last(s)
+    if on != 0 { let _ok = s.project.edit(id) { mut l, mut _n => l.parent = on } }
+    id
+}
+
+priv fn cabin_part(mut s: state.State) -> u64 {
+    let id = studio.begin(mut s, "Cabin", 220, 240, LONG)
+    // Hollow, so that a camera can sit in it.
+    let tub: Vec<(u64, str)> = [(stand(mut s, "box|name=Floor|w=1.46|h=0.08|d=1.26|radius=0.03|y=-1.36|color=F0332F|rough=55", 0), "color")]
+    // The front is open: people get in there, and so does the camera.
+    for z in [-0.61f64] { tub.push((stand(mut s, "box|name=Side|w=1.5|h=0.66|d=0.08|radius=0.04|y=-1.04|z=$z|color=F0332F|rough=55", 0), "color")) }
+    for x in [-0.71f64, 0.71] { tub.push((stand(mut s, "box|name=End|w=0.08|h=0.66|d=1.3|radius=0.04|y=-1.04|x=$x|color=F0332F|rough=55", 0), "color")) }
+    let lid = stand(mut s, "box|name=Roof|w=1.62|h=0.16|d=1.42|radius=0.08|y=0.02|color=F0332F|rough=55", 0)
+    for (x, z) in [(-0.64f64, -0.54f64), (0.64, -0.54), (-0.64, 0.54), (0.64, 0.54)] { let _p = stand(mut s, "box|name=Post|w=0.07|h=0.9|d=0.07|radius=0.02|x=$x|y=-0.4|z=$z|color=FFFFFF|rough=60", 0) }
+    for z in [-0.62f64] { let _b = stand(mut s, "box|name=Rail|w=1.58|h=0.09|d=0.13|radius=0.04|y=-0.7|z=$z|color=FFFFFF|rough=60", 0) }
+    for x in [-0.72f64, 0.72] { let _b = stand(mut s, "box|name=Rail|w=0.13|h=0.09|d=1.36|radius=0.04|y=-0.7|x=$x|color=FFFFFF|rough=60", 0) }
+    tub.push((lid, "color"))
+    studio.hand(mut s, "Paint", tub)
+    id
+}
+priv fn wheel_part(mut s: state.State) -> u64 {
+    let id = studio.begin(mut s, "Wheel frame", 920, 920, LONG)
+    for z in [-0.82f64, 0.82] {
+        let _r = stand(mut s, "torus|name=Rim|size=$WHEEL|tube=0.09|z=$z|color=F0332F|rough=50", 0)
+        let _i = stand(mut s, "torus|name=Inner rim|size=2.3|tube=0.05|z=$z|color=FFFFFF|rough=50", 0)
+        for k in 0..4 {
+            let a = 45.0 * k.to_f64()
+            let long = WHEEL * 2.0
+            let _s = stand(mut s, "box|name=Spoke|w=0.1|h=$long|d=0.08|radius=0.03|rz=$a|z=$z|color=FFFFFF|rough=60", 0)
+        }
+        let _l = stand(mut s, "clone-radial|name=Bulbs|source=Sphere|count=32|radius=$WHEEL|size=0.2|z=${z * 1.14}|color=FFCB3D|color2=FFCB3D", 0)
+    }
+    for k in 0..8 {
+        let a = kit.rad(45.0 * k.to_f64())
+        let x = std.f64.sin(a) * WHEEL
+        let y = std.f64.cos(a) * WHEEL
+        let _x = stand(mut s, "box|name=Axle|w=0.1|h=0.1|d=1.64|radius=0.04|x=$x|y=$y|color=141414|rough=50", 0)
+    }
+    let _h = stand(mut s, "capsule|name=Hub|size=0.42|length=2.6|split=0|rx=90|color=FFCB3D|rough=40", 0)
+    id
+}
+priv fn house_part(mut s: state.State) -> u64 {
+    let id = studio.begin(mut s, "House", 240, 300, LONG)
+    let wall = stand(mut s, "box|name=Walls|w=1.7|h=1.5|d=1.5|radius=0.03|y=0.75|color=FFFFFF|rough=80", 0)
+    let _r = stand(mut s, "polygon|name=Roof|sides=3|size=1.16|depth=1.7|radius=0.02|y=1.98|sx=1.06|sy=0.78|color=F0332F|rough=70", 0)
+    let _d = stand(mut s, "rect|name=Door|w=0.36|h=0.72|radius=0.05|x=-0.4|y=0.37|z=0.77|color=141414", 0)
+    let _w = stand(mut s, "rect|name=Window|w=0.44|h=0.44|radius=0.05|x=0.36|y=0.86|z=0.77|color=3557F5", 0)
+    studio.hand(mut s, "Paint", [(wall, "color")])
+    id
+}
+priv fn tree_part(mut s: state.State) -> u64 {
+    let id = studio.begin(mut s, "Tree", 160, 260, LONG)
+    let _t = stand(mut s, "box|name=Trunk|w=0.2|h=0.7|d=0.2|radius=0.05|y=0.35|color=7A4A2B|rough=90", 0)
+    let _a = stand(mut s, "cone|name=Low|size=0.72|h=1.3|y=1.2|color=1F9E63|rough=85", 0)
+    let _b = stand(mut s, "cone|name=High|size=0.52|h=1.1|y=1.85|color=22B573|rough=85", 0)
+    id
+}
+
+/// A camera that takes over at `on`, told where it stands on what it hangs on.
+priv fn camera(mut s: state.State, name: str, on: f64, glide: f64, hangs: u64, plan: str) -> u64 {
+    let at = s.at()
+    let id = s.project.next_id
+    let c = parts.create_camera(id, 1080)
+    c.name = name.clone()
+    c.glide = glide
+    c.parent = hangs
+    if !s.project.scenes[at].add_cam(move c, on) { return 0 }
+    s.project.next_id = id + 1
+    studio.keys(mut s, id, plan)
+    id
+}
+
+priv fn build_fair(mut s: state.State) {
+    s.project.name = "Round and round"
+    let cam = studio.scene(mut s, "The fair", 0x7CC6F2FF, LONG)
+    let main = s.project.active
+    let cabin = doc.made_part(cabin_part(mut s))
+    let frame = doc.made_part(wheel_part(mut s))
+    let house = doc.made_part(house_part(mut s))
+    let tree = doc.made_part(tree_part(mut s))
+    s.project.active = main
+
+    // The null that turns everything.
+    let turn = stand(mut s, "null|name=Wheel turns|y=0.35", 0)
+    let far = PACE * 10.0
+    let end = far + PACE * 1.4
+    studio.keys(mut s, turn, "rz 0 0 linear; rz 10 -$far 0.33,0.33,0.4,1; rz 12.8 -$end")
+    let _f = stand(mut s, "$frame|name=Frame", turn)
+    let colors: Vec<str> = ["FFCB3D", "F0332F", "3557F5", "FFFFFF"]
+    let ride: u64 = 0
+    let cabins: Vec<u64> = []
+    for k in 0..8 {
+        let a = kit.rad(45.0 * k.to_f64())
+        let x = std.f64.sin(a) * WHEEL
+        let y = std.f64.cos(a) * WHEEL
+        let id = stand(mut s, "$cabin|name=Cabin ${k + 1}|paint=${colors[k % 4]}|x=$x|y=$y", turn)
+        // As far back as the wheel went round: it hangs level.
+        studio.keys(mut s, id, "rz 0 0 linear; rz 10 $far 0.33,0.33,0.4,1; rz 12.8 $end")
+        if k == 1 { ride = id }
+        cabins.push(id)
+    }
+    let still: Vec<u64> = []
+    for z in [-1.25f64, 1.25] { for x in [-1.0f64, 1.0] {
+        let lean = x * 21.0
+        still.push(stand(mut s, "box|name=Leg|w=0.3|h=6.3|d=0.24|radius=0.08|x=${x * 1.1}|y=-2.5|z=$z|rz=$lean|color=FFFFFF|rough=60", 0))
+    } }
+    still.push(stand(mut s, "box|name=Deck|w=6.4|h=0.3|d=3.6|radius=0.08|y=-5.25|color=FFCB3D|rough=70", 0))
+
+    let town: Vec<u64> = []
+    let homes: Vec<(f64, f64, f64, str)> = [(-13.0, -7.0, 24.0, "FFFFFF"), (-9.4, -10.0, 12.0, "FFCB3D"), (-5.4, -12.5, 4.0, "FF8A3D"), (-1.2, -13.5, -3.0, "FFFFFF"), (3.4, -12.5, -8.0, "B4A2F5"), (7.4, -10.6, -14.0, "FFFFFF"), (11.6, -8.0, -24.0, "FFCB3D"), (-15.5, -1.5, 60.0, "FF8A3D"), (15.0, -2.4, -58.0, "B4A2F5"), (-12.0, -14.5, 14.0, "B4A2F5"), (9.0, -16.0, -10.0, "FF8A3D")]
+    for i in 0..homes.len() {
+        let (x, z, ry, c) = homes[i].clone()
+        town.push(stand(mut s, "$house|name=House ${i + 1}|paint=$c|x=$x|y=-5.4|z=$z|ry=$ry", 0))
+    }
+    let woods: Vec<(f64, f64, f64)> = [(-11.0, -4.6, 1.0), (-7.4, -7.6, 1.2), (-3.3, -9.6, 1.0), (1.2, -10.4, 1.3), (5.4, -8.8, 1.0), (9.4, -6.2, 1.2), (12.6, -4.4, 0.9), (-9.0, 1.4, 1.1), (9.6, 0.6, 1.2), (-13.6, 2.6, 1.0), (13.0, 2.8, 1.1), (-7.0, -15.5, 1.4), (5.6, -16.5, 1.4)]
+    for i in 0..woods.len() {
+        let (x, z, k) = woods[i]
+        town.push(stand(mut s, "$tree|name=Tree ${i + 1}|x=$x|y=-5.4|z=$z|sx=$k|sy=$k|sz=$k", 0))
+    }
+    let words_ = stand(mut s, "text|name=Sign|text=round & round|font=Anton|size=2.5|depth=0.5|tracking=0.01|color=FFFFFF|rough=60|y=-4.35|z=5.2|action=slide-up", 0)
+    studio.span(mut s, 9.4, LONG)
+    let _w = s.project.edit(words_) { mut l, mut _n => for c in mut l.clips { c.start = 9.9; c.end = 10.9 } }
+
+    for (name, ids, color) in [("Cabins", cabins, 1u64), ("Stand", still, 6u64), ("Town", town, 4u64)] {
+        let g = s.project.make_group(ids, name)
+        for sc in mut s.project.scenes { for x in mut sc.groups { if x.id == g { x.label = color; x.shut = true } } }
+    }
+
+    // 1: on a crane that swings around the wheel.
+    let crane = stand(mut s, "null|name=Crane|y=-1.2", 0)
+    studio.keys(mut s, crane, "ry 0 -62 linear; ry 4 -14; rx 0 7 linear; rx 4 -9")
+    let _c = s.project.edit(cam) { mut l, mut _n => l.parent = crane; l.name = "On a crane" }
+    studio.keys(mut s, cam, "z 0 17 linear; z 4 21; fov 0 40; ty 0 0.8; tz 0 0")
+    // 2: in the red cabin. It goes up, the town goes down.
+    let _r = camera(mut s, "In the red cabin", 3.4, 1.4, ride, "x 0 0.3; y 0 -0.34; z 0 -0.02; tx 0 -2.6; ty 3.4 -0.8 inout; ty 6.7 -4; tz 0 -7; fov 0 68")
+    // 3: bolted to the wheel, so the wheel stands still and the world goes round.
+    let _b = camera(mut s, "Bolted to the wheel", 6.7, 0.0, turn, "x 0 0; y 0 0; z 6.7 11 linear; z 9.2 7.6; tx 0 0; ty 0 0; tz 0 0; fov 0 62")
+    // 4: back while the lens closes in: the wheel keeps its size, the town comes closer.
+    let last_ = camera(mut s, "Dolly zoom", 9.2, 0.0, 0, "x 0 0; y 9.2 -3.2 0.5,0,0.2,1; y 12.4 -0.4; z 0 9.6; tx 0 0; ty 9.2 0.2 0.5,0,0.2,1; ty 12.4 -0.6; tz 0 0; fov 0 76")
+    let move_ = s.project.add_clip(last_, "zolly", 9.3, 3.1)
+    let _m = s.project.set_clip(move_, "ease", "0.5,0,0.2,1")
+    let _n = s.project.set_clip(move_, "amount", "1.25")
+    // Shadows lie on the ground here, not on a wall behind.
+    if s.project.scene_at(main) is .Some(i) {
+        s.project.scenes[i].cam.put_base("ground", .Text("Floor"))
+        for l in mut s.project.scenes[i].more { l.put_base("ground", .Text("Floor")) }
+    }
+    s.sel.clear()
+    s.t = 0.0
+}

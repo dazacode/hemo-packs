@@ -1,0 +1,421 @@
+/// A Small Visitor. One quiet shot, played by the same rig as Mirror tide.
+/// All numbers in the acting plan are one-based pictures on the sheet.
+namespace demos
+
+priv fn visit_time(frame: u64) -> f64 { (frame - 1).to_f64() * (1.0 / 24.0) }
+
+priv fn visit_key(mut l: doc.Layer, mut next: u64, key: str, frame: u64, move v: doc.Value, ease: doc.Ease) {
+    let id = l.put_key(key, visit_time(frame), move v, mut next)
+    if l.track_at(key) is .Some(i) { for k in mut l.tracks[i].keys { if k.id == id { k.ease = ease; break } } }
+}
+priv fn visit_track(mut l: doc.Layer, mut next: u64, key: str, keys: Vec<(u64,f64)>, ease: doc.Ease) {
+    for (f,x) in keys { visit_key(mut l,mut next,key,f,.Num(x),ease) }
+}
+priv fn visit_pose(mut l: doc.Layer, mut next: u64, f: u64, pose: str, ease: doc.Ease, role: str, note: str) {
+    visit_key(mut l,mut next,"pose",f,.Text(pose.clone()),ease)
+    l.sheet_key("role",visit_time(f),role,mut next)
+    l.sheet_key("note",visit_time(f),note,mut next)
+}
+
+priv fn visit_lens(mut l: doc.Layer, mut next: u64) {
+    l.put_base("ground",.Text("Nothing"))
+    // Wait until the feet have closed. Then move in with the light, at a separate cadence.
+    visit_track(mut l,mut next,"x", [(1,-1.27),(43,-0.71),(117,0.69),(200,1.05)],.InOut)
+    visit_track(mut l,mut next,"y", [(1,2.27),(43,2.4),(117,4.20),(200,4.54)],.InOut)
+    visit_track(mut l,mut next,"z", [(1,11.85),(43,11.5),(117,3.95),(200,3.18)],.InOut)
+    visit_track(mut l,mut next,"tx",[(1,-1.20),(43,-0.57),(117,-0.75),(200,-0.89)],.InOut)
+    visit_track(mut l,mut next,"ty",[(1,2.52),(43,2.49),(117,4.04),(150,4.04),(173,4.31),(201,4.32)],.InOut)
+    visit_track(mut l,mut next,"tz",[(1,-0.48),(43,-0.1),(117,0.42),(200,0.15)],.InOut)
+    visit_track(mut l,mut next,"fov",[(1,31.0),(43,31.0),(117,27.0),(200,22.0)],.InOut)
+}
+
+priv fn visit_walk(mut l: doc.Layer, mut next: u64) {
+    l.put_base("footwork",.Text("Timed"))
+    l.put_base("step_frames",.Num(18.0))
+    l.put_base("step_height",.Num(7.0))
+    visit_track(mut l,mut next,"x",[(1,-3.98),(19,-2.73),(37,-1.64)],.Linear)
+    visit_track(mut l,mut next,"z",[(1,-1.25),(19,-0.64),(37,-0.11)],.Linear)
+    visit_key(mut l,mut next,"x",19,.Num(-2.73),.Out)
+    visit_key(mut l,mut next,"z",19,.Num(-0.64),.Out)
+    for (f,step) in [(1u64,"2/24"),(55,"3/24"),(76,"2/24"),(116,"3/24"),(155,"2/24"),(191,"3/24")] {
+        l.sheet_key("exposure",visit_time(f),step,mut next)
+    }
+    let tired = "Stand; hip -0.02 -0.02 0; body -4 5 0; head -5 13 1; lh 0.02 -0.89 0.37; rh 0.02 -0.89 -0.37; fists 0.24"
+    let hear = "Listen; head -6 14 -6; body 4 4 -3; rh 0.04 -0.89 -0.38; lh 0.1 -0.88 0.34"
+    let startle = "Hesitate; flip; head -8 5 6; body -9 1 4; rh 0.26 -0.45 0.07; re -0.46 -0.95 -0.40"
+    let ask = "Offer; turn 4 1 1; body -3 6 2; head -6 8 3; rh 0.47 -0.25 0.04; rp -55 -11 0.29; lh -0.02 -0.90 0.38"
+    let palm = "Offer; turn 8 1 2; body 2 4 0; head -7 16 3; rh 0.84 -0.09 0.10; rp -120 -18 0.11; lh -0.02 -0.90 0.38"
+    let welcome = "Offer; turn 8 1 2; body 2 6 1; head -6 17 -5; rh 0.82 -0.04 0.11; rp -121 -23 0.14; lh 0.05 -0.90 0.38"
+    let follow = "Offer; turn 5 0 1; body -2 0 0; head -3 -7 3; rh 0.81 0.07 0.06; rp -117 -20 0.09; lh 0.04 -0.90 0.38"
+    let relax = "Weight shift; turn -5 0 -2; body -7 -1 3; head -1 -14 3; rh 0.08 -0.88 -0.4; lh 0.02 -0.9 0.38"
+    visit_pose(mut l,mut next,1,tired,.Hold,"Contact","Walk the platform with eyes down.")
+    visit_pose(mut l,mut next,31,tired,.InOut,"Breakdown","The eyes catch something before the feet stop.")
+    visit_pose(mut l,mut next,49,hear,.Hold,"Key","Follow the flicker. Wait for it to move.")
+    visit_pose(mut l,mut next,58,hear,.Out,"Breakdown","Draw the right wrist back.")
+    visit_pose(mut l,mut next,70,startle,.InOut,"Key","A breath of surprise.")
+    visit_pose(mut l,mut next,86,ask,.InOut,"Breakdown","Let the elbow lead. Uncurl the fingers last.")
+    visit_pose(mut l,mut next,104,palm,.Hold,"Key","Offer one open palm.")
+    visit_pose(mut l,mut next,119,palm,.InOut,"Contact","Hold very still.")
+    visit_pose(mut l,mut next,137,welcome,.Hold,"Key","Lean in a fraction. Smile with the eyes.")
+    visit_pose(mut l,mut next,152,welcome,.InOut,"Release","Let it go.")
+    visit_pose(mut l,mut next,169,follow,.InOut,"Key","Look up before dropping the hand.")
+    visit_pose(mut l,mut next,191,relax,.Hold,"Settle","Let the weight fall to one hip.")
+    // Gaze is relative to the head. Lead a look with the pupils, let the head catch up.
+    visit_track(mut l,mut next,"gaze_x",[(1,-2.0),(23,-2.0),(27,10.0),(35,10.0),(45,6.0),(57,-1.0),(68,-2.0),
+        (84,-1.0),(109,-6.0),(119,1.0),(137,3.0),(149,3.0),(160,2.0),(165,6.0),(188,6.0),(215,5.0)],.InOut)
+    visit_track(mut l,mut next,"gaze_y",[(1,-5.0),(23,-5.0),(27,-7.0),(36,-1.0),(43,-9.0),(55,-7.0),(61,-2.0),(70,-4.0),
+        (81,-1.0),(91,-6.0),(105,4.0),(116,-8.0),(137,-3.0),(149,-3.0),(155,3.0),(161,-4.0),(171,4.0),(188,7.0),(215,6.0)],.InOut)
+    visit_track(mut l,mut next,"f.sad",[(1,57.0),(31,57.0),(49,0.0)],.InOut)
+    visit_track(mut l,mut next,"f.surprised",[(1,0.0),(43,7.0),(58,6.0),(67,46.0),(76,34.0),(94,0.0)],.InOut)
+    visit_track(mut l,mut next,"f.oh",[(1,0.0),(58,0.0),(67,23.0),(92,0.0)],.InOut)
+    visit_track(mut l,mut next,"f.happy",[(1,0.0),(119,0.0),(137,43.0),(152,48.0),(169,15.0),(200,44.0)],.InOut)
+    visit_track(mut l,mut next,"f.blink",[(1,0.0),(47,0.0),(49,100.0),(55,0.0),(119,0.0),(122,100.0),
+        (128,0.0),(179,0.0),(181,100.0),(185,0.0)],.InOut)
+    visit_track(mut l,mut next,"cel_rim",[(1,8.0),(85,8.0),(116,17.0),(155,16.0),(179,7.0)],.InOut)
+}
+
+priv fn visitor(mut s: state.State) -> u64 {
+    let rig = doc.model_part(RIVAL)
+    let id = stand(mut s, "$rig|name=Yoru|size=5|y=2.5011|ry=64|act=62|breath=23|sway=42|wind=9|outline=156|cel=1|cel_flat=36|cel_shade=5A6DA5|cel_rim_color=92BCFF", 0)
+    let _done = s.project.edit(id) { mut l, mut next =>
+        visitor_light(mut l,mut next)
+        visit_walk(mut l,mut next)
+    }
+    id
+}
+
+pub fn visit() -> doc.Project { platform(false,.None) }
+pub fn drawn_visit() -> doc.Project { platform(true,.None) }
+
+fn platform(drawn: bool, take: Option<arrival.Take>) -> doc.Project {
+    let s = state.State { batch: true }
+    s.project.name = if take.is_some() { "Arrival II" } else if drawn { "Arrival" } else { "A Small Visitor" }
+    if !drawn {
+        let card = std.json.decode<doc.Card>(RIVAL_CARD) catch { std.json.Bad => return doc.Project {} }
+        s.project.assets.push(doc.Asset { id: RIVAL, name: "villain.vrm", kind: "model", card: move card })
+    }
+    let _cam = studio.scene(mut s,"Platform two",0x556084FF,9.0)
+    s.project.scenes[0].fps = 24
+    s.project.scenes[0].shadows = false
+    s.project.scenes[0].brief = doc.Brief { cut: "01", pass: "Composite",
+        intent: "The last train has gone. A stray firefly gives Yoru a moment of company.",
+        layout: "Hold the wide until both heels plant. Follow the light into a close view of her face and right palm.",
+        light: "Blue hour. Keep the station cool so one small light can change her expression.",
+        delivery: "216 pictures at 24 fps. Silent performance." }
+    visit_lens(mut s.project.scenes[0].cam,mut s.project.next_id)
+    for (f,name) in [(1u64,"Alone"),(27,"First glint"),(55,"Feet settle"),(86,"Reach"),(119,"Landing"),(152,"Release"),(191,"Smile")] {
+        let id = s.project.fresh_id()
+        s.project.scenes[0].flags.push(doc.Flag { id,t:visit_time(f),name:name.clone() })
+    }
+    if drawn {
+        arrival.approach(mut s.project.scenes[0].cam)
+        painted_station(mut s)
+        if take is .Some(opt) { arrival.revise(mut s.project,opt) } else { arrival.draw(mut s.project) }
+        let brief = s.project.scenes[0].brief
+        brief.cut = "01 · The last train"
+        brief.layout = "Separate the dark coat from the valley. Hold the city lights below her hand. See the light, then follow its path."
+        brief.reference = "The rig established weight and lens. The final character, station and light are editable drawings."
+        brief.delivery = "216 pictures at 24 fps. Silent. Review the plants, contact and release."
+        s.project.scenes[0].brief = move brief
+        station_checks(mut s.project.scenes[0])
+    } else {
+        station_view(mut s)
+        station_floor(mut s)
+        station_shelter(mut s)
+        let actor = visitor(mut s)
+        station_shadow(mut s,actor)
+        firefly(mut s,actor)
+    }
+    let id = s.project.fresh_id()
+    s.project.reel.shots.push(doc.Shot {id,scene:s.project.active,len:9.0})
+    if drawn {
+        s.project.boards=arrival_boards(s.project,take)
+        if take is .Some(opt) { retake_boards(mut s.project,opt) }
+    }
+    s.project.sync()
+    s.project.repair()
+    s.project.clone()
+}
+
+/// Register the coat detail while it is visible. Scale is judged against
+/// the torso so the camera push won't be mistaken for a bigger head.
+priv fn station_checks(mut sc: doc.Scene) {
+    let (base,detail,head) = (sc.layers.len(),sc.layers.len(),sc.layers.len())
+    for i in 0..sc.layers.len() {
+        let name = sc.layers[i].name
+        if name == "A · Coat" { base = i }
+        if name == "A8 · Sash pendant" { detail = i }
+        if name == "A1 · Head and ears" { head = i }
+    }
+    if base==sc.layers.len() || detail==sc.layers.len() || head==sc.layers.len() { return }
+    let q = doc.Attachment {detail:sc.layers[detail].id, anchor:1, limit:12.0}
+    if studio.calibrate_detail(sc,sc.layers[base],sc.layers[detail],mut q).is_empty() { sc.layers[base].require_detail(q) }
+    let ref = sc.layers[base].id
+    sc.layers[head].put_base("proportion.pair",.Num(ref.to_f64()))
+    sc.layers[head].put_base("proportion.percent",.Num(6.0))
+}
+
+/// Reuse the same small drawing vocabulary as the lantern bridge. Here each plane lives in the world.
+priv fn station_paint(mut s: state.State, name: str, line: str, b: CelPaint) -> u64 {
+    let id = stand(mut s, "drawing|name=$name|fps=24|after=Hold|$line", 0)
+    let _ok = s.project.edit(id) { mut l, mut next =>
+        l.cels.push(doc.Cel { id: next, name: name.clone(), role: "Key", hold: 216, ink: doc.cel_pack(b.ink) })
+        next += 1
+    }
+    id
+}
+
+priv fn wing_drawing(k: u64) -> str {
+    let b = CelPaint {}
+    let a = kit.TAU * k.to_f64() / 8.0
+    let beat = 1.0 + 0.16*std.f64.sin(a)
+    for r in [28.0f64,16.0,9.0] {
+        b.light(0.0,0.0,r*beat,r*beat,if r > 14.0 { 0xFFB3427C } else { 0xFFC643B1 })
+    }
+    let lift = if k % 2 == 0 { 1.0 } else { 0.35 }
+    for side in [-1.0f64,1.0] {
+        let w = side * (14.0 - 6.0*lift)
+        b.shape(0xFFF7BFCE, [(0.0,2.0),(w*0.71,2.0+10.0*lift),(w,2.5+10.0*lift),
+            (w*1.04,0.5+8.0*lift),(w*0.76,0.3+5.0*lift),(w*0.23,1.0+0.7*lift)])
+    }
+    b.oval(0.0,3.5,1.8,2.4,0x9C4512FF)
+    b.oval(0.0,0.0,3.6,4.0,0xFFDD4AFF)
+    b.oval(0.0,0.0,2.5,3.1,0xFFFFDDFF)
+    doc.cel_pack(b.ink)
+}
+
+priv fn flight(mut l: doc.Layer, mut next: u64, plan: Vec<(u64,f64,f64,f64)>) {
+    for (f,x,y,z) in plan {
+        visit_key(mut l,mut next,"x",f,.Num(x),.InOut)
+        visit_key(mut l,mut next,"y",f,.Num(y),.InOut)
+        visit_key(mut l,mut next,"z",f,.Num(z),.InOut)
+    }
+}
+
+/// Three exposures of the same insect. At rest the carrier is the rig's measured right palm.
+/// Flight keys on either side meet that point, including the small offset above her hand.
+priv fn firefly(mut s: state.State, on: u64) {
+    let ink: Vec<str> = []
+    for k in 0..8 { ink.push(wing_drawing(k)) }
+    for (start,end,name) in [(17u64,119u64,"A faint light"),(119,152,"On the palm"),(152,217,"Into the night")] {
+        let id = stand(mut s, "drawing|name=$name|fps=24|after=Loop", 0)
+        let _ok = s.project.edit(id) { mut l, mut next =>
+            l.start = visit_time(start)
+            l.end = visit_time(end)
+            for i in 0..8 {
+                let k = (i + (start-1)/2)%8
+                l.cels.push(doc.Cel { id:next, name:"Glow $k", hold:2, role:if i==0 { "Key" } else { "In-between" }, ink:ink[k].clone() })
+                next += 1
+            }
+            if start == 17 {
+                flight(mut l,mut next,[(17,3.96,2.08,1.15),(35,2.50,3.18,1.27),(45,1.24,2.99,1.24),
+                    (57,0.73,3.50,1.35),(65,0.47,3.88,1.30),(78,0.19,4.02,1.11),(95,0.21,3.88,1.15),
+                    (105,-0.09,4.04,1.05),(119,-0.31949,3.83594,0.76336)])
+                visit_track(mut l,mut next,"ry",[(17,0.0),(90,11.0),(119,22.0)],.InOut)
+                visit_track(mut l,mut next,"opacity",[(17,0.0),(27,100.0)],.InOut)
+            } else if start == 119 {
+                l.parent = on
+                l.joint = "@rightPalm"
+                l.put_base("x",.Num(0.011))
+                l.put_base("y",.Num(-0.094))
+                l.put_base("z",.Num(0.012))
+                l.put_base("rx",.Num(172.0))
+                l.put_base("ry",.Num(-20.0))
+                l.put_base("rz",.Num(9.0))
+            } else {
+                flight(mut l,mut next,[(152,-0.32138,3.93675,0.72476),(160,-0.05,4.23,0.91),(170,0.16,4.74,0.77),
+                    (183,0.32,5.26,0.73),(198,1.12,5.79,0.84)])
+                visit_track(mut l,mut next,"ry",[(152,22.0),(188,38.0)],.InOut)
+            }
+        }
+    }
+}
+
+/// The soft brush stores paired marks. Here the inner edge comes to a point at the light.
+priv fn CelPaint.light(mut b: CelPaint, x: f64, y: f64, w: f64, h: f64, color: u32) {
+    let dots: Vec<doc.Dot> = []
+    for k in 0..=36 {
+        let (s,c) = std.f64.sin_cos(k.to_f64() * kit.TAU / 36.0)
+        dots.push(doc.dot(x,y))
+        dots.push(doc.dot(x+w*c,y+h*s))
+    }
+    b.ink.push(doc.Trace { kind:"s", color, dots:move dots })
+}
+
+priv fn station_view(mut s: state.State) {
+    let b = CelPaint {}
+    b.ramp(-420.0,15.0,0x222649FF,0x416899FF)
+    b.ramp(14.0,82.0,0xD99BACFF,0x736EA5FF)
+    b.ramp(81.0,218.0,0x736EA5FF,0x193660FF)
+    b.ramp(217.0,520.0,0x193660FF,0x10132BFF)
+    let sky = toon.dice(918)
+    for i in 0..135 {
+        let x = sky.between(-751.0,706.0)
+        let y = sky.between(96.0,254.0)
+        let r = sky.between(0.22,0.87)
+        b.oval(x,y,r,r,0xC0F8FFD0)
+    }
+    for i in 0..33 {
+        let x = sky.between(-720.0,630.0)
+        let y = sky.between(55.0,146.0)
+        let w = sky.between(37.0,153.0)
+        let h = sky.between(1.0,6.0)
+        b.shape(0xE7AAB629,[(x,y),(x+w*0.33,y+h),(x+w,y+1.2),(x+w*0.59,y-1.0)])
+    }
+    for band in 0..3 {
+        let a = band.to_f64()
+        let y = 71.0-15.0*a
+        let path: Vec<(f64,f64)> = [(-900.0,-19.0)]
+        for j in 0..=132 {
+            let x = j.to_f64()*13.6-900.0
+            let h = 13.0*std.f64.sin(x*0.024 + a*2.5) + 6.0*std.f64.cos(x*0.088+0.54*a)
+            path.push((x,y+h+sky.between(-3.0,3.0)))
+        }
+        path.push((910.0,-19.0))
+        b.shape(if band == 0 { 0x826DA5FF } else if band == 1 { 0x595D94FF } else { 0x344A79FF },path)
+    }
+    // The far side of the tracks. Leave expanses of quiet between the pools of window light.
+    for i in 0..108 {
+        let x = i.to_f64()*12.0-668.0
+        let y = sky.between(18.0,37.0) + 8.0*std.f64.cos(x*0.046)
+        let w = sky.between(12.0,24.0)
+        let color: u32 = if i % 3 == 0 { 0x23365DFF } else { 0x2D426FFF }
+        b.box(x,-17.0,w,y+17.0,color)
+        b.box(x+2.0,y,w*0.47,sky.between(1.2,4.8),color)
+        for j in 0..4 {
+            if sky.next() > 0.51 { continue }
+            b.box(x+1.3+j.to_f64()*3.1,y-4.5,1.7,2.0,if j%2 == 1 { 0xFFCD9FB0 } else { 0x9ACCE89F })
+        }
+    }
+    let _sky = station_paint(mut s,"Hills after dusk","x=-7|z=-24|sx=4.2|sy=4.2",b)
+    let c = CelPaint {}
+    c.box(-1230.0,-220.0,2460.0,262.0,0x14233FFF)
+    for j in 0..50 {
+        let x = j.to_f64()*49.0-1225.0
+        let y = sky.between(61.0,103.0)
+        c.box(x-2.0,16.0,4.0,y-17.0,0x233359FF)
+        let light: u32 = if j%3 == 0 { 0xD3B4EE4A } else { 0x63CCD752 }
+        c.light(x,y,17.0,17.0,light)
+        c.oval(x,y,1.8,1.8,0xCDFDFFCD)
+    }
+    c.box(-1230.0,23.0,2460.0,4.0,0x7796C0FF)
+    c.box(-1230.0,36.0,2460.0,3.0,0x5885A6FF)
+    let _far = station_paint(mut s,"Signal lamps","x=-3|z=-9|sx=1.7|sy=1.7",c)
+}
+
+priv fn station_floor(mut s: state.State) {
+    let floor = CelPaint {}
+    floor.ramp(-652.0,281.0,0x22243DFF,0x596E8BFF)
+    floor.box(-1250.0,280.0,2500.0,55.0,0x203354FF)
+    for i in 0..25 {
+        let x = i.to_f64()*100.0-1200.0
+        floor.box(x,-615.0,1.4,894.0,0x253056D8)
+        floor.box(x+1.6,-615.0,0.9,894.0,0xA6C8D770)
+    }
+    for i in 0..15 {
+        let d = i.to_f64()*60.0-566.0
+        floor.box(-1250.0,d,2500.0,1.6,0x293858CB)
+        floor.box(-1250.0,d+1.9,2500.0,1.1,0x97ABC087)
+    }
+    floor.shape(0x879AF03A,[(-781.0,276.0),(102.0,276.0),(-263.0,-603.0),(-968.0,-603.0)])
+    floor.shape(0xE9B5853B,[(242.0,279.0),(413.0,279.0),(136.0,-475.0),(-158.0,-475.0)])
+    floor.box(-1250.0,200.0,2500.0,23.0,0xE2A861FF)
+    floor.box(-1250.0,220.0,2500.0,3.0,0xFFD797FF)
+    floor.box(-1250.0,249.0,2500.0,6.0,0xBED5E3FF)
+    for i in 0..163 {
+        let x = i.to_f64()*9.0 - 743.0
+        floor.box(x,204.0,3.5,12.5,0x8657748C)
+        floor.box(x+0.4,205.9,1.7,10.8,0xFFDA8DFF)
+    }
+    floor.light(215.0,36.0,172.0,214.0,0xFFB7724A)
+    floor.light(-227.0,34.0,198.0,269.0,0x90DDF05C)
+    let _floor = station_paint(mut s,"Platform tiles","rx=-90|sx=1.6|sy=1.6",floor)
+}
+
+priv fn station_shadow(mut s: state.State, actor: u64) {
+    let b = CelPaint {}
+    b.light(0.0,0.0,116.0,52.0,0x131633C9)
+    b.oval(0.0,0.0,60.0,21.0,0x1517347A)
+    b.shape(0x13133168,[(-38.0,6.0),(43.0,12.0),(-80.0,-127.0),(-154.0,-154.0),(-210.0,-127.0)])
+    b.light(-137.0,-114.0,109.0,65.0,0x16173254)
+    let id = station_paint(mut s,"Foot shadow","rx=-90|y=0.003",b)
+    if s.project.layer(actor) is .Some(yoru) {
+        let path: Vec<(u64,f64,f64)> = []
+        for n in 0..=18 {
+            let f = 1+2*n
+            let at = parts.sheet_time(yoru,visit_time(f))
+            path.push((f,yoru.num("x",at,0.0),yoru.num("z",at,0.0)))
+        }
+        let _ok = s.project.edit(id) { mut l,mut next =>
+            for (f,x,z) in path {
+                visit_key(mut l,mut next,"x",f,.Num(x),.Hold)
+                visit_key(mut l,mut next,"z",f,.Num(z),.Hold)
+            }
+        }
+    }
+}
+
+priv fn visitor_light(mut l: doc.Layer, mut next: u64) {
+    l.put_base("mat.F00_002_01_Tops_01_CLOTH.color",.Color(0xC9C3FFFF))
+    for name in ["F00_000_Hair_00_HAIR_01", "F00_000_Hair_00_HAIR_02", "F00_000_HairBack_00_HAIR"] {
+        l.put_base("mat.$name.color",.Color(0xD2D5FFFF))
+    }
+    // The small light warms the skin first. Cool highlights remain along the edge of the coat.
+    for key in ["mat.F00_000_00_Face_00_SKIN.color","mat.F00_002_02_Body_00_SKIN.color"] {
+        for (f,c) in [(1u64,0xE0E5FFFFu32),(72,0xE0E5FFFF),(116,0xFFE9D2FF),(155,0xFFE9D2FF),(183,0xE9E6FFFF)] {
+            visit_key(mut l,mut next,key,f,.Color(c),.InOut)
+        }
+    }
+    visit_track(mut l,mut next,"cel_up",[(1,39.0),(76,39.0),(113,12.0),(152,12.0),(184,32.0)],.InOut)
+    visit_track(mut l,mut next,"cel_yaw",[(1,78.0),(76,78.0),(113,62.0),(152,62.0),(184,78.0)],.InOut)
+}
+
+priv fn station_shelter(mut s: state.State) {
+    let frame = stand(mut s,"null|name=Shelter|z=-2.54",0)
+    let _beam = stand(mut s,"box|name=Eaves|y=6.34|w=20|h=0.49|d=1.9|radius=0.015|color=182442|rough=85",frame)
+    let _shadow = stand(mut s,"box|name=Header|y=6|w=20|h=0.21|d=0.44|radius=0.02|color=25365B|rough=78",frame)
+    let _ice = stand(mut s,"rect|name=Cold fluorescent|x=-2.33|y=5.95|z=0.241|w=4.61|h=0.083|radius=0.03|color=B1E6FF",frame)
+    for x in [-7.6f64,4.52] {
+        let _post = stand(mut s,"box|name=Upright|x=$x|y=3|w=0.38|h=6|d=0.42|radius=0.015|color=374C6A|rough=76",frame)
+        let _foot = stand(mut s,"box|name=Foot plate|x=$x|y=0.26|w=0.58|h=0.5|d=0.61|radius=0.003|color=29384E|rough=88",frame)
+        let _stripe = stand(mut s,"rect|name=Reflector|x=$x|y=2.69|z=0.222|w=0.387|h=0.22|radius=0|color=D8AD72",frame)
+        let _lip = stand(mut s,"rect|name=Collar|x=$x|y=5.77|z=0.232|w=0.49|h=0.24|radius=0|color=142341",frame)
+        let side: f64 = if x < 0.0 { 1.0 } else { -1.0 }
+        let h = x+0.67*side
+        let angle = -51.0*side
+        let _brace = stand(mut s,"box|name=Diagonal brace|x=$h|y=5.46|z=-0.11|w=0.14|h=1.54|d=0.18|rz=$angle|radius=0|color=304566",frame)
+    }
+    let cast = CelPaint {}
+    cast.shape(0x1015347F,[(-186.0,45.0),(171.0,45.0),(124.0,-99.0),(-251.0,-99.0)])
+    for x in [-136.0f64,136.0] { cast.light(x,0.0,67.0,84.0,0x141735CC) }
+    let _shadow_seat = station_paint(mut s,"Bench shade","rx=-90|x=3.35|z=-1.43|y=0.002",cast)
+    let bench = stand(mut s,"null|name=Empty bench|x=3.35|z=-1.43",0)
+    for x in [-1.36f64,1.36] {
+        let _leg = stand(mut s,"box|name=Bench leg|x=$x|y=0.61|w=0.142|d=0.88|h=1.22|radius=0.032|color=1D2F51",bench)
+        let _back = stand(mut s,"box|name=Bench back|x=$x|y=1.69|z=-0.54|w=0.123|d=0.092|h=1.29|rx=-10|radius=0.022|color=26355B",bench)
+    }
+    for i in 0..3 {
+        let y = 1.55+0.31*i.to_f64()
+        let z = -0.41-0.052*i.to_f64()
+        let _board = stand(mut s,"box|name=Painted slat|y=$y|z=$z|w=3.63|h=0.256|d=0.09|rx=-10|radius=0.018|color=675879|rough=78",bench)
+    }
+    let _seat = stand(mut s,"box|name=Seat|y=1.24|w=3.63|h=0.17|d=1.2|radius=0.04|color=9A706D|rough=79",bench)
+    let sign = CelPaint {}
+    sign.box(-118.0,-39.0,236.0,78.0,0x111F3BFF)
+    sign.box(-112.0,-33.0,224.0,66.0,0xD6E8DBFF)
+    sign.box(-112.0,-33.0,61.0,66.0,0x317E87FF)
+    sign.box(-39.0,-4.0,124.0,8.0,0x20455DFF)
+    sign.shape(0x20455DFF,[(80.0,15.0),(98.0,0.0),(80.0,-15.0)])
+    for x in [-25.0f64,18.0,61.0] {
+        sign.oval(x,0.0,8.0,8.0,0x20455DFF)
+        sign.oval(x,0.0,4.5,4.5,if x == -25.0 { 0xE8754FFF } else { 0xD6E8DBFF })
+    }
+    sign.shape(0xF3FFF5FF,[(-99.0,15.0),(-94.0,20.0),(-72.0,20.0),(-66.0,14.0),(-66.0,4.0),(-85.0,-12.0),
+        (-66.0,-12.0),(-66.0,-20.0),(-98.0,-20.0),(-98.0,-12.0),(-75.0,7.0),(-75.0,12.0),(-90.0,12.0),(-90.0,6.0),(-99.0,6.0)])
+    for x in [-92.0f64,92.0] { sign.box(x,39.0,4.0,68.0,0x243155FF) }
+    let glow = CelPaint {}
+    glow.light(-228.0,594.0,328.0,80.0,0x93C5FF67)
+    glow.light(227.0,498.0,174.0,126.0,0xC6E7DF23)
+    let _glow = station_paint(mut s,"Fluorescent haze","z=-2.24",glow)
+    let _marker = station_paint(mut s,"Platform number","x=2.36|y=5.02|z=-2.18",sign)
+}

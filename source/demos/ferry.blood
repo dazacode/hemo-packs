@@ -1,0 +1,12 @@
+namespace demos
+
+/// Last ferry, from its shot list (visual/cast/ferry.blood).
+priv fn last_ferry() -> doc.Project {
+    cast.project(cast.ferry()) catch {
+        cast.Problem { path, message, .. } => {
+            let p = studio.starter("blank")
+            p.name = "Cannot make Last ferry at $path. $message"
+            p
+        }
+    }
+}

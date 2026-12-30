@@ -1,0 +1,84 @@
+/// Last ferry, frame by frame. These lie beside the tests of the engine package cast once source/run.py has put both together.
+namespace cast
+
+priv fn on_screen(sc: doc.Scene, l: doc.Layer, c: portrait.Controls, t: f64) -> kit.M4 {
+    let e = parts.eye_at(sc, t)
+    let aspect = sc.width.to_f64() / sc.height.to_f64()
+    kit.M4.perspective(e.fov, aspect, 0.1, 500.0).mul(kit.M4.look_at(e.eye, e.target, e.up()))
+        .mul(parts.actor_space(parts.transform(l, t), c))
+}
+
+test "the silent sample reloads as four linked scenes, holding the walk and wave in frame" {
+    let p = doc.load(compile(ferry())?)?
+    assert p.assets.is_empty() && p.reel.shots.len() == 4 && p.scenes.len() == 4
+    assert std.f64.abs(p.reel.length() - 10.0) < 1e-8
+    let frames = [56u64, 48, 72, 64]
+    for i in 0..p.scenes.len() {
+        let sc = p.scenes[i]
+        let l = sc.layers[0]
+        assert p.reel.shots[i].scene == sc.id && p.reel.shots[i].len == sc.duration
+        assert sc.pictures() == frames[i] && !l.flag("foley", 0.0, true)
+        assert !sc.brief.intent.is_empty() && l.has_track("turn") && l.has_track("blink")
+    }
+    let a = p.scenes[0]
+    assert parts.portrait_at(a.layers[0], 0.0).finish == .Cel
+    assert parts.portrait_at(a.layers[0], a.seconds(15)).blink > 0.9
+    let b = p.scenes[1]
+    let ferryman = parts.portrait_at(b.layers[0], b.seconds(19))
+    assert ferryman.finish == .Life && ferryman.age > 40.0 && ferryman.nod == 12.0
+    let walk = p.scenes[2]
+    let farthest = -1.0
+    let least = 1.0
+    for frame in 1..=walk.pictures() {
+        let t = walk.seconds(frame)
+        let l = walk.layers[0]
+        let c = parts.portrait_at(l, t)
+        assert c.full && c.bare_hands && c.body.walk == 1.0 && c.body.travel == 1.0
+        let screen = on_screen(walk, l, c, t)
+        let j = portrait.joints(c)
+        for idx in [2u64, 9, 13, 16, 19, 20, 23, 24] {
+            let q = screen.point(j[idx].bind.point(kit.V3 {}))
+            assert std.f64.abs(q.x) < 0.95 && std.f64.abs(q.y) < 0.95 && q.z < 1.0
+            if idx == 9 {
+                least = std.f64.min(least, q.x)
+                farthest = std.f64.max(farthest, q.x)
+            }
+        }
+    }
+    assert least < -0.38 && farthest > 0.38
+    let farewell = p.scenes[3]
+    assert farewell.cams() == 2 && farewell.cam_now(farewell.seconds(35)) == 1
+    assert std.f64.abs(farewell.glide_of(1) * 24.0 - 14.0) < 1e-8
+    let wave = parts.portrait_at(farewell.layers[0], farewell.seconds(37))
+    assert wave.body.left.wave == 19.0 && wave.body.left.twist == portrait.stance("Wave").left.twist
+    for frame in 1..=farewell.pictures() {
+        let t = farewell.seconds(frame)
+        let l = farewell.layers[0]
+        let c = parts.portrait_at(l, t)
+        let screen = on_screen(farewell, l, c, t)
+        let j = portrait.joints(c)
+        assert c.bare_hands
+        if frame >= 22 {
+            let wrist = screen.point(j[13].bind.point(kit.V3 {}))
+            let elbow = screen.point(j[12].bind.point(kit.V3 {}))
+            let shoulder = screen.point(j[11].bind.point(kit.V3 {}))
+            assert wrist.y > elbow.y && wrist.x < elbow.x && elbow.y < shoulder.y
+            let ends = portrait.fingertips(c)
+            assert ends.len() == 10 && ends[0].name == "ThumbTip.L" && ends[4].name == "LittleTip.L"
+            let thumb = screen.point(ends[0].point)
+            let index = screen.point(ends[1].point)
+            let middle = screen.point(ends[2].point)
+            let little = screen.point(ends[4].point)
+            assert thumb.x < index.x && index.x < middle.x && middle.x < little.x
+            assert middle.y > little.y && index.y > thumb.y && thumb.y > wrist.y
+            for i in 0..5 {
+                let tip = screen.point(ends[i].point)
+                assert std.f64.abs(tip.x) < 0.95 && std.f64.abs(tip.y) < 0.95 && tip.z < 1.0
+            }
+        }
+        for idx in [2u64, 4, 5, 12, 13] {
+            let q = screen.point(j[idx].bind.point(kit.V3 {}))
+            assert std.f64.abs(q.x) < 0.95 && std.f64.abs(q.y) < 0.95 && q.z < 1.0
+        }
+    }
+}

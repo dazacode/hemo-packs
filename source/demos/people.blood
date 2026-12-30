@@ -1,0 +1,26 @@
+/// People for a scene: the files a crowd is made of, and where the people of the city go. OWNER: w-people.
+namespace demos
+
+/// How many like to be there: the market and the quays, the alleys less.
+priv fn liked(c: City, w: Walk) -> f64 {
+    let k = if w.way > 0 && w.way <= c.ways.len() { c.ways[w.way - 1].kind } else { WayKind.Street }
+    let far = std.f64.max(std.f64.abs(w.line[0].x), std.f64.abs(w.line[0].z)) / CITY_HALF
+    let near = kit.clamp(1.35 - far, 0.15, 1.2)
+    let market = kit.v3(w.line[0].x + 60.0, 0.0, w.line[0].z - 20.0).length()
+    (match k { .Square => 3.0, .Road => 1.1, .Street => 1.4, .Quay => 1.2, .Footbridge => 1.0, .Stairs => 0.7, .Alley => 0.6, _ => 0.2 }) * near * (1.0 + 2.0 * kit.clamp(1.0 - market / 55.0, 0.0, 1.0))
+}
+/// The layer line of the people of a city.
+fn city_people(c: City, count: u64) -> str {
+    let lights: Vec<parts.Lights> = []
+    for l in c.lights { let g = l.greens[l.greens.len() - 1]; lights.push(parts.Lights { cycle: l.cycle, offset: l.offset, from: g.from, to: g.to }) }
+    let walks: Vec<parts.Walkway> = []
+    for w in c.walks {
+        let light = w.light
+        // Without a light the clock of visual/parts/traffic.blood says when cars let people go.
+        if light == 0 && w.kind == .Crossing { lights.push(parts.Lights { cycle: parts.CROSS_EVERY, offset: parts.crossing_ahead(w.id), from: 0.0, to: parts.CROSS_FOR }); light = lights.len() }
+        walks.push(parts.Walkway { from: w.from, to: w.to, wide: w.wide, light: light, busy: liked(c, w), line: w.line.clone() })
+    }
+    let stays: Vec<parts.Stay> = []
+    for s in c.spots { stays.push(parts.Stay { at: s.at, turn: s.turn, kind: match s.kind { .Stand => 0, .Lean => 1, .Sit => 2, .Eat => 3, .Wait => 4, .Sell => 5 } }) }
+    "crowd|name=People|count=$count|stay=30|walks=${parts.walks_text(walks)}|lights=${parts.lights_text(lights)}|stays=${parts.stays_text(stays)}"
+}

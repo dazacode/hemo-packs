@@ -1,0 +1,94 @@
+namespace demos
+
+test "Arrival II keeps twelve boards, six matching actions and the clean one-frame hand crossing" {
+    let d=studio.booted()
+    open_as_file(mut d, "arrival2")
+    let p=d.s.project.clone()
+    assert p.name=="Arrival II" && p.boards.len()==12
+    assert p.scenes.len()==1 && p.scenes[0].pictures()==216 && p.reel.shots.len()==1
+    let sc=p.scenes[0]
+    let count=0u64
+    let last=""
+    for m in p.boards[1].marks {
+        if m.kind!="frame" {continue}
+        assert m.scene==sc.id && m.shot==p.reel.shots[0].id
+        assert !m.change.is_empty() && !m.notice.is_empty() && m.enter==last
+        last=m.leave.clone()
+        count+=1
+    }
+    assert count==6 && last.is_empty()
+    let images=0u64
+    for b in p.boards {
+        for m in b.marks {
+            if m.kind!="picture" {continue}
+            assert m.at_frame>=1 && m.at_frame<=216 && sc.layer(m.at_layer).is_some()
+            assert m.ink.len()>100 && m.ink.len()<1000000 && doc.valid_ink(m.ink,false)
+            images+=1
+        }
+    }
+    assert images==35
+    let found=false
+    for l in sc.layers {
+        if l.name!="B2 · Fingertips" {continue}
+        found=true
+        for f in 58..=86 {
+            let .Some(i)=l.cel_at(sc.seconds(f)) else {assert false;return}
+            let c=l.cels[i]
+            if f<=64 || (f>=75 && f<86) {assert c.hold==1}
+            if f==65 || f==66 {assert c.hold==2}
+            if f>=67 && f<=72 {assert c.hold==6 && c.role=="Key"}
+            if f==61 || f==76 || f==77 || f==78 {assert c.role=="Breakdown"}
+        }
+    }
+    assert found
+    d.send("sketch|on")
+    for (index,f) in [(4u64,61u64),(9,27),(10,10),(11,86)] {
+        let b=p.boards[index]
+        d.send("sk.board|${b.id}")
+        let jumped=false
+        for m in b.marks {
+            if m.kind=="picture" && m.at_frame==f {
+                d.send("sk.scene|${m.id}")
+                assert !d.s.sketch.on && d.s.selected(m.at_layer) && sc.picture(d.s.t)==f
+                jumped=true
+                break
+            }
+        }
+        assert jumped
+        d.send("sketch|on")
+    }
+}
+
+test "Arrival II carries the thumb and cuff through the release on ones" {
+    let p=arrival_ii()
+    let sc=p.scenes[0]
+    for (tag,f,count) in [("B2",156u64,20u64),("B2",168,20),("B1",168,7),("B3",168,17)] {
+        let found=false
+        for l in sc.layers {
+            if !l.name.starts_with("$tag · ") {continue}
+            found=true
+            assert l.cel_frames()==216
+            let .Some(i)=l.cel_at(sc.seconds(f)) else {assert false;return}
+            let c=l.cels[i]
+            assert l.cel_start(i)+1==f && c.hold==1 && l.cels[i-1].hold==1
+            assert c.ink!=l.cels[i-1].ink && c.ink!=l.cels[i+1].ink
+            assert doc.cel_marks(c.ink).len()==count
+        }
+        assert found
+    }
+}
+
+test "Arrival II fingertip pads and boot highlights have simple fill outlines" {
+    let p=arrival_ii()
+    let checked=0u64
+    let (bytes,pairs)=(0u64,0u64)
+    for l in p.scenes[0].layers {
+        if !l.name.starts_with("B2 · ") && !l.name.starts_with("E4 · ") && !l.name.starts_with("E5 · ") {continue}
+        for i in 0..l.cels.len() {
+            let .Some(q)=parts.paper_forms(l,i,mut bytes,mut pairs) else {assert false;return}
+            assert !q.partial && q.crossings.is_empty()
+        }
+        checked+=1
+    }
+    assert checked==3
+}

@@ -1,0 +1,71 @@
+/// A face can be almost still when the light changes on it. Colour stays
+/// with the cheek and iris. The little flecks lag the departing light.
+namespace arrival
+
+fn brightness(f:u64) -> f64 {
+    cue([(1,0.0,0.0),(40,0.0,0.0),(49,0.22,0.0),(60,0.09,0.0),(76,0.0,0.0),
+        (90,0.12,0.0),(108,0.52,0.0),(115,0.58,0.0),(120,1.0,0.0),(125,0.72,0.0),
+        (134,0.81,0.0),(143,0.56,0.0),(150,0.82,0.0),(154,0.47,0.0),(159,0.0,0.0)],f).x
+}
+fn reflected(mut d:desk.Desk,f:u64,lift:u64) {
+    let h = brightness(f)
+    if h<0.01 {return}
+    let gold = kit.pack(1.0,0.74,0.22,0.22*h)
+    let rim = kit.pack(1.0,0.97,0.67,0.98*h)
+    let chin = if lift==0 {"506 342 Q542 328 571 293 L584 289 Q577 314 523 350 L516 351"} else {"506 342 Q541 324 573 289 L584 284 Q571 317 523 346 L516 347"}
+    d.g(0xFF851500,gold,287.0,337.0,chin)
+    d.pen(rim,4.0,0.0,0.1,if lift==0 {"585 282 Q576 314 523 350 L514 351"} else {"586 279 Q577 311 522 346 L514 347"})
+    d.blob(kit.pack(1.0,0.85,0.42,0.36*h),567.0,289.0,8.0,2.2,-24.0)
+}
+fn eyelight(mut d:desk.Desk,f:u64,mood:Look) {
+    let h = brightness(f)
+    if mood.lid>=2 || h<0.045 {return}
+    let lift = if mood.lift==0 {0.0} else {-5.0}
+    let p = kit.pack(1.0,0.96,0.65,h)
+    let amber = kit.pack(1.0,0.81,0.19,h*0.7)
+    let x = 499.0+mood.x
+    let y = 266.0+lift+mood.y
+    d.blob(amber,x,y,3.6*h+1.0,4.0*h,-12.0)
+    d.blob(p,x+0.9,y,1.5*h+0.2,2.2*h,0.0)
+    d.blob(p,570.0+mood.x*0.52,270.0+lift+mood.y,1.7*h,1.9*h,-4.0)
+}
+
+fn wing_lift(f:u64) -> f64 {
+    if f>=117 && f<152 {
+        // Fold, rebound, wait, two twitches just before take-off.
+        return cue([(117,0.92,0.0),(119,0.17,0.0),(120,0.59,0.0),(123,0.92,0.0),
+            (129,0.80,0.0),(135,0.76,0.0),(138,0.94,0.0),(142,0.83,0.0),(145,0.81,0.0),
+            (147,0.47,0.0),(149,0.95,0.0),(150,0.1,0.0),(151,0.84,0.0)],f).x
+    }
+    let k = if f<117 {(f/13+f)%5} else {(f+2)%5}
+    [1.0f64,0.46,0.08,0.32,0.85][k]
+}
+fn wings(mut d:desk.Desk,f:u64) {
+    let h = wing_lift(f)
+    let r = (f.to_f64()-17.0)*kit.TAU/23.0
+    let beat = 0.91+0.08*std.f64.sin(r)+0.23*brightness(f)
+    for radius in [28.0f64,16.0,9.0] {
+        let v: Vec<doc.Dot> = []
+        for k in 0..=28 {
+            let (s,c) = std.f64.sin_cos(k.to_f64()*kit.TAU/28.0)
+            v.push(doc.dot(0.0,0.0))
+            v.push(doc.dot(c*radius*beat,s*radius*beat))
+        }
+        d.ink.push(doc.Trace {kind:"s",color:if radius>14.0 {0xFFAB3982} else {0xFFBE32B1},dots:move v})
+    }
+    // Native wing drawing coordinates are y up and already measured in px.
+    d.place(0.0,0.0,640.0,360.0,1.0/1.5,0.0)
+    for side in [-1.0f64,1.0] {
+        let folded = if f>=122 && f<=147 {1.0} else {0.0}
+        let w = side*(13.1-6.3*h-folded*3.45)
+        let tip = -2.3-10.2*h+side*0.61*std.f64.sin(r)
+        let u = w*0.68
+        let low = tip+2.3+0.75*(1.0-h)
+        let outside = "0 -1.8 Q$u ${tip-0.8} $w $tip Q${w*1.23} $low ${w*0.81} ${low+0.68} Q${w*0.42} ${low+2.3} 0 -1"
+        d.g(0xFFFFDCF4,0xFFDA79BA,tip,-1.5,outside)
+        d.pen(0xFFFFE5F1,0.74,0.15,0.0,"0 -1.8 Q$u ${tip-0.8} $w $tip")
+    }
+    d.blob(0x944817FF,0.0,-3.5,1.88,2.35,0.0)
+    d.blob(0xFFDD4AFF,0.0,0.0,3.6,4.0,0.0)
+    d.blob(0xFFFFDDFF,0.0,0.0,2.5,3.1,0.0)
+}

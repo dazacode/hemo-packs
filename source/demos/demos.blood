@@ -1,0 +1,23 @@
+/// The examples that are downloads (docs/guides/demos.md), made in code: `tools/dump` writes their project files. The app does not depend on this package.
+namespace demos
+
+/// The project of an example. Those that come with hemo are made in studio.
+pub fn starter(key: str) -> doc.Project {
+    if key == "quiet" { return quiet() }
+    if key == "visit" { return visit() }
+    if key == "drawn" { return drawn_visit() }
+    if key == "arrival2" { return arrival_ii() }
+    if key == "north" { return north() }
+    if key == "ferry" { return last_ferry() }
+    let s = state.State { batch: true }
+    if key == "fair" { build_fair(mut s) }
+    else if key == "show" { build_show(mut s) }
+    else if key == "city" { build_city(mut s) }
+    else if key == "corner" { build_corner(mut s) }
+    else if key == "anime" { build_anime(mut s) }
+    else if key == "pencil" { build_pencil(mut s) }
+    else { return studio.starter(key) }
+    s.project.sync()
+    s.project.repair()
+    s.project.clone()
+}

@@ -1,0 +1,168 @@
+namespace arrival
+
+fn front(mut p:doc.Project,move l:doc.Layer) {p.scenes[0].layers.insert(0,move l) catch {_ => assert false} }
+fn body_lean(r:Row) -> f64 { kit.clamp(kit.deg(std.f64.atan2(r.neck.x-r.hip.x,r.hip.y-r.neck.y))-1.0,-18.0,17.0) }
+fn body_hold(r:Row) -> u64 {
+    let singles = r.f<41 || r.f>=56 && r.f<(if r.second {111} else {70}) || r.f>=155 && r.f<187
+    std.num.min(LAST+1,r.f+if singles {1u64} else {2u64})
+}
+fn torso(mut p:doc.Project,rows:Vec<Row>,collar:bool) {
+    let l = paper(mut p,if collar {"A4 · Band and brooch"} else {"A · Coat"})
+    let through = 0u64
+    for r in rows {
+        peg(mut l,mut p.next_id,r.f,r.neck,r.size,r.size,body_lean(r))
+        if r.f < through {continue}
+        let d = desk.Desk {}
+        d.place(469.0,371.0,640.0,360.0,1.0,0.0)
+        if collar { neck_cel(mut d,r.f) } else { coat_cel(mut d,r.f) }
+        through = body_hold(r)
+        cel(mut l,mut p.next_id,through-r.f,if r.f==FIRST {"Key"} else {"In-between"},"",d.ink)
+    }
+    front(mut p,move l)
+}
+
+fn moving_arm(mut p:doc.Project,rows:Vec<Row>) {
+    let shade = paper(mut p,"A7 · Cast shadow")
+    let arm = paper(mut p,"B · Coat to cuff")
+    let cuff = paper(mut p,"B1 · Cuff lining")
+    let fingers = paper(mut p,"B2 · Fingertips")
+    let trim = paper(mut p,"B3 · Embroidery")
+    let keys:Vec<u64> = [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,48,51,55,58,59,60,61,62,64,67,70,73,75,77,79,81,83,86,88,90,92,94,96,98,100,102,105,107,109,111,113,116,119,122,125,128,131,134,137,140,143,146,149,152,154,155,157,159,161,163,165,167,169,171,173,175,177,179,181,183,185,187,189,191,194,197,205,211]
+    if rows[0].second { keys=retake_keys(keys,rows[0].sparse) }
+    let j = 0u64
+    let start = 0u64
+    let hanger = 1u64
+    let through = 0u64
+    for r in rows {
+        if r.f>=through {hanger=r.f; through=body_hold(r)}
+        if j<keys.len() && r.f == keys[j] {start=r.f-FIRST;j+=1}
+        let at = rows[start]
+        let pose = action_frame(at)
+        let fore_angle = axis(r.arm,r.palm)
+        let fore_size = r.palm.far(r.arm)/265.06
+        let width = r.size*0.64+r.hand_size*0.36
+        let hand_angle = axis(r.palm,r.finger)+11.85
+        let hand_size = r.size*0.36+r.hand_size*0.64
+        peg(mut shade,mut p.next_id,r.f,r.neck,r.size,r.size,body_lean(r))
+        peg(mut arm,mut p.next_id,r.f,r.neck,r.size,r.size,body_lean(r))
+        peg(mut cuff,mut p.next_id,r.f,r.palm,fore_size,width,fore_angle)
+        peg(mut fingers,mut p.next_id,r.f,r.palm,hand_size,hand_size,hand_angle)
+        peg(mut trim,mut p.next_id,r.f,r.palm,fore_size,width,fore_angle)
+        let hold = if j < keys.len() {keys[j]-r.f} else {LAST+1-r.f}
+        let role = match r.f {61=>if r.smear {"Smear"} else {"Breakdown"},1|19|37|70|86|105|137|169|191=>"Key",119=>"Contact",125|155|159=>"Breakdown",152=>"Release",163=>"Settle",_=>"In-between"}
+        let word = match r.f {61=>"One picture. Carry the curl of the hand through the turn.",119=>"Leave space for the body of the insect.",125=>"Thumb relaxes second.",152=>"Unfold the last two fingers.",_=>""}
+        let d = desk.Desk {}
+        d.place(469.0,371.0,640.0,360.0,1.0,0.0)
+        if r.second && r.f==at.f {
+            if pose==61 && !r.smear {word="Lead the knuckles. Keep the curled thumb clear of the cuff."}
+            if pose==67 {role="Key";word="Hold the fist through F72. Let the shoulder drop."}
+            if pose==75 {role="Key";word="The thumb rises first."}
+            if pose==76 {role="Breakdown";word="Turn the palm. Index still folds across the middle finger."}
+            if pose==77 {role="Breakdown";word="Show the pads before straightening the fingers."}
+            if pose==78 {role="Breakdown";word="Index clears middle. The little finger is still curled."}
+            if pose==79 {role="Key";word="Keep the gap between index and thumb."}
+        }
+        uniform(mut d,r,if r.second && r.f==168 {168} else {pose},hanger)
+        let shadow = depth_ink(d.ink[0],r)
+        cel(mut shade,mut p.next_id,1,role,"",shadow)
+        cel(mut arm,mut p.next_id,1,role,"",d.ink)
+        if at.f != r.f {continue}
+        d.ink.clear()
+        d.place(760.0,503.0,640.0,360.0,1.0,-kit.deg(std.f64.atan2(-79.0,253.0)))
+        if r.f==61 && r.smear {cuff_wake(mut d)}
+        sleeve_inside(mut d,pose)
+        cel(mut cuff,mut p.next_id,hold,role,"",d.ink)
+        d.ink.clear()
+        sleeve_near(mut d,pose)
+        cel(mut trim,mut p.next_id,hold,role,"",d.ink)
+        d.ink.clear()
+        d.place(760.0,503.0,640.0,360.0,1.0,0.0)
+        if r.f==61 && r.smear {quick_hand(mut d)}
+        else if r.second {unfurl(mut d,pose)}
+        else {hand_acting(mut d,r.f)}
+        cel(mut fingers,mut p.next_id,hold,role,word,d.ink)
+    }
+    front(mut p,move shade)
+    front(mut p,move cuff)
+    front(mut p,move arm)
+    front(mut p,move fingers)
+    front(mut p,move trim)
+}
+
+fn fly_dot(a:doc.Dot,r:Row) -> doc.Dot {
+    let x = r.light.x + (r.dx.x-r.light.x)*a.x + (r.dy.x-r.light.x)*a.y
+    let y = r.light.y + (r.dx.y-r.light.y)*a.x + (r.dy.y-r.light.y)*a.y
+    doc.Dot { x:(x-640.0)*1.5,y:(360.0-y)*1.5,p:a.p }
+}
+fn light_level(mut p:doc.Project, rows:Vec<Row>) {
+    let l = paper(mut p,"C · Light and wings")
+    l.start = seconds(17)
+    for r in rows {
+        if r.f < 17 {continue}
+        let t = seconds(r.f)
+        if r.f<=27 {
+            let ease:doc.Ease = .InOut
+            let opacity = 100.0*ease.at((t-seconds(17))/(seconds(27)-seconds(17)))
+            let _id = l.put_key("opacity",t,.Num(opacity),mut p.next_id)
+        }
+        let d = desk.Desk {}
+        wings(mut d,r.f)
+        let m = d.ink
+        for c in mut m {
+            for q in mut c.dots { q = fly_dot(q,r) }
+            c.a = fly_dot(c.a,r)
+            c.b = fly_dot(c.b,r)
+        }
+        cel(mut l,mut p.next_id,1,match r.f {105=>"Key",119=>"Contact",152=>"Release",_=>"In-between"},"",m)
+    }
+    assert l.cels.len() == rows.len()-16
+    front(mut p,move l)
+}
+
+/// Put the character and the handoff of the light on ordinary Scene layers.
+pub fn draw(mut p:doc.Project) {
+    expose(mut p,read_rows())
+}
+
+fn expose(mut p:doc.Project,rows:Vec<Row>) {
+    lower(mut p,rows)
+    skirt_level(mut p,rows)
+    torso(mut p,rows,false)
+    pendant_level(mut p,rows)
+    draw_head(mut p,rows)
+    torso(mut p,rows,true)
+    moving_arm(mut p,rows)
+    light_level(mut p,rows)
+}
+
+// Two changes of direction need drawings on ones. Split just those held
+// exposures after the other keys and shot have their stable IDs.
+pub fn release_accents(mut p:doc.Project) {
+    let next = p.next_id
+    for l in mut p.scenes[0].layers {
+        let hand = l.name.starts_with("B2 · ")
+        let lining = l.name.starts_with("B1 · ")
+        if !hand && !lining && !l.name.starts_with("B3 · ") {continue}
+        for f in [156u64,168u64] {
+            if !hand && f==156 {continue}
+            let .Some(i) = l.cel_at(seconds(f)) else {assert false;continue}
+            assert l.cels[i].hold==2 && l.cel_start(i)+2==f
+            let d = desk.Desk {}
+            if hand {
+                d.place(760.0,503.0,640.0,360.0,1.0,0.0)
+                unfurl(mut d,f)
+            } else {
+                d.place(760.0,503.0,640.0,360.0,1.0,-kit.deg(std.f64.atan2(-79.0,253.0)))
+                if lining {sleeve_inside(mut d,f)} else {sleeve_near(mut d,f)}
+            }
+            let ink=doc.cel_pack(d.ink)
+            assert doc.valid_ink(ink,false)
+            let name="${l.cels[i].name}a"
+            l.cels[i].hold=1
+            let c=doc.Cel { id:next,hold:1,role:"In-between",name:move name,ink:move ink }
+            l.cels.insert(i+1,move c) catch {_=>assert false}
+            next+=1
+        }
+    }
+    p.next_id=next
+}

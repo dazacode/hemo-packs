@@ -1,0 +1,123 @@
+namespace arrival
+
+// The cuff's lining and facing use the same offset. Only the stitched rings
+// ride on that little peg. The arm, elbow and folds are drawn separately.
+// Lag when she gathers, settle after the catch, then a second recovery when
+// the light leaves. The mouth follows its own path even on held fingers.
+fn lip_offset(f:u64) -> (f64,f64) {
+    if f<7 {(8.0,-3.0)}
+    else if f<13 {(10.0,1.0)}
+    else if f<23 {(13.0,4.0)}
+    else if f<29 {(10.0,1.0)}
+    else if f<37 {(8.0,-4.0)}
+    else if f<45 {(10.0,1.0)}
+    else if f<55 {(12.0,-2.0)}
+    else if f<59 {(14.0,1.0)}
+    else if f<60 {(12.0,4.0)}
+    else if f<61 {(8.0,9.0)}
+    else if f<62 {(3.0,14.0)}
+    else if f<64 {(-2.0,17.0)}
+    else if f<67 {(-5.0,13.0)}
+    else if f<70 {(-4.0,2.0)}
+    else if f<73 {(-2.0,-3.0)}
+    else if f<77 {(-1.0,2.0)}
+    else if f<79 {(-2.0,5.0)}
+    else if f<81 {(-3.0,10.0)}
+    else if f<83 {(-4.0,13.0)}
+    else if f<86 {(-3.0,9.0)}
+    else if f<88 {(0.0,3.0)}
+    else if f<90 {(2.0,-3.0)}
+    else if f<92 {(3.0,-5.0)}
+    else if f<94 {(3.0,-1.0)}
+    else if f<96 {(1.0,4.0)}
+    else if f<98 {(-1.0,6.0)}
+    else if f<100 {(-5.0,4.0)}
+    else if f<102 {(-2.0,1.0)}
+    else if f<105 {(4.0,-2.0)}
+    else if f<107 {(6.0,-3.0)}
+    else if f<109 {(4.0,-1.0)}
+    else if f<111 {(2.0,2.0)}
+    else if f<113 {(0.0,3.0)}
+    else if f<116 {(0.0,1.0)}
+    else if f<122 {(0.0,0.0)}
+    else if f<125 {(0.0,-2.0)}
+    else if f<128 {(1.0,2.0)}
+    else if f<131 {(0.0,5.0)}
+    else if f<134 {(0.0,6.0)}
+    else if f<137 {(-1.0,3.0)}
+    else if f<140 {(-2.0,-1.0)}
+    else if f<143 {(-1.0,-2.0)}
+    else if f<146 {(0.0,0.0)}
+    else if f<152 {(1.0,2.0)}
+    else if f<154 {(2.0,0.0)}
+    else if f<155 {(3.0,-2.0)}
+    else if f<157 {(2.0,-3.0)}
+    else if f<159 {(-2.0,2.0)}
+    else if f<161 {(-5.0,7.0)}
+    else if f<163 {(-6.0,11.0)}
+    else if f<165 {(-5.0,13.0)}
+    else if f<167 {(-2.0,8.0)}
+    else if f<168 {(0.0,4.0)}
+    else if f==168 {(1.0,0.0)}
+    else if f<171 {(3.0,-3.0)}
+    else if f<173 {(4.0,-6.0)}
+    else if f<175 {(3.0,-8.0)}
+    else if f<177 {(0.0,-11.0)}
+    else if f<179 {(-3.0,-13.0)}
+    else if f<181 {(0.0,-10.0)}
+    else if f<183 {(5.0,-4.0)}
+    else if f<185 {(11.0,3.0)}
+    else if f<187 {(16.0,5.0)}
+    else if f<189 {(15.0,2.0)}
+    else if f<191 {(11.0,-1.0)}
+    else if f<194 {(8.0,-4.0)}
+    else if f<197 {(9.0,-2.0)}
+    else {(10.0,0.0)}
+}
+
+// The facing narrows under tension and opens to a broad oval as its lower
+// edge trails. The lining always extends under both the wrist and the trim.
+fn rim_cut(f:u64) -> u64 {
+    if f==168 {return 4}
+    if f<60 || f>=181 { return 1 }
+    if (f>=61 && f<=64) || (f>=79 && f<=83) || (f>=159 && f<=165) { return 2 }
+    if (f>=88 && f<=92) || (f>=102 && f<=107) || (f>=169 && f<=177) { return 3 }
+    0
+}
+
+fn rim_heat(f:u64) -> f64 {
+    match f {
+        100=>0.12,102=>0.44,105=>0.75,107=>0.9,
+        154=>0.92,155=>0.71,157=>0.45,159=>0.22,161=>0.09,
+        _=>if f>=109 && f<154 {1.0} else {0.0}
+    }
+}
+
+fn bell_fold(f:u64) -> u64 {
+    if f<=59 || f>=181 { return 1 }
+    if (f>=61 && f<=64) || (f>=79 && f<=83) || (f>=159 && f<=165) { return 3 }
+    if (f>=67 && f<=77) || f==86 || f==167 { return 2 }
+    if (f>=88 && f<=92) || (f>=100 && f<=107) || (f>=169 && f<=177) { return 4 }
+    if (f>=125 && f<=134) || (f>=146 && f<=155) { return 5 }
+    0
+}
+
+fn moon_stitch(mut d:desk.Desk,f:u64) {
+    let form = bell_fold(f)
+    if form==3 {
+        d.l(0xC8B9D4FF,1.9,"532 538 Q572 495 591 513 C609 534 586 572 564 576 Q591 566 604 542")
+        d.l(0xB3AAAAFF,1.8,"548 546 Q564 493 608 515")
+        thread(mut d,578.0,540.0,8.25,22.0)
+        d.blob(SEAGLASS,599.0,565.0,2.2,2.2,0.0)
+    } else if form==4 || form==1 {
+        d.l(0xC8B9D4FF,1.9,"541 526 Q584 489 601 506 C623 527 595 562 571 567 Q602 557 615 532")
+        d.l(0xB3AAAAFF,1.8,"558 534 Q576 479 618 508")
+        thread(mut d,587.0,532.0,9.0,22.0)
+        d.blob(SEAGLASS,608.0,555.0,2.3,2.3,0.0)
+    } else {
+        d.l(0xC8B9D4FF,1.9,"537 529 Q581 494 597 509 C618 530 589 565 568 570 Q597 561 612 537")
+        d.l(0xB3AAAAFF,1.8,"553 537 Q571 483 612 511")
+        thread(mut d,583.0,535.0,9.0,23.0)
+        d.blob(SEAGLASS,604.0,559.0,2.3,2.3,0.0)
+    }
+}

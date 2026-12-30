@@ -1,0 +1,200 @@
+namespace arrival
+
+fn resting_hand(mut d:desk.Desk,closed:bool) {
+    // These thumb and knuckle silhouettes replace the open palm in the approach.
+    if closed {
+        d.s(0xFFE0CAFF,EDGE,2.3,"676 473 L728 469 Q752 454 781 453 L803 462 L814 490 L807 510 L798 512 L793 522 L779 524 L767 530 L744 526 L716 517 L672 525")
+        d.f(0xD07C78FF,"717 504 L760 490 L813 481 L814 499 L805 501 L798 513 L757 530 L716 516")
+        d.s(0xFFCEACFF,EDGE,2.6,"716 470 Q754 447 778 458 Q811 469 797 482 Q783 488 770 479 L747 499 L727 505")
+        d.i(1.9,"795 482 Q805 495 797 513")
+        d.i(1.9,"780 485 Q789 500 785 521")
+        d.l(PALE,3.7,"742 456 Q777 449 792 467")
+    } else {
+        d.s(SKIN,EDGE,2.0,"670 472 L735 464 Q757 452 787 458 L844 477 Q857 484 852 492 L828 490 Q842 501 834 506 L820 506 Q829 519 810 521 L794 517 L787 527 L752 528 L722 514 L680 523")
+        d.f(0xBD717AFF,"701 477 L736 469 Q762 467 804 496 L809 511 L798 509 L789 520 L760 515 L724 501 L697 507")
+        d.f(0xEFAD99FF,"766 480 L817 492 L836 503 L813 498 L793 505 L754 496")
+        d.i(2.3,"794 471 Q826 480 844 490")
+        d.i(2.3,"788 488 L817 496 L823 509")
+        d.i(2.3,"776 495 L807 506 L810 518")
+        d.s(SKIN,EDGE,1.85,"720 487 Q757 484 787 501 L803 526 Q804 538 790 531 L767 516 L736 514")
+        d.l(PALE,3.0,"715 469 Q769 444 804 465")
+    }
+}
+
+fn other_arm(mut d:desk.Desk,r:Row) {
+    let start = doc.dot(r.neck.x+scale_now(r)*34.0,r.neck.y+scale_now(r)*48.0)
+    let bend = r.other_arm
+    // The hand behind her arrives a beat after the elbow, then softens.
+    let trail = accent(r.f,[(1,-1.0),(7,-6.0),(13,-2.0),(17,6.0),(21,9.0),(25,3.0),(31,-5.0),(39,-2.0),(45,0.0)])
+    let palm = doc.dot(r.other_palm.x+trail*r.size/0.31,r.other_palm.y)
+    align(mut d,start,bend,75.0)
+    d.s(SHADOW,SEAM,1.8,"-14 -6 Q-2 -19 12 -7 L14 52 L16 71 L7 84 L-8 84 Q-18 50 -14 -6")
+    align(mut d,bend,palm,78.0)
+    let lip = 19.0 + trail*0.4
+    d.s(NIGHT,SEAM,1.95,"-9 -3 Q2 -11 15 -2 L14 17 L17 23 Q15 41 $lip 68 Q5 64 -17 73 L-12 21")
+    d.f(BLUE,"12 1 L15 19 L11 19 L$lip 65 L13 56")
+    d.f(0x121327FF,"-12 4 L-3 36 L-4 66 L-16 71")
+    d.l(0xCCAEABFF,1.2,"-15 63 Q2 56 $lip 57")
+    d.l(0x7DA4E2FF,1.35,"-12 2 L-16 70 Q3 63 $lip 64")
+    if r.f<13 || r.f>=27 {
+        d.s(0xD19294FF,EDGE,1.2,"-10 71 L9 67 L12 84 L8 97 L4 94 L0 102 L-4 100 L-6 104 L-10 100 L-12 84")
+        d.i(1.25,"4 81 L4 94")
+        d.i(1.0,"-4 99 L-5 87")
+    } else {
+        d.s(0xD19294FF,EDGE,1.2,"-10 71 L10 67 Q15 75 14 83 L17 93 L14 95 L9 87 L11 99 Q11 104 7 102 L5 100 Q6 109 1 106 L-2 103 L-6 105 L-9 101 Q-14 88 -10 71")
+        d.f(0x935A71FF,"-10 73 L-3 84 L-7 99 L-10 94")
+        d.i(1.3,"6 83 L5 100")
+        d.i(1.15,"0 86 L-2 103")
+        d.l(LIT,1.8,"10 68 L14 81 L17 92")
+    }
+    d.f(0x232043BD,"-9 -1 Q0 -9 13 0 L14 19 L6 12 L10 34 L0 23 L-7 60 L-14 67")
+    d.f(0x31183583,"-10 71 L9 67 L10 76 L-2 80 L-6 87")
+    d.l(0xE6B4AFFF,1.65,"9 68 L11 81 L10 90")
+}
+
+/// The back point, leading corner and raised fold all have independent
+/// spacing. Her shin kicks the lining up first. The heavy back panels carry
+/// on behind her after the foot has come down.
+@derive(Copy)
+struct Drape { rear:f64, drop:f64, front:f64, fly:f64, ridge:f64, rise:f64, twist:f64, gather:f64 = 0.0 }
+
+fn drape(f:u64) -> Drape {
+    // The next gust comes from behind her just as she starts to reach.
+    let rear = accent(f,[(1,-98.0),(3,-101.0),(5,-107.0),(7,-113.0),(9,-116.0),(11,-115.0),(15,-112.0),(19,-120.0),(21,-116.0),(25,-102.0),(29,-89.0),(33,-78.0),(37,-72.0),(39,-75.0),(43,-88.0),(47,-93.0),(53,-89.0),(58,-84.0),(64,-75.0),(70,-66.0),(73,-67.0),(79,-79.0),(85,-91.0),(90,-93.0),(98,-86.0),(109,-82.0),(118,-85.0),(128,-90.0),(142,-83.0),(150,-85.0),(160,-69.0),(172,-80.0)])
+    let drop = accent(f,[(1,122.0),(5,114.0),(9,103.0),(11,102.0),(15,108.0),(19,103.0),(23,114.0),(29,125.0),(35,136.0),(37,139.0),(43,130.0),(47,126.0),(55,132.0),(67,139.0),(73,140.0),(85,126.0),(97,132.0),(118,135.0),(128,130.0),(146,135.0),(160,139.0),(172,131.0)])
+    let front = accent(f,[(1,108.0),(5,98.0),(9,87.0),(11,90.0),(15,103.0),(19,111.0),(21,113.0),(25,108.0),(29,97.0),(33,99.0),(37,102.0),(41,96.0),(47,89.0),(52,91.0),(60,98.0),(65,107.0),(70,116.0),(73,117.0),(77,112.0),(85,91.0),(89,87.0),(97,93.0),(118,90.0),(136,94.0),(148,91.0),(160,116.0),(172,99.0)])
+    let fly = accent(f,[(1,104.0),(5,103.0),(9,96.0),(13,86.0),(15,88.0),(19,99.0),(23,105.0),(27,100.0),(31,95.0),(35,94.0),(39,104.0),(45,107.0),(54,104.0),(64,97.0),(70,87.0),(73,86.0),(81,100.0),(89,106.0),(98,102.0),(118,104.0),(145,101.0),(159,85.0),(172,102.0)])
+    let ridge = accent(f,[(1,-9.0),(3,-6.0),(5,-1.0),(7,7.0),(9,16.0),(11,23.0),(13,27.0),(15,30.0),(17,29.0),(19,24.0),(21,20.0),(25,6.0),(27,2.0),(29,5.0),(33,16.0),(35,18.0),(39,12.0),(45,1.0),(49,-1.0),(54,2.0),(59,4.0),(66,15.0),(72,22.0),(77,19.0),(84,3.0),(89,-2.0),(95,1.0),(106,3.0),(118,0.0),(127,-4.0),(139,2.0),(150,0.0),(159,19.0),(172,6.0)])
+    let rise = accent(f,[(1,3.0),(3,5.0),(7,13.0),(9,18.0),(11,20.0),(13,18.0),(17,9.0),(21,2.0),(25,4.0),(29,9.0),(31,11.0),(35,7.0),(39,1.0),(43,0.0),(47,3.0),(55,1.0),(61,4.0),(67,8.0),(73,12.0),(77,8.0),(85,1.0),(92,2.0),(118,0.0),(148,1.0),(159,10.0),(172,1.0)])
+    let twist = accent(f,[(1,-5.0),(7,-1.0),(11,3.5),(15,7.0),(19,5.0),(23,1.5),(27,-2.5),(31,-4.0),(37,-1.0),(41,2.5),(47,-0.5),(54,0.0),(61,1.0),(67,4.0),(72,4.5),(79,0.5),(85,-3.0),(91,-2.0),(101,0.5),(110,-0.2),(118,0.0),(122,-0.5),(126,-1.5),(130,-1.3),(138,0.5),(146,0.9),(152,0.6),(158,3.0),(162,4.8),(170,0.7)])
+    Drape {rear,drop,front,fly,ridge,rise,twist}
+}
+
+fn hem(mut d:desk.Desk,p:Drape) {
+    let (a,b,x,y) = (p.rear,p.drop,p.front,p.fly)
+    let (r,u,h) = (p.ridge,p.twist,p.rise)
+    let z = 104.0-h
+    let side = -52.0+(a+86.0)*0.23
+    let lap = a+12.0
+    let sweep = r*0.66-35.0
+    let scallop = b-6.0
+    let notch = (a+sweep)*0.5
+    let high = r+12.0
+    let tuck = kit.lerp(r+31.0,x,0.38)
+    let arc = x*0.37+22.0-p.gather
+    let back = "-30 -47 Q-47 -26 $side 13 C${side-5.0} 34 ${a+16.0} ${b-68.0} ${a+2.0} ${b-44.0} Q${a+8.0} ${b-43.0} $lap ${b-38.0} C$lap ${b-26.0} ${a+5.0} ${b-12.0} $a $b"
+    let tail = "Q${a+11.0} ${b-1.0} $notch $scallop L${notch+4.0} ${b+2.0} Q${sweep-5.0} ${b-9.0} "
+    let edge = "$sweep ${z+8.0} Q${r-25.0} ${z+3.0} ${r-20.0} ${z+7.0} Q${r-12.0} ${z-4.0} ${r+4.0} $z L$high ${z+2.0} Q${r+22.0} ${z+4.0} ${r+30.0} ${z-5.0}"
+    let end = "L${r+34.0} ${z+4.0} Q${tuck+5.0} ${y-1.0} ${x-9.0} ${y+4.0} L${x-13.0} ${y-5.0} L$x $y"
+    let leading = "C${x-13.0+1.65*p.gather} ${y-27.0} ${arc+5.0} 37 $arc 7 Q${arc-3.0} -13 31 -47"
+    let shape = "$back $tail$edge $end $leading"
+    // The underside is a cool, slightly lighter plane under the dark velvet.
+    d.f(0x18142FFF,"$sweep ${z+6.0} Q${r+2.0} ${z-26.0} ${x-14.0} ${y-4.0} L${x-20.0} ${y+3.0} Q${tuck-7.0} ${y+1.0} ${r+24.0} ${z+11.0} L${r+8.0} ${z+8.0} Q${r-14.0} ${z+5.0} $sweep ${z+10.0}")
+    d.g(0x373553FF,SHADOW,-43.0,124.0,shape)
+    d.pen(SEAM,1.85,0.8,0.85,shape)
+    d.f(0x13112DFF,"$back Q${a+13.0} ${b-2.0} $notch $scallop Q${a+15.0} ${b-29.0} ${-36.0+u} 27 L-25 -32")
+    d.f(0x292640FF,"$lap ${b-38.0} L${a+3.0} ${b-44.0} Q${side-14.0} 44 ${-46.0+u} 8 Q${a+26.0} ${b-58.0} $lap ${b-38.0}")
+    d.f(0x1D1A37FF,"$notch $scallop Q${-45.0+u} 25 -26 -37 L${-18.0+u} -37 Q${-32.0+u} 32 ${sweep-2.0} ${z+6.0} L${notch+5.0} $b")
+    d.f(0x383453FF,"-18 -33 C${-10.0+u} -12 ${-13.0+u} 19 ${r-26.0} ${z-13.0} Q${r-17.0} ${z-35.0} ${-4.0+u} 9 L${-9.0+u} 23")
+    d.f(0x11112AFF,"-17 -31 Q${-4.0+u} 17 ${r-15.0} ${z+1.0} Q${r-8.0} ${z-7.0} ${r+6.0} ${z-3.0} Q${r*0.7} 35 ${u-1.0} 7")
+    d.f(0x5B5674FF,"-29 -34 L-24 -37 L${-19.0+u} 4 L${-27.0+u} 17")
+    d.f(0x4D4D72FF,"17 -35 Q${33.0+u} -10 ${37.0+u} 11 L${42.0+u} 10 Q${arc-6.0} 45 ${x-22.0} ${y-17.0} L${r*0.7+40.0} 41 L${r*0.72+45.0} 61 Q${34.0+u} 32 ${27.0+u} 3")
+    if p.rise>4.0 {
+        d.f(0x3D3C60FF,"${5.0+u} 12 Q${r+6.0} 41 ${r+15.0} ${z-15.0} L${r+1.0} ${z-28.0} L${r+6.0} ${z-23.0} Q${r-2.0} 43 ${5.0+u} 12")
+        d.l(0x7471A0FF,1.1,"${r-8.0} ${z-15.0} Q${r+5.0} ${z-32.0} ${r+23.0} ${z-22.0}")
+    }
+    // The sash beds into the fabric. Occlusion lengthens inside the pleats.
+    d.f(0x0E0D2899,"-32 -42 Q-4 -39 32 -46 L35 -39 L23 -36 L18 -33 L1 -32 L-8 -29 L-11 -32 L-21 -26 L-19 -31 L-36 -28")
+    d.f(0x151432AD,"${-12.0+u} 8 Q${r-15.0} 51 ${r-14.0} ${z-5.0} L${r+3.0} ${z-7.0} Q${r-9.0} 47 ${-12.0+u} 8")
+    d.l(0x7B7393FF,1.15,"${17.0+u} -30 Q${29.0+u} -7 ${33.0+u} 12")
+    // Gold edging follows the fold rather than cutting across its peak.
+    d.l(0xACA5BDFF,1.3,"9 -36 Q${26.0+u} 38 ${r+30.0} ${z-5.0}")
+    d.i(1.8,"-20 -34 Q${-15.0+u} -12 ${sweep+16.0} 62 L$sweep ${z+8.0}")
+    d.i(1.75,"-4 -32 Q${9.0+u} 24 ${r+4.0} ${z-22.0}")
+    d.i(2.0,"${25.0+u} 1 Q${43.0+u} 32 ${r+39.0} ${z-23.0}")
+    d.pen(0x87B4EEFF,2.15,0.18,0.42,back)
+    d.pen(0xE6AC97FF,1.3,0.28,0.92,edge)
+    d.l(0xE4B386FF,1.8,"$x $y $leading")
+    d.l(0x7A7DABFF,1.15,"${a+3.0} ${b-3.0} Q${notch-3.0} ${b-17.0} ${-38.0+u} 19")
+    d.f(NIGHT,"-34 -43 Q-8 -48 29 -48 L35 -38 Q9 -32 -37 -38")
+    for t in [0.44f64,0.78] {
+        let x_ = 9.0*(1.0-t)*(1.0-t)+2.0*(26.0+u)*t*(1.0-t)+(r+30.0)*t*t
+        let y_ = -36.0*(1.0-t)*(1.0-t)+76.0*t*(1.0-t)+(z-5.0)*t*t
+        thread(mut d,x_,y_,if t<0.5 {4.0} else {3.4},if t<0.5 {7.0} else {5.0})
+    }
+}
+
+// Project both knees into the pattern of the skirt. Take the outer knee
+// plus the thickness of the lining. The hem lifts as the knee reaches it,
+// keeping the free leg under the cloth, then follows through on the way down.
+fn knee_pressure(r:Row) -> f64 {
+    let (s,c) = std.f64.sin_cos(kit.rad(body_lean(r)))
+    let rise = 0.0
+    for near in [true,false] {
+        let b = shoe(r,near)
+        let k = knee_for(r,b,near)
+        let x = ((k.x-r.neck.x)*c+(k.y-r.neck.y)*s)/r.size
+        let y = ((k.y-r.neck.y)*c-(k.x-r.neck.x)*s)/r.size
+        let a = (x-31.0)/3.57-1.0
+        let h = (y-230.0)/3.57-43.0
+        let pull = kit.clamp((114.0-h)/32.0,0.0,1.0)
+        rise = std.f64.max(rise,pull*kit.clamp(a+26.0-drape(r.f).front,0.0,24.0))
+    }
+    rise
+}
+
+fn skirt_level(mut p:doc.Project,rows:Vec<Row>) {
+    let l = paper(mut p,"E3 · Wind at the hem")
+    let next = 0u64
+    let push = 0.0
+    for r in rows {
+        let f = r.f
+        peg(mut l,mut p.next_id,f,r.neck,r.size,r.size,body_lean(r))
+        if f<next {continue}
+        let d = desk.Desk {}
+        d.place(-1.0,-43.0,671.0,590.0,3.57,0.0)
+        let fold = drape(f)
+        push = std.f64.max(push*0.76,if f<46 {knee_pressure(r)} else {0.0})
+        fold.front += push*1.35
+        fold.fly -= push*0.62
+        fold.ridge += push*0.41
+        if r.second && f<23 {
+            // The shin carries only the lowest fold. Keep the side seam
+            // close to the hip. Let the corner fall back in behind the knee.
+            let gather=cue([(1,0.0,0.0),(6,0.24,2.0),(9,0.84,0.0),(10,0.96,1.0),
+                (11,1.0,3.0),(13,0.85,15.0),(15,0.62,17.0),(19,0.15,5.0),(23,0.0,0.0)],f)
+            fold.gather=7.0*gather.x
+            fold.front-=gather.y
+            fold.fly+=gather.x*4.0
+            fold.rear+=gather.x*5.0
+            fold.drop+=gather.x*7.0
+        }
+        hem(mut d,fold)
+        if r.second {hang(mut d,r)}
+        next = std.num.min(LAST+1,f+if r.second || f<66 || f>=152 && f<193 {1u64} else {2u64})
+        let role = match f {1|37|53|117=>"Key",11|19|31|71|161=>"Breakdown",45|85=>"Settle",_=>"In-between"}
+        cel(mut l,mut p.next_id,next-f,role,"",d.ink)
+    }
+    front(mut p,move l)
+}
+
+// The sash is pinned to the coat. The hem hangs toward gravity. On the
+// first frames of the startle it lags on the old side of the belt. Work
+// on the original vector fold drawing so the sewn stars follow the pleat.
+fn hang(mut d:desk.Desk,r:Row) {
+    let pin=doc.dot(46.5,-345.0)
+    let sway=cue([(1,0.0,0.0),(7,-1.2,0.0),(15,0.8,0.0),(19,1.9,0.0),(26,-1.3,0.0),
+        (35,-1.1,0.0),(41,2.0,0.0),(46,-0.8,0.0),(52,0.0,0.0),
+        (58,0.6,0.0),(61,2.2,0.0),(67,-1.2,0.0),(74,0.5,0.0),(84,-1.6,0.0),
+        (90,0.6,0.0),(98,-0.8,0.0),(111,0.4,0.0),(119,0.0,0.0),
+        (138,-0.5,0.0),(151,0.7,0.0),(165,-1.5,0.0),(185,1.2,0.0),(196,-0.5,0.0),(212,0.0,0.0)],r.f).x
+    for mark in mut d.ink {
+        for q in mut mark.dots {
+            let t=kit.clamp((pin.y-q.y)/530.0,0.0,1.0)
+            let a=t*(2.0-t)*(0.84*body_lean(r)+sway)
+            let p=offset(pin,q.x-pin.x,q.y-pin.y,1.0,a)
+            q.x=p.x
+            q.y=p.y
+        }
+    }
+}

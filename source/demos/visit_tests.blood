@@ -1,0 +1,79 @@
+namespace demos
+
+test "station visit reopens as one framed shot with editable acting and light cues" {
+    let p = doc.load(doc.save(visit())) catch { _ => { assert false; return } }
+    assert p.scenes.len() == 1 && p.reel.shots.len() == 1 && p.assets.len() == 1
+    let sc = p.scenes[0]
+    assert sc.id == p.active && p.reel.shots[0].scene == sc.id
+    assert sc.fps == 24 && sc.pictures() == 216 && p.reel.shots[0].len == sc.duration
+    assert !sc.brief.intent.is_empty() && !sc.brief.light.is_empty() && sc.flags.len() >= 6
+    assert model.gaze_mapped(p.assets[0].card)
+    assert parts.palm_sockets(p.assets[0].card).contains(("@rightPalm","Right palm"))
+    assert sc.cam.num("z",sc.seconds(55),0.0) > 10.0 && sc.cam.num("z",sc.seconds(119),10.0) < 5.0
+    let n = 0u64
+    for l in sc.layers { if doc.model_of(l.part) == p.assets[0].id {
+        assert l.name == "Yoru"
+        assert parts.cadence(l,sc.seconds(1)) == "2/24" && parts.cadence(l,sc.seconds(119)) == "3/24"
+        assert l.num("gaze_x",sc.seconds(27),0.0) > 5.0 && l.num("gaze_y",sc.seconds(119),0.0) < 0.0
+        assert l.num("f.sad",0.0,0.0) > 0.0 && l.num("f.happy",sc.seconds(137),0.0) > 0.0
+        assert parts.sheet_role(l,sc.seconds(119)) == "Contact" && parts.sheet_role(l,sc.seconds(152)) == "Release"
+        assert !parts.sheet_note(l,sc.seconds(86)).is_empty()
+        let raise = parts.stance_now(l,sc.seconds(104))
+        assert raise.hand[1].x > 0.76 && raise.hand[0].y < -0.8
+        n += 1
+    } }
+    assert n == 1
+}
+
+test "station visit keeps planted feet and a matching shadow from walk to rest" {
+    let p = visit()
+    let sc = p.scenes[0]
+    let checked = 0u64
+    let up = [0.0f64; 2]
+    let anchor = kit.V3 {}
+    for l in sc.layers { if l.name == "Yoru" { for sh in sc.layers { if sh.name == "Foot shadow" {
+        for frame in 1..=sc.pictures() {
+            let t = sc.seconds(frame)
+            let at = parts.sheet_time(l,t)
+            assert parts.step_time(l,at) == 0.75 && parts.step_reach(l,at) < parts.STEP_REACH
+            let s = parts.performed_stance(l,at) ?? model.Stance {}
+            let side = ((frame-1)/18)%2
+            let ankle = s.foot[side]
+            let m = parts.world(sc,l,at)
+            let planted = m.point(kit.v3(ankle.z,ankle.y,ankle.x).scale(0.48*l.num("size",at,5.0)))
+            if (frame-1)%18 == 0 { anchor = planted }
+            assert planted.sub(anchor).length() < 0.00001
+            for i in 0..2 {
+                up[i] = std.f64.max(up[i],s.foot[i].y)
+                if frame >= 55 { assert s.foot[i].y < 0.00001 }
+            }
+            for key in ["x","z"] { assert std.f64.abs(sh.num(key,t,0.0) - l.num(key,at,0.0)) < 0.00001 }
+            checked += 1
+        }
+    } } } }
+    assert checked == sc.pictures() && up[0] > 0.04 && up[1] > 0.04
+}
+
+test "station visit exposes exactly one visitor through both live palm handoffs" {
+    let p = visit()
+    let sc = p.scenes[0]
+    let touches = 0u64
+    for frame in 17..=sc.pictures() {
+        let t = sc.seconds(frame)
+        let count = 0u64
+        for l in sc.layers {
+            if !(l.name == "A faint light" || l.name == "On the palm" || l.name == "Into the night") { continue }
+            if !parts.exposed(l,sc,t) { continue }
+            assert l.draws() && l.cel_at(t).is_some()
+            if frame >= 119 && frame < 152 {
+                assert l.joint == "@rightPalm"
+                let .Some(parent) = sc.layer(l.parent) else { assert false; return }
+                assert parent.name == "Yoru" && doc.model_of(parent.part) == p.assets[0].id
+                touches += 1
+            } else { assert l.parent == 0 && l.joint.is_empty() }
+            count += 1
+        }
+        assert count == 1
+    }
+    assert touches == 33
+}

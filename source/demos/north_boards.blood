@@ -1,0 +1,34 @@
+/// Sketch thumbnails are snapshots. A jump to the linked Scene opens the live artwork.
+namespace demos
+
+fn north_panels(mut p:doc.Project) {
+    let k = Maker {next:1,seed:18372}
+    let notice = ["Her raised eye","His hand reaching towards us","Two thumbs on the rim","The lifted chin"]
+    let cue = ["","Shared gaze","The open dial coming towards Ida","Brass in the gold cuff",""]
+    let moment = [21u64,51,27,39]
+    let caption = ["“Does it still work?”","“It got me home.”","Let the hands share the weight for six pictures.","She finally looks beyond him."]
+    k.lettered(0.0,0.0,1050.0,18.0,0xF4BE77FF,"NORTH      /      A CONVERSATION ON THE QUAY                                      9 SEC     ·     24 FPS")
+    k.text(0.0,28.0,1000.0,37.0,"The last thing he brought back")
+    for i in 0..4 {
+        let x = (i%2).to_f64()*520.0
+        let y = (i/2).to_f64()*363.0+118.0
+        let sc = p.scenes[i]
+        let f = moment[i]
+        let _frame = k.add(doc.Mark {id:0,kind:"frame",x,y,w:480.0,h:270.0,scene:sc.id,shot:p.reel.shots[i].id,at_frame:f,
+            len:sc.duration,text:sc.name.clone(),notice:notice[i].clone(),change:sc.brief.intent.clone(),enter:cue[i].clone(),leave:cue[i+1].clone()})
+        let art = Study {x:0.0,y:0.0,w:1280.0,h:720.0}
+        let t = (f-1).to_f64()/24.0
+        for j in 0..sc.layers.len() {
+            let level = sc.layers[sc.layers.len()-1-j]
+            let .Some(idx) = parts.exposed_cel(level,t) else {continue}
+            let m = parts.transform(level,t)
+            for trace in doc.cel_marks(level.cels[idx].ink) { art.trace(trace,m) }
+        }
+        let _snapshot = k.add(doc.Mark {id:0,kind:"picture",look:"cel",ink:doc.cel_pack(art.art),x,y,w:480.0,h:270.0,
+            scene:sc.id,at_frame:f,at_layer:sc.cam.id,text:notice[i].clone()})
+        // Leave room for the linked scene name rendered below each frame.
+        k.lettered(x,y+297.0,480.0,17.0,0xF1D9A9FF,caption[i])
+    }
+    k.lettered(0.0,844.0,1000.0,16.0,0xAFCECFFF,"In Reel, compare Rough timing with North. In the pose study, watch the dial when the weight changes hands.")
+    p.boards.push(doc.Board {id:studio.mark_id(18372,101),name:"North · Shot plan",kind:"board",marks:move k.list})
+}

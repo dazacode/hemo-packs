@@ -1,0 +1,96 @@
+/// What the open city sounds like: rain and a town around it everywhere, voices where people are, the road, water in the canal, trains on the ring line.
+/// Each sound stands at its place, and is as loud and as far to a side as it is from the camera of the moment. All of it is worked out by hemo (audio/sound/town.blood).
+namespace demos
+
+/// One cue. With a place it is `near` metres away at its full loudness, and fades and loses its high tones from there.
+priv fn heard_at(mut s: state.State, row: u64, make: str, seed: u64, from: f64, to: f64, at: Option<kit.V3>, db: f64, near: f64, fades: (f64, f64)) -> u64 {
+    let line: Vec<doc.Point> = []
+    let pans: Vec<doc.Point> = []
+    let far: f64 = near
+    let room: f64 = 0.06
+    let id: u64 = 1
+    if at is .Some(p) {
+        let n = std.f64.max(std.f64.ceil((to - from) / 1.5), 1.0).to_u64()
+        let sum: f64 = 0.0
+        for i in 0..=n {
+            let t = from + (to - from) * i.to_f64() / n.to_f64()
+            let eye = stage.camera_pose(s.project.scenes[0], kit.clamp(t, 0.0, CITY_FILM - 0.02))
+            let way = p.sub(eye.eye)
+            let d = std.f64.max(way.length(), 0.01)
+            let look = eye.target.sub(eye.eye).unit()
+            let side = look.cross(kit.v3(0.0, 1.0, 0.0)).unit().dot(way.scale(1.0 / d))
+            sum += d
+            line.push(doc.Point { id: id, t: t - from, db: 0.0 - 20.0 * std.f64.log10(std.f64.max(d, near) / near) })
+            pans.push(doc.Point { id: id + 1, t: t - from, db: kit.clamp(side, -1.0, 1.0) * 0.75 * kit.clamp(d / near, 0.0, 1.0) })
+            id += 2
+        }
+        far = sum / (n + 1).to_f64()
+        room = kit.clamp(0.08 + 0.1 * std.f64.log2(std.f64.max(far / near, 1.0)), 0.0, 0.5)
+    }
+    // Air takes the high tones first.
+    let top = if far > near * 1.5 { kit.clamp(19000.0 * std.f64.pow(near * 1.5 / far, 0.55), 1600.0, 19000.0) } else { 0.0 }
+    let strip = doc.Strip { gain: db, line: move line, pans: move pans, fade_in: fades.0, fade_out: fades.1, room: room, top: top }
+    let k = s.project.fresh_id()
+    s.project.scenes[0].sound.cues.push(doc.Cue { id: k, row: row, make: make.clone(), seed: seed, t: from, len: to - from, strip: move strip })
+    k
+}
+priv fn heard_on(mut s: state.State, name: str, label: u64, db: f64) -> u64 {
+    let id = s.project.fresh_id()
+    s.project.scenes[0].sound.rows.push(doc.Row { id: id, name: name.clone(), label: label })
+    s.project.scenes[0].sound.put_bus(doc.Bus { row: id, gain: db })
+    id
+}
+
+priv fn city_sound(mut s: state.State, c: City) {
+    // Only the cameras are asked, some hundred times: the layers with their long lists wait aside.
+    let layers = std.mem.replace(mut s.project.scenes[0].layers, [])
+    let rain = heard_on(mut s, "Rain", 5, -13.0)
+    let town = heard_on(mut s, "Town", 7, -12.0)
+    let road = heard_on(mut s, "Road", 6, -13.0)
+    let people = heard_on(mut s, "Voices", 2, -9.0)
+    let rails = heard_on(mut s, "Trains", 3, -9.0)
+    let water = heard_on(mut s, "Canal", 4, -14.0)
+    s.project.scenes[0].sound.home(people)
+    // By camera: how hard the rain is to hear, and the town. An alley shuts it out, on a roof it is all around.
+    let wet: [f64; 6] = [-3.0, 0.0, 1.0, -1.0, 1.0, -5.0]
+    let wide: [f64; 6] = [2.0, -7.0, -9.0, -5.0, -1.0, 1.0]
+    let over: f64 = 0.8
+    // Few takes, used again and again: each is kept in full while it can be heard.
+    let last: [u64; 2] = [0, 0]
+    for i in 0..6 {
+        let from = std.f64.max(i.to_f64() * 10.0 - over, 0.0)
+        let to = std.f64.min(i.to_f64() * 10.0 + 10.0 + over, CITY_FILM)
+        let fades = (if i == 0 { 1.5f64 } else { 0.0 }, if i == 5 { 3.0f64 } else { 0.0 })
+        let now: [u64; 2] = [heard_at(mut s, rain, "rain", 1 + i % 2, from, to, .None, wet[i], 1.0, fades), heard_at(mut s, town, "town", 1 + i % 2, from, to, .None, wide[i], 1.0, fades)]
+        for k in 0..2 {
+            if last[k] != 0 { let id = s.project.fresh_id(); s.project.scenes[0].sound.joins.push(doc.Join { id: id, a: last[k], b: now[k] }) }
+            last[k] = now[k]
+        }
+        let eye = stage.camera_pose(s.project.scenes[0], i.to_f64() * 10.0 + 5.0).eye
+        let ends = (0.8f64, 0.8f64)
+        for (name, row, make, near, db) in [("Harbour road", road, "town", 9.0f64, 2.0f64), ("Night market", people, "voices", 5.0, 0.0), ("Old canal", water, "stream", 4.0, -4.0), ("Well square", people, "voices", 6.0, -3.0)] {
+            for w in c.ways { if w.name == name {
+                let (at, gone, _s) = nearest_on(w.line, eye.x, eye.z)
+                // Too far to be heard is not mixed.
+                if gone < near * 16.0 { let _id = heard_at(mut s, row, make, 3 + name.len() % 2, from, to, .Some(kit.v3(at.x, at.y + 1.5, at.z)), db, near, ends) }
+                break
+            } }
+        }
+    }
+    for (seed, from) in [(1u64, 2.0f64), (2, 21.0), (1, 32.5), (2, 43.0), (1, 51.0)] {
+        for w in c.ways { if w.kind == .Rail {
+            let eye = stage.camera_pose(s.project.scenes[0], from + 4.5).eye
+            let (at, _g, _s) = nearest_on(w.line, eye.x, eye.z)
+            let _id = heard_at(mut s, rails, "train", seed, from, from + 9.0, .Some(at), 0.0, 14.0, (0.3, 0.5))
+            break
+        } }
+    }
+    let wide_ = doc.Effect { id: s.project.fresh_id(), kind: "width" }
+    let _known = wide_.turn("wide", 130.0)
+    let bus = s.project.scenes[0].sound.bus(rain)
+    bus.fx.push(move wide_)
+    s.project.scenes[0].sound.put_bus(move bus)
+    s.project.scenes[0].sound.room = "room"
+    s.project.scenes[0].sound.decay = 1.8
+    s.project.scenes[0].layers = move layers
+}

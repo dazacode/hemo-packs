@@ -1,0 +1,45 @@
+/// Build editable performance variants without an external rig. "review" renders them all (review.blood).
+namespace proof
+
+priv const USAGE: str = "Usage: blood run tools/arrival -- [--locked] [--smear] [--sparse] [--silhouette | --metrics | --studies], or: review [OUT] [WORK]"
+
+/// What a take is written as, none when a word is not known.
+fn made(words: Vec<str>) -> Option<str> {
+    let options = arrival.Take {}
+    let silhouette = false
+    let report = false
+    let studies = false
+    for word in words {
+        match word {
+            "--locked" => { options.locked = true }
+            "--smear" => { options.smear = true }
+            "--sparse" => { options.sparse = true }
+            "--silhouette" => { silhouette = true }
+            "--metrics" => { report = true }
+            "--studies" => { studies = true }
+            _ => return .None
+        }
+    }
+    if report { return .Some(arrival.pose_log(demos.arrival_ii().scenes[0], options)) }
+    let p = demos.arrival_take(options)
+    if silhouette { arrival.silhouette(mut p) }
+    if studies { arrival.study_cels(mut p, options) }
+    .Some(doc.save(p))
+}
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let words = std.os.args()
+        if words.len() > 0 && words[0] == "review" {
+            let work = if words.len() > 2 { words[2].clone() } else { std.path.join(std.sys.Env.var("TMPDIR") ?? "/tmp", "arrival-review-${std.sys.Process.pid()}") }
+            try { review(if words.len() > 1 { words[1].clone() } else { "out/arrival2" }, work)? } catch {
+                Broke { why } => { std.sys.Stdio.eprintln(why); return 1 }
+                std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("$path could not be used."); return 1 }
+            }
+            return 0
+        }
+        let .Some(text) = made(words) else { std.sys.Stdio.eprintln(USAGE); return 1 }
+        std.sys.Stdio.write_out(text)?
+        0
+    }
+}

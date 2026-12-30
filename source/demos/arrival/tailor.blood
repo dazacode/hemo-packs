@@ -1,0 +1,144 @@
+/// Garment layout. Draw on the coat's paper, with three moving coordinate
+/// systems for the upper, the crook, and the wrist. Only the outside of the
+/// garment gets a rim. The fold on the inside of the arm dies into the bodice.
+namespace arrival
+
+struct Pattern {
+    root: doc.Dot
+    socket: doc.Dot
+    joint: doc.Dot
+    wrist: doc.Dot
+    up: f64
+    low: f64
+    len: f64
+    wide: f64
+    take: f64
+    drop: f64
+    close: f64
+    bite: f64
+    reach: f64
+}
+
+fn pt(p:doc.Dot) -> str { "${kit.num(p.x,2)} ${kit.num(p.y,2)}" }
+fn on_coat(r:Row,p:doc.Dot) -> doc.Dot {
+    offset(doc.dot(469.0,371.0),p.x-r.neck.x,p.y-r.neck.y,1.0/r.size,-body_lean(r))
+}
+fn yard(r:Row,f:u64,c:Tailor) -> Pattern {
+    let root = doc.dot(424.0+0.42*c.shoulder,342.0-0.43*c.rise)
+    let joint = on_coat(r,r.arm)
+    let wrist = on_coat(r,r.palm)
+    let socket = if r.second { on_coat(r,r.upper) }
+        else { across(on_coat(r,r.upper),doc.dot(435.0+c.shoulder*0.66,411.0-c.rise*0.6),0.46) }
+    let up = axis(socket,joint)
+    let low = axis(joint,wrist)
+    let (x,y) = lip_offset(f)
+    let bend = kit.clamp(up-low,0.0,154.0)
+    let close = kit.clamp((bend-16.0)/104.0,0.0,1.0)
+    let len = socket.far(joint)
+    let (s,t) = std.f64.sin_cos(kit.rad(bend)*0.5)
+    let bite = std.f64.min(len-63.0,48.0*s/t)
+    let (h,k) = std.f64.sin_cos(kit.rad(bend)*0.25)
+    Pattern {root,socket,joint,wrist,up,low,len,wide:0.64+r.hand_size/r.size*0.36,take:x,drop:y,close,bite,reach:4.0*h/(3.0*k)}
+}
+fn Pattern.cap(a:Pattern,x:f64,y:f64) -> str { pt(offset(a.socket,x,y,1.0,a.up)) }
+fn Pattern.arm(a:Pattern,x:f64,y:f64) -> str { pt(offset(a.joint,x,y,1.0,a.up)) }
+fn Pattern.bell(a:Pattern,x:f64,y:f64) -> str { pt(offset(a.joint,x,y,1.0,a.low)) }
+// Register the two halves of the cuff, the lining, trim, and gold thread
+// against exactly the same foreshortened peg. The warp stops at the elbow.
+fn Pattern.lip(a:Pattern,x:f64,y:f64) -> str {
+    let p = offset(doc.dot(0.0,0.0),x-760.0+a.take,y-503.0+a.drop,1.0,-kit.deg(std.f64.atan2(-79.0,253.0)))
+    pt(offset(a.wrist,p.x*a.joint.far(a.wrist)/265.06,p.y*a.wide,1.0,a.low))
+}
+fn Pattern.inside(a:Pattern) -> str {
+    let p = offset(a.joint,-a.bite,-48.0,1.0,a.up)
+    let q = offset(a.joint,a.bite,-48.0,1.0,a.low)
+    pt(across(p,q,0.5))
+}
+fn Pattern.round(a:Pattern,w:f64) -> str {
+    "C${a.arm(w*a.reach,w)} ${a.bell(-w*a.reach,w)} ${a.bell(0.0,w)}"
+}
+
+fn uniform(mut d:desk.Desk,r:Row,f:u64,hanger:u64) {
+    let c = cloth(hanger)
+    let a = yard(r,f,c)
+    let k = a.close
+    let n = a.bite
+    let h = 48.0+k*5.0
+    let b = 0.52*(a.len-n)
+    let neck = pt(a.root)
+    let reveal = kit.clamp((a.up-70.0)/34.0,0.0,1.0)
+    let flank = doc.dot(377.0+c.shoulder*0.71,417.0-c.rise)
+    let seam = doc.dot(379.0+c.shoulder*0.68,371.0-c.rise)
+    let tangent = doc.dot(368.0+c.shoulder*0.4,502.0-c.rise)
+    let stop = across(flank,offset(a.socket,32.0,54.0,1.0,a.up),reveal)
+    let start = across(across(a.root,seam,2.0/3.0),doc.dot(a.root.x-39.0,a.root.y+13.0),reveal)
+    let curve_in = across(across(flank,seam,2.0/3.0),offset(a.socket,-13.0,54.0,1.0,a.up),reveal)
+    let curve_out = across(across(flank,tangent,0.55),offset(a.socket,89.0,54.0,1.0,a.up),reveal)
+    let yoke = "$neck C${pt(start)} ${pt(curve_in)} ${pt(stop)}"
+    let back = "C${pt(curve_out)} ${a.arm(-57.0,h+5.0)} ${a.arm(0.0,h)} ${a.round(h)}"
+    let towards = "C${a.bell(57.0,h+5.0)} ${a.lip(674.0,614.0)} ${a.lip(754.0,552.0)}"
+    let rim = "C${a.lip(701.0,529.0)} ${a.lip(664.0,444.0)} ${a.lip(711.0,397.0)} L${a.lip(654.0,426.0)}"
+    let crook = a.inside()
+    let inside = "C${a.lip(620.0,441.0)} ${a.bell(std.f64.min(n+34.0,167.0),-56.0-k*3.0)} $crook"
+    let under = "Q${a.cap(b+18.0,-43.0)} ${a.cap(42.0,-49.0)}"
+    let open = "Q${a.cap(-14.0,-50.0)} $neck"
+    let edge = "$yoke $back $towards $rim $inside $under"
+    d.f(NIGHT,"$edge $open")
+
+    // Broad cel shadows follow the run of the weave. The light mass travels
+    // into the forearm on a straight pose and shortens under compression.
+    d.f(VELVET,"${pt(stop)} $back $towards $rim $inside $under C${a.cap(-23.0,-48.0)} ${pt(across(a.root,curve_in,0.46))} ${pt(stop)}")
+    d.f(SHADOW,"${pt(stop)} $back $towards L${a.lip(717.0,529.0)} Q${a.lip(676.0,554.0)} ${a.lip(597.0,574.0)} L${a.lip(620.0,548.0)} L${a.bell(45.0,20.0)} L${a.bell(56.0,7.0)} C${a.bell(21.0,17.0)} ${a.arm(3.0,26.0)} ${a.arm(-20.0,17.0)} Q${a.arm(-49.0,3.0+k*13.0)} ${a.cap(99.0,14.0)} L${a.cap(111.0,1.0)} L${a.cap(59.0,24.0)} L${a.cap(70.0,9.0)} Q${a.cap(47.0,40.0)} ${pt(stop)}")
+    d.pen(SEAM,2.65,0.6,0.0,edge)
+    d.pen(0x99BBEDFF,3.6,0.45,1.0,yoke)
+    d.pen(kit.mix(0x35304BFF,0x99BBEDFF,reveal),1.35+reveal*2.25,1.0,0.0,"${pt(stop)} C${pt(curve_out)} ${a.arm(-74.0,h+5.0)} ${a.arm(-24.0,h+1.0)}")
+    d.l(0x625B88FF,2.2,"${a.bell(20.0,h-6.0)} Q${a.bell(85.0,h+1.0)} ${a.lip(674.0,589.0)}")
+    shoulder_stitch(mut d,a)
+    cloth_depth(mut d,a,r.f)
+    tension(mut d,a,f)
+}
+
+// This embroidery is carried on the upper grain, upstream of the fold.
+// Give the top a short pool of light, never a stripe around the socket.
+fn shoulder_stitch(mut d:desk.Desk,a:Pattern) {
+    d.place(0.0,0.0,640.0+a.socket.x-469.0,360.0+a.socket.y-371.0,1.0,a.up-90.0)
+    d.f(BLUE,"-40 13 Q-31 -30 16 -11 L30 -1 L12 -6 L32 13 L9 5 L14 14 L-15 1")
+    d.f(0x535379FF,"-38 6 Q-27 -23 8 -14 L2 -13 L14 -7 Q-14 -17 -38 6")
+    d.s(0x19172FFF,SEAM,1.3,"-45 66 Q-6 78 43 61 L44 76 Q-1 93 -45 81")
+    d.pen(0xC2A295FF,1.8,0.15,0.85,"-44 68 Q-5 80 43 64")
+    d.l(SEAGLASS,1.85,"-43 79 Q-1 91 43 74")
+    d.i(1.5,"-12 20 Q-11 44 4 60")
+    d.l(0xDCBBACFF,1.8,"-12 41 Q-4 16 24 24 C11 29 5 49 17 57")
+    thread(mut d,-9.0,29.0,8.3,15.5)
+    thread(mut d,5.0,54.0,4.6,9.5)
+    d.blob(GOLD,-28.0,45.0,2.25,2.25,0.0)
+    d.l(0xC7C2ECFF,2.1,"-20 36 C-37 54 8 66 32 37")
+    d.place(469.0,371.0,640.0,360.0,1.0,0.0)
+}
+
+// Crush on the inside, stretch on the outside. A lifted wrist takes the
+// lower band in front of the sleeve. No outline crosses the heel of the arm.
+fn tension(mut d:desk.Desk,a:Pattern,f:u64) {
+    let n = a.bite
+    let k = a.close
+    let j = a.inside()
+    let load = 7.0*k + a.drop*0.23
+    let pull = n*0.51+9.0
+    let ridge = "${a.bell(23.0,-11.0)} Q${a.bell(pull,-27.0-load)} $j"
+    if k>0.25 {
+        d.f(VELVET,"$ridge C${a.bell(std.f64.min(n+34.0,167.0),-56.0-k*3.0)} ${a.lip(620.0,441.0)} ${a.lip(654.0,426.0)} L${a.lip(670.0,466.0)} L${a.lip(667.0,539.0)} L${a.bell(65.0,5.0)}")
+    }
+    d.f(BLUE,"${a.arm(-n-17.0,-39.0)} L${a.arm(-n-4.0,-24.0)} L${a.arm(-n-14.0,-29.0)} L${a.arm(-n+18.0,-9.0)} L${a.arm(-n+5.0,-27.0)}")
+    d.i(1.9,"$j Q${a.arm(-n-8.0,-26.0)} ${a.arm(-n-24.0,-17.0)}")
+    d.f(NIGHT,"$j Q${a.bell(pull,-36.0)} ${a.bell(14.0,-17.0)} L${a.bell(pull,-18.0)} L${a.bell(pull-13.0,-22.0)}")
+    d.l(0x16132BFF,2.4,ridge)
+    d.f(0x484668FF,"${a.bell(31.0,-7.0)} Q${a.bell(pull,-25.0-load)} ${a.bell(n+33.0,-44.0)} L${a.bell(n+15.0,-32.0)} L${a.bell(n+26.0,-33.0)} L${a.bell(pull+5.0,-18.0)} L${a.bell(pull+15.0,-27.0)}")
+    d.f(0x514869FF,"${a.lip(589.0,473.0)} L${a.lip(629.0,447.0)} L${a.lip(638.0,445.0)} L${a.lip(621.0,462.0)} L${a.lip(625.0,454.0)}")
+    d.f(0x1A192FFF,"${a.lip(615.0,450.0)} Q${a.lip(617.0,489.0)} ${a.lip(639.0,529.0)} L${a.lip(620.0,505.0)} L${a.lip(645.0,553.0)} Q${a.lip(614.0,528.0)} ${a.lip(606.0,487.0)}")
+    d.l(0x7F80ADFF,2.1,"${a.lip(578.0,495.0)} Q${a.lip(619.0,460.0)} ${a.lip(646.0,455.0)}")
+    d.i(2.0,"${a.bell(27.0,31.0)} Q${a.bell(53.0,15.0)} ${a.bell(71.0,18.0)}")
+    if k>0.58 {
+        d.pen(0x6B6D99FF,1.9,0.0,0.15,"${a.bell(19.0,-8.0)} Q${a.bell(pull,-29.0-load)} ${a.bell(n+18.0,-49.0)}")
+    }
+    d.pen(kit.mix(0x858BCCFF,0xF4A275FF,rim_heat(f)),2.95,0.0,0.6,"$j C${a.bell(std.f64.min(n+34.0,167.0),-56.0-k*3.0)} ${a.lip(620.0,441.0)} ${a.lip(654.0,426.0)} L${a.lip(711.0,397.0)}")
+}
