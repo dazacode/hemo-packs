@@ -98,7 +98,9 @@ Stills of the examples, 640 × 360, taken in hemo. What is seen in them is credi
 
 The editor with examples open, for the README and the docs of hemo: `pictures/v1/arrival-scene.png`, `pictures/v1/arrival-sketch.png`, `pictures/v1/draw-it-yourself.png`, `pictures/v1/last-ferry-reel.png`, `pictures/v1/last-ferry-scene.png`. Taken for hemo.
 
-The title picture of the README, `pictures/v1/hero.webp`, `pictures/v1/hero-moving.webp` and `pictures/v1/hero-narrow.png`, and the still of the launch film, `pictures/v1/launch-film.jpg`: © dazacode, made for hemo. They show the hemo brand and are **excluded from the CC0 dedication**.
+The same for the home page of hemo: `pictures/v1/home-sketch.webp` and `pictures/v1/home-scene.webp` show Arrival, `pictures/v1/home-modeling.webp` and `pictures/v1/home-reel.webp` show Last ferry, `pictures/v1/home-music.webp` shows the Melodic house start that comes with hemo. Taken for hemo.
+
+The title picture of the README, `pictures/v1/hero.webp`, `pictures/v1/hero-moving.webp` and `pictures/v1/hero-narrow.png`, and the stills of the launch film, `pictures/v1/launch-film.jpg` and `pictures/v1/home-film.webp`: © dazacode, made for hemo. They show the hemo brand and are **excluded from the CC0 dedication**.
 
 ## What makes the examples (source/)
 
