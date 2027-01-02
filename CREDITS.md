@@ -98,6 +98,8 @@ Stills of the examples, 640 × 360, taken in hemo. What is seen in them is credi
 
 The editor with examples open, for the README and the docs of hemo: `pictures/v1/arrival-scene.png`, `pictures/v1/arrival-sketch.png`, `pictures/v1/draw-it-yourself.png`, `pictures/v1/last-ferry-reel.png`, `pictures/v1/last-ferry-scene.png`. Taken for hemo.
 
+The title picture of the README, `pictures/v1/hero.webp`, `pictures/v1/hero-moving.webp` and `pictures/v1/hero-narrow.png`, and the still of the launch film, `pictures/v1/launch-film.jpg`: © dazacode, made for hemo. They show the hemo brand and are **excluded from the CC0 dedication**.
+
 ## What makes the examples (source/)
 
 Code under the [GNU AGPL 3.0](source/LICENSE), not CC0. Code from others in it: [source/THIRD-PARTY-NOTICES.md](source/THIRD-PARTY-NOTICES.md).
